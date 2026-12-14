@@ -85,14 +85,27 @@
   .field input::placeholder{font-weight:600;color:#b6c0bd}
   .field input:focus{border-color:var(--brand2);background:#fff;box-shadow:0 0 0 4px rgba(18,143,121,.1)}
   .field.opt input{font-size:15px;font-weight:600}
+  .field label .auto{font-size:10px;font-weight:800;color:#0b7a63;background:#dff3ec;border-radius:6px;padding:1px 5px;margin-left:4px;vertical-align:1px}
+  .field input[readonly]{background:#eef4f1;color:var(--brand);border-color:#d7e7e1}
   .big input{font-size:26px;font-weight:800;letter-spacing:-.02em;padding:12px 14px;text-align:right}
   .unit{position:relative}
   .unit .u{position:absolute;right:12px;bottom:13px;font-size:13px;font-weight:800;color:var(--ink3)}
   .unit input{padding-right:40px}
+  /* 구매자 이름 — 가장 눈에 띄는 칸 */
+  .field.name label{color:var(--brand);font-size:12.5px}
+  .field.name input{
+    font-size:21px;font-weight:800;padding:13px 14px;background:#fff;
+    border:2px solid #cfe3dc;letter-spacing:-.01em;
+  }
+  .field.name input:focus{border-color:var(--brand2);box-shadow:0 0 0 4px rgba(18,143,121,.12)}
+  .field.name input::placeholder{font-weight:700;color:#c2ccc8}
+  .flash{animation:flk .55s}
+  @keyframes flk{0%,100%{box-shadow:none}25%,65%{box-shadow:0 0 0 4px rgba(192,57,43,.26);border-color:#d96a5e}}
 
   /* ── 결과 (입력하면 바로 자동 환산) ── */
   .result{background:linear-gradient(160deg,#0f6b5c,#0b4f45);color:#fff;border-radius:var(--r);padding:18px 16px 16px;box-shadow:0 12px 26px -16px rgba(11,79,69,.9);margin-bottom:12px;position:relative;overflow:hidden}
   .result::after{content:"";position:absolute;right:-40px;top:-50px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.05)}
+  .result.in-card{margin:14px 0 0;padding:16px 14px 14px}
   .result .lbl{font-size:12.5px;font-weight:800;opacity:.8;letter-spacing:.04em;display:flex;align-items:center;gap:6px}
   .result .total{font-size:46px;font-weight:900;letter-spacing:-.035em;line-height:1.06;margin:3px 0 10px;word-break:break-all;font-variant-numeric:tabular-nums;transition:opacity .15s}
   .result .total.dim{opacity:.32;font-size:40px}
@@ -111,6 +124,28 @@
   .ton b{margin-left:auto;font-size:15px;font-weight:900;color:#bdf2e2;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
   .ton b i{font-style:normal;font-size:11.5px;font-weight:800;opacity:.85;margin-left:2px}
 
+  /* ── 환산 결과 밑 ✅ 확인 ── */
+  .btn-confirm{
+    width:100%;margin-top:12px;border-radius:13px;padding:13px 12px;
+    background:#fff;color:#0b4f45;font-size:19px;font-weight:900;letter-spacing:-.02em;
+    display:flex;flex-direction:column;align-items:center;gap:1px;
+    box-shadow:0 8px 18px -10px rgba(0,0,0,.55);
+  }
+  .btn-confirm span{font-size:11px;font-weight:700;opacity:.55;letter-spacing:0}
+  .btn-confirm:active{transform:scale(.994)}
+  .btn-confirm:disabled{opacity:.6}
+  .cdone{margin-top:12px;border-radius:13px;padding:12px;background:rgba(255,255,255,.12);border:1.5px solid rgba(189,242,226,.45)}
+  .cdone-top{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:900;color:#bdf2e2;letter-spacing:.02em}
+  .cdone-top b{margin-left:auto;font-size:16.5px;color:#fff;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}
+  .cdone-sub{margin-top:5px;font-size:12.5px;font-weight:700;color:#d6f6ec;opacity:.9;font-variant-numeric:tabular-nums}
+  .cdone-btns{display:grid;grid-template-columns:1fr auto;gap:7px;margin-top:10px}
+  .cdone-btns button{border-radius:11px;padding:12px 10px;font-size:14px;font-weight:900}
+  #btnShare2{background:#fee500;color:#3c1e1e}
+  #btnShare2:disabled{opacity:.6}
+  #btnNew{background:rgba(255,255,255,.16);color:#fff;padding:12px 14px;font-size:12.5px}
+  .cstale{margin-top:11px;font-size:11.5px;font-weight:800;color:#ffe6a8;text-align:center;line-height:1.45}
+  .cstale b{color:#fff}
+
   /* ── 사진 ── */
   .ph-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
   .ph-head b{font-size:14px;font-weight:800}
@@ -126,6 +161,23 @@
   .ph-btns button:disabled{opacity:.4}
   .ph-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
   .ph-grid:empty{display:none}
+  .phw{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .phw .ph{aspect-ratio:1}
+  /* 사진별 저울 kg 입력칸 → 자동 합산 */
+  .phw .wkg{
+    width:100%;border:1.5px solid var(--line);background:#fff;border-radius:7px;
+    padding:3px 2px;font-size:11.5px;font-weight:800;text-align:center;color:var(--ink);
+    font-variant-numeric:tabular-nums;outline:none;min-width:0;
+  }
+  .phw .wkg:focus{border-color:var(--brand2);background:#f6fdfa}
+  .phw .wkg::placeholder{color:#c2ccc8;font-weight:700;font-size:10.5px}
+  .phw .wkg::-webkit-outer-spin-button,.phw .wkg::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .phw .wkg[type=number]{-moz-appearance:textfield;appearance:textfield}
+  .phw .wkg.has{border-color:#bfe0d6;background:#f2fbf7;color:var(--brand)}
+  .ph-chips{margin-left:auto;display:flex;align-items:center;gap:5px}
+  .ph-chips .cnt{margin-left:0}
+  .ph-chips .cnt.sum{background:#dff3ec;color:#0b7a63}
+  .ph-tip{font-size:11.5px;font-weight:600;color:var(--ink3);line-height:1.5;margin:-2px 0 10px}
   .ph{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#e9eeea}
   .ph img{width:100%;height:100%;object-fit:cover;display:block}
   .ph .x{
@@ -134,6 +186,7 @@
     backdrop-filter:blur(2px);
   }
   .ph .n{position:absolute;left:3px;bottom:3px;background:rgba(9,30,26,.6);color:#fff;font-size:9.5px;font-weight:800;border-radius:4px;padding:0 4px}
+  .ph .kw{position:absolute;right:3px;bottom:3px;background:rgba(11,79,69,.85);color:#fff;font-size:9px;font-weight:800;border-radius:4px;padding:0 4px;font-variant-numeric:tabular-nums}
 
   /* ── 버튼 ── */
   .actions{display:flex;flex-direction:column;gap:9px;margin-bottom:14px}
@@ -146,6 +199,7 @@
   .btn-primary{background:linear-gradient(135deg,#0f6b5c,#128f79);color:#fff;box-shadow:0 8px 20px -10px rgba(15,107,92,.9)}
   .btn-kakao{background:#fee500;color:#3c1e1e;box-shadow:0 8px 20px -12px rgba(200,160,0,.9)}
   .btn-ghost{background:#fff;color:var(--ink2);border:1.5px solid var(--line);font-size:14px;padding:12px}
+  .btn-kakao.need{opacity:.55;box-shadow:none;filter:saturate(.55)}
   .sublabel{font-size:11.5px;font-weight:700;color:var(--ink3);text-align:center;margin:-2px 0 4px}
 
   /* ── 설정 ── */
@@ -183,7 +237,9 @@
   .rec:active{background:#fafcfb}
   .rec .th{width:52px;height:52px;border-radius:11px;background:#e9eeea center/cover no-repeat;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:18px;color:#b3c0bb}
   .rec .mid{min-width:0;flex:1}
-  .rec .d{font-size:12px;font-weight:800;color:var(--ink3);display:flex;align-items:center;gap:5px}
+  .rec .nm{font-size:14.5px;font-weight:900;color:var(--ink);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rec .d{font-size:12px;font-weight:800;color:var(--ink3);display:flex;align-items:center;gap:5px;min-width:0;margin-top:1px}
+  .rec .d .mm{font-weight:600;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
   .rec .d .pic{background:var(--brand-soft);color:var(--brand);border-radius:6px;padding:0 5px;font-size:10.5px}
   .rec .m{font-size:13.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
   .rec .m.blank{color:var(--ink3);font-weight:600}
@@ -303,41 +359,56 @@
 
     <div class="card">
       <div class="card-h"><b>정산 정보</b><span class="hint" id="todayHint"></span></div>
+      <div class="field name" style="margin-bottom:10px">
+        <label>👤 구매자 이름</label>
+        <input id="buyerIn" type="text" placeholder="예: 김형진" maxlength="40" autocomplete="off" enterkeyhint="next">
+      </div>
       <div class="row2" style="margin-bottom:10px">
-        <div class="field"><label>날짜</label><input id="dateIn" type="date"></div>
-        <div class="field opt"><label>거래처 / 메모 <span style="color:#b6c0bd">(선택)</span></label><input id="memoIn" type="text" placeholder="예: 264동 김사장" maxlength="120" autocomplete="off"></div>
+        <div class="field opt"><label>날짜</label><input id="dateIn" type="date"></div>
+        <div class="field opt"><label>메모 <span style="color:#b6c0bd">(선택)</span></label><input id="memoIn" type="text" placeholder="예: 264동" maxlength="120" autocomplete="off"></div>
       </div>
       <div class="row2">
         <div class="field big unit"><label>전체 중량</label><input id="totalIn" type="number" inputmode="decimal" step="any" min="0" placeholder="0" autocomplete="off"><span class="u">kg</span></div>
-        <div class="field big unit"><label>내수 중량</label><input id="naesuIn" type="number" inputmode="decimal" step="any" min="0" placeholder="0" autocomplete="off"><span class="u">kg</span></div>
+        <div class="field big unit"><label>내수 중량<span class="auto" id="naesuAuto" hidden>사진 합계</span></label><input id="naesuIn" type="number" inputmode="decimal" step="any" min="0" placeholder="0" autocomplete="off"><span class="u">kg</span></div>
       </div>
-    </div>
 
-    <!-- 결과 -->
-    <div class="result" id="result">
-      <div class="lbl">💰 정산 금액</div>
-      <div class="total dim" id="totalAmt">0원</div>
-      <div class="meta">
-        <span class="kbadge">내수 <b id="kNaesu">0kg</b></span>
-        <span class="kbadge">기준 <b id="baseBadge">0kg</b></span>
-        <span class="kbadge" id="rateBadge">1,000kg당 60kg</span>
-      </div>
-      <div class="brk">
-        <div class="b" id="b1">
-          <span class="t">기준 이내</span>
-          <span class="f" id="b1f">0kg × 5,000원</span>
-          <span class="v" id="b1v">0원</span>
+      <!-- 무게 환산 결과 · ✅ 확인 -->
+      <div class="result in-card" id="result">
+        <div class="lbl">💰 정산 금액</div>
+        <div class="total dim" id="totalAmt">0원</div>
+        <div class="meta">
+          <span class="kbadge">내수 <b id="kNaesu">0kg</b></span>
+          <span class="kbadge">기준 <b id="baseBadge">0kg</b></span>
+          <span class="kbadge" id="rateBadge">1,000kg당 60kg</span>
         </div>
-        <div class="b zero" id="b2">
-          <span class="t">기준 초과</span>
-          <span class="f" id="b2f">0kg × 2,500원</span>
-          <span class="v" id="b2v">0원</span>
+        <div class="brk">
+          <div class="b" id="b1">
+            <span class="t">기준 이내</span>
+            <span class="f" id="b1f">0kg × 5,000원</span>
+            <span class="v" id="b1v">0원</span>
+          </div>
+          <div class="b zero" id="b2">
+            <span class="t">기준 초과</span>
+            <span class="f" id="b2f">0kg × 2,500원</span>
+            <span class="v" id="b2v">0원</span>
+          </div>
+        </div>
+        <div class="ton" id="tonRow" hidden>
+          <span>1톤(1,000kg)당</span><b id="tonAmt">0원<i>/톤</i></b>
+        </div>
+        <div class="live-note" id="liveNote">무게를 넣으면 바로 계산돼요 · 확인을 누르면 저장돼요</div>
+
+        <div class="cstale" id="confirmStale" hidden>✏️ 고친 내용이 있어요 · 아래 <b>✅ 확인</b>을 다시 눌러 주세요</div>
+        <button type="button" class="btn-confirm" id="btnConfirm">✅ 확인<span>이 내용으로 저장</span></button>
+        <div class="cdone" id="confirmDone" hidden>
+          <div class="cdone-top"><span>✅ 확인 완료</span><b id="cdName">—</b></div>
+          <div class="cdone-sub" id="cdSub"></div>
+          <div class="cdone-btns">
+            <button type="button" id="btnShare2">📤 카톡 공유</button>
+            <button type="button" id="btnNew">🆕 새 정산</button>
+          </div>
         </div>
       </div>
-      <div class="ton" id="tonRow" hidden>
-        <span>1톤(1,000kg)당</span><b id="tonAmt">0원<i>/톤</i></b>
-      </div>
-      <div class="live-note" id="liveNote">중량을 넣으면 바로 계산돼요 · 버튼 누를 필요 없어요</div>
     </div>
 
     <!-- 설정 -->
@@ -366,8 +437,12 @@
     <div class="card">
       <div class="ph-head">
         <b>📷 저울 사진</b>
-        <span class="cnt" id="phCount">0/10</span>
+        <div class="ph-chips">
+          <span class="cnt sum" id="phSum" hidden>합계 0kg</span>
+          <span class="cnt" id="phCount">0/10</span>
+        </div>
       </div>
+      <div class="ph-tip">사진 밑 칸에 저울에 나온 <b>kg</b>을 적으면 <b>내수 중량이 자동으로 합산</b>돼요 · 비워 두면 직접 입력해요</div>
       <div class="ph-btns">
         <button type="button" id="btnCam">📷 카메라 촬영<span>누르면 바로 카메라</span></button>
         <button type="button" id="btnAlbum">🖼️ 앨범에서 여러 장<span>한 번에 여러 장</span></button>
@@ -378,10 +453,9 @@
     </div>
 
     <div class="actions">
-      <button type="button" class="btn btn-primary" id="btnSave">💾 저장</button>
-      <div class="sublabel">저장만 하고 카톡은 나중에 보내도 돼요</div>
-      <button type="button" class="btn btn-kakao" id="btnShare">📤 저장하고 카톡 공유</button>
-      <div class="sublabel">정산 카드 + 저울 사진 10장 + 조회 링크</div>
+      <button type="button" class="btn btn-kakao need" id="btnShare">📤 카톡 공유</button>
+      <div class="sublabel" id="shareHint">✅ 확인을 누르면 카톡 공유를 할 수 있어요</div>
+      <button type="button" class="btn btn-ghost" id="btnGoList">📋 저장 내역 보기</button>
     </div>
   </section>
 
@@ -395,7 +469,7 @@
     <div class="empty" id="listEmpty">
       <span class="ico">📋</span>
       <b>아직 저장한 내역이 없어요</b>
-      <span>⚖️ 계산 탭에서 중량을 넣고<br>💾 저장을 누르면 여기에 쌓여요.<br>사장님 폰·PC 어디서든 같이 보여요.</span>
+      <span>👤 구매자 이름과 중량을 넣고<br>✅ 확인을 누르면 여기에 쌓여요.<br>사장님 폰·PC 어디서든 같이 보여요.</span>
     </div>
   </section>
 </main>
@@ -574,7 +648,7 @@
     }
     $('liveNote').textContent = hasInput
       ? '전체 ' + fmtKg(r.totalKg) + 'kg × ' + fmtKg(r.ratePer1000) + '/1,000 = 기준 ' + fmtKg(r.baseLimitKg) + 'kg'
-      : '중량을 넣으면 바로 계산돼요 · 버튼 누를 필요 없어요';
+      : '무게를 넣으면 바로 계산돼요 · 확인을 누르면 저장돼요';
     $('b1f').textContent = fmtKg(r.tier1Kg) + 'kg × ' + fmtMoney(r.price1) + '원';
     $('b1v').textContent = fmtWon(r.tier1Amount);
     $('b2f').textContent = fmtKg(r.tier2Kg) + 'kg × ' + fmtMoney(r.price2) + '원';
@@ -588,7 +662,7 @@
   }
 
   /* ═══════════════════ 사진 ═══════════════════ */
-  var photos = [];   /* {dataURL, w, h, bytes, name} */
+  var photos = [];   /* {dataURL, w, h, bytes, name, kg} */
 
   function loadImageFromFile(file) {
     return new Promise(function (res, rej) {
@@ -642,8 +716,11 @@
       chain = chain.then(function () {
         return compressPhoto(f, 1000, 0.78).then(function (p) {
           p.name = (f.name || 'photo').replace(/[^\w.\-가-힣]+/g, '_');
+          p.kg = '';
           photos.push(p);
+          markDirty();
           paintPhotos();
+          syncNaesu();
         }).catch(function (e) {
           failed++;
           console.warn('[photo]', e && e.message);
@@ -658,6 +735,7 @@
   }
 
   var photoBusy = false;
+  var naesuAuto = false;
   function setPhotoBusy(on) {
     photoBusy = on;
     var full = photos.length >= MAX_PHOTOS;
@@ -667,13 +745,42 @@
     else paintPhotos();
   }
 
+  /* 사진별 저울 kg → 내수 중량 자동 합산 */
+  function photoSum() {
+    var s = 0, n = 0;
+    photos.forEach(function (p) {
+      var v = parseFloat(p.kg);
+      if (isFinite(v) && v > 0) { s += v; n++; }
+    });
+    return { sum: Math.round(s * 1000) / 1000, n: n };
+  }
+  function syncNaesu() {
+    var ps = photoSum();
+    var auto = ps.n > 0;
+    var inp = $('naesuIn');
+    if (!auto && naesuAuto) inp.value = '';   /* 자동이었다가 풀리면 스스로 비움 */
+    naesuAuto = auto;
+    inp.readOnly = auto;
+    $('naesuAuto').hidden = !auto;
+    if (auto) inp.value = String(ps.sum);
+    $('phSum').hidden = !auto;
+    if (auto) $('phSum').textContent = '합계 ' + fmtKg(ps.sum) + 'kg';
+    paint();
+  }
+
   function paintPhotos() {
     var g = $('phGrid');
+    /* 입력 중인 칸의 값을 잃지 않도록 지금 값을 photos 에서 읽어 그림 */
     g.innerHTML = photos.map(function (p, i) {
-      return '<div class="ph" data-i="' + i + '">' +
+      var kgv = (p.kg == null ? '' : String(p.kg));
+      return '<div class="phw" data-i="' + i + '">' +
+        '<div class="ph" data-i="' + i + '">' +
         '<img src="' + p.dataURL + '" alt="저울 사진 ' + (i + 1) + '">' +
         '<span class="n">' + (i + 1) + '</span>' +
         '<button type="button" class="x" data-del="' + i + '" aria-label="사진 ' + (i + 1) + ' 지우기">✕</button>' +
+        '</div>' +
+        '<input class="wkg' + (kgv ? ' has' : '') + '" data-w="' + i + '" type="number" inputmode="decimal" step="any" min="0" ' +
+        'placeholder="kg" value="' + esc(kgv) + '" aria-label="저울 사진 ' + (i + 1) + ' 무게 kg" autocomplete="off">' +
         '</div>';
     }).join('');
     var c = $('phCount');
@@ -681,16 +788,34 @@
     c.classList.toggle('full', photos.length >= MAX_PHOTOS);
     var full = photos.length >= MAX_PHOTOS;
     if (!photoBusy) { $('btnCam').disabled = full; $('btnAlbum').disabled = full; }
+    var ps = photoSum();
+    $('phSum').hidden = !(ps.n > 0);
+    if (ps.n > 0) $('phSum').textContent = '합계 ' + fmtKg(ps.sum) + 'kg';
   }
+
+  /* 사진별 kg 입력 — 칸을 다시 그리지 않고 합계만 반영 */
+  $('phGrid').addEventListener('input', function (e) {
+    var w = e.target.closest('[data-w]');
+    if (!w) return;
+    var i = +w.getAttribute('data-w');
+    if (!photos[i]) return;
+    photos[i].kg = w.value;
+    w.classList.toggle('has', !!parseFloat(w.value));
+    markDirty();
+    syncNaesu();
+  });
 
   $('phGrid').addEventListener('click', function (e) {
     var del = e.target.closest('[data-del]');
     if (del) {
       var i = +del.getAttribute('data-del');
       photos.splice(i, 1);
+      markDirty();
       paintPhotos();
+      syncNaesu();
       return;
     }
+    if (e.target.closest('[data-w]')) return;
     var box = e.target.closest('.ph');
     if (box) openLb(photos[+box.getAttribute('data-i')].dataURL, (+box.getAttribute('data-i') + 1) + ' / ' + photos.length);
   });
@@ -789,11 +914,12 @@
     try {
       var slim = RECORDS.slice(0, 40).map(function (r) {
         return {
-          id: r.id, date: r.date, memo: r.memo, totalKg: r.totalKg, naesuKg: r.naesuKg,
+          id: r.id, date: r.date, buyer: r.buyer, memo: r.memo, totalKg: r.totalKg, naesuKg: r.naesuKg,
           baseLimitKg: r.baseLimitKg, tier1Kg: r.tier1Kg, tier1Amount: r.tier1Amount,
           tier2Kg: r.tier2Kg, tier2Amount: r.tier2Amount, totalAmount: r.totalAmount,
           ratePer1000: r.ratePer1000, price1: r.price1, price2: r.price2,
-          photoCount: r.photoCount, thumb: r.thumb, createdAt: r.createdAt
+          photoCount: r.photoCount, thumb: r.thumb, createdAt: r.createdAt,
+          photoKgs: r.photoKgs, photoKgSum: r.photoKgSum
         };
       });
       lsSet(LS.cache, JSON.stringify(slim));
@@ -898,23 +1024,43 @@
     }
   }
 
-  /* ═══════════════════ 저장 · 공유 ═══════════════════ */
+  /* ═══════════════════ 확인 · 저장 · 공유 ═══════════════════ */
   var saving = false;
+  var confirmed = null;   /* ✅ 확인한 정산 — {id, rec, stale} */
 
   function currentRecord() {
     var r = compute();
     var date = $('dateIn').value || todayStr();
+    var buyer = ($('buyerIn').value || '').trim().replace(/\s+/g, ' ');
     var memo = ($('memoIn').value || '').trim();
+    var kgs = photos.map(function (p) {
+      var v = parseFloat(p.kg);
+      return isFinite(v) && v > 0 ? Math.round(v * 1000) / 1000 : 0;
+    });
+    var kgSum = Math.round(kgs.reduce(function (a, b) { return a + b; }, 0) * 1000) / 1000;
     return {
-      date: date, memo: memo,
+      date: date, buyer: buyer, memo: memo,
       totalKg: r.totalKg, naesuKg: r.naesuKg, baseLimitKg: r.baseLimitKg,
       tier1Kg: r.tier1Kg, tier1Amount: r.tier1Amount,
       tier2Kg: r.tier2Kg, tier2Amount: r.tier2Amount, totalAmount: r.totalAmount,
-      ratePer1000: r.ratePer1000, price1: r.price1, price2: r.price2
+      ratePer1000: r.ratePer1000, price1: r.price1, price2: r.price2,
+      photoKgs: kgs, photoKgSum: kgSum
     };
   }
+  function flash(el) {
+    if (!el) return;
+    el.classList.remove('flash');
+    void el.offsetWidth;
+    el.classList.add('flash');
+    setTimeout(function () { el.classList.remove('flash'); }, 750);
+  }
   function validate() {
-    if (!(num($('totalIn').value) > 0)) { toast('전체 중량(kg)을 넣어 주세요'); $('totalIn').focus(); return false; }
+    if (!($('buyerIn').value || '').trim()) {
+      toast('구매자 이름을 넣어 주세요'); flash($('buyerIn')); $('buyerIn').focus(); return false;
+    }
+    if (!(num($('totalIn').value) > 0)) {
+      toast('전체 중량(kg)을 넣어 주세요'); flash($('totalIn')); $('totalIn').focus(); return false;
+    }
     if (photoBusy) { toast('사진을 넣는 중이에요 · 잠깐만요'); return false; }
     return true;
   }
@@ -941,26 +1087,43 @@
     return new Blob([u8], { type: mime });
   }
 
-  function saveRecord(rec) {
+  function saveRecord(rec, reuseId, keepCreatedAt) {
     var fs = CL.fs, db = CL.db;
     if (!fs || !db) return Promise.reject(new Error('오프라인 — 인터넷 연결이 필요해요'));
-    var col = fs.collection.apply(null, [db].concat(SHOP, ['records']));
-    var ref = fs.doc(col);
-    var id = ref.id;
+    var ref, id;
+    if (reuseId) {
+      /* ✅ 확인한 건을 고쳐서 다시 확인 → 같은 문서를 업데이트 */
+      ref = fs.doc.apply(null, [db].concat(SHOP, ['records', reuseId]));
+      id = reuseId;
+    } else {
+      var col = fs.collection.apply(null, [db].concat(SHOP, ['records']));
+      ref = fs.doc(col);
+      id = ref.id;
+    }
     var now = Date.now();
     var doc = {};
     Object.keys(rec).forEach(function (k) { doc[k] = rec[k]; });
     doc.photoCount = photos.length;
     doc.status = photos.length ? 'saving' : 'ok';
-    doc.createdAt = now;
+    doc.createdAt = keepCreatedAt || now;
     doc.updatedAt = now;
     doc.dev = deviceId();
     doc.by = CL.uid || '';
 
     var thumbP = photos.length ? shrinkThumb(photos[0].dataURL) : Promise.resolve('');
+    var pcol = fs.collection.apply(null, [db].concat(SHOP, ['records', id, 'photos']));
 
-    /* 1) 먼저 내역 문서 → 2) 사진을 photos 서브컬렉션에 한 장씩 (문서당 1MB 제한 회피) */
-    return thumbP.then(function (thumb) {
+    /* 수정 저장이면 예전 저울 사진을 지우고 지금 사진으로 다시 넣음 */
+    var clearP = reuseId ? fs.getDocs(pcol).then(function (qs) {
+      var chain = Promise.resolve();
+      qs.forEach(function (d) {
+        chain = chain.then(function () { return fs.deleteDoc(d.ref).catch(function () {}); });
+      });
+      return chain;
+    }).catch(function () {}) : Promise.resolve();
+
+    /* 1) 내역 문서 → 2) 사진을 photos 서브컬렉션에 한 장씩 (문서당 1MB 제한 회피) */
+    return clearP.then(function () { return thumbP; }).then(function (thumb) {
       if (thumb) doc.thumb = thumb;
       return fs.setDoc(ref, doc);
     }).then(function () {
@@ -971,6 +1134,7 @@
           var pref = fs.doc(pcol, 'p' + ('0' + i).slice(-2));
           return fs.setDoc(pref, {
             order: i, data: p.dataURL, w: p.w, h: p.h, bytes: p.bytes || 0,
+            weightKg: (function (v) { v = parseFloat(p.kg); return isFinite(v) && v > 0 ? Math.round(v * 1000) / 1000 : 0; })(p.kg),
             name: p.name || ('photo' + (i + 1) + '.jpg'), createdAt: Date.now()
           }).then(function () { done++; });
         });
@@ -994,58 +1158,117 @@
   }
 
   function clearForm() {
+    $('buyerIn').value = '';
     $('totalIn').value = '';
     $('naesuIn').value = '';
     $('memoIn').value = '';
     photos = [];
     paintPhotos();
+    syncNaesu();
     paint();
     $('memoIn').blur();
   }
 
-  function btnBusy(on, which) {
-    saving = on;
-    var s = $('btnSave'), k = $('btnShare');
-    s.disabled = on; k.disabled = on;
-    s.textContent = on && which === 'save' ? '저장 중…' : '💾 저장';
-    k.textContent = on && which === 'share' ? '저장하고 준비 중…' : '📤 저장하고 카톡 공유';
+  /* 입력을 고치면 확인한 건이 “수정됨”이 된다 — 다시 확인하면 같은 내역을 업데이트 */
+  function markDirty() {
+    if (!confirmed || confirmed.stale) return;
+    confirmed.stale = true;
+    paintConfirmUI();
   }
 
-  $('btnSave').addEventListener('click', function () {
+  function btnBusy(on, which) {
+    saving = on;
+    var c = $('btnConfirm'), k = $('btnShare'), k2 = $('btnShare2');
+    c.disabled = on; k.disabled = on; k2.disabled = on;
+    c.innerHTML = '✅ 확인<span>이 내용으로 저장</span>';
+    if (on && which === 'confirm') c.innerHTML = '저장 중…';
+    k.textContent = on && which === 'share' ? '준비 중…' : '📤 카톡 공유';
+    k2.textContent = on && which === 'share' ? '준비 중…' : '📤 카톡 공유';
+  }
+
+  function paintConfirmUI() {
+    var has = !!confirmed;
+    var stale = !!(confirmed && confirmed.stale);
+    $('confirmDone').hidden = !has || stale;
+    $('btnConfirm').hidden = has && !stale;
+    $('confirmStale').hidden = !stale;
+    if (!saving) {
+      $('btnConfirm').innerHTML = stale
+        ? '🔄 확인 (수정 저장)<span>고친 내용으로 저장돼요</span>'
+        : '✅ 확인<span>이 내용으로 저장</span>';
+    }
+    if (has && confirmed.rec) {
+      $('cdName').textContent = confirmed.rec.buyer || '구매자 없음';
+      $('cdSub').textContent = fmtWon(confirmed.rec.totalAmount) + ' · ' +
+        (dateLabel(confirmed.rec.date) || '') + ' · 사진 ' + (+confirmed.rec.photoCount || 0) + '장';
+    }
+    var ready = has && !stale;
+    $('btnShare').classList.toggle('need', !ready);
+    $('shareHint').textContent = ready
+      ? '✅ 확인한 정산을 카드 + 저울 사진 + 조회 링크로 보내요'
+      : '✅ 확인을 누르면 카톡 공유를 할 수 있어요';
+  }
+
+  /* ✅ 확인 — 검증 후 Firestore 저장 (한 번 더 누르면 같은 내역 업데이트) */
+  $('btnConfirm').addEventListener('click', function () {
     if (saving || !validate()) return;
-    btnBusy(true, 'save');
     var rec = currentRecord();
-    saveRecord(rec).then(function (res) {
+    var reuseId = confirmed ? confirmed.id : '';
+    var keep = (confirmed && confirmed.rec && confirmed.rec.createdAt) || 0;
+    btnBusy(true, 'confirm');
+    saveRecord(rec, reuseId, keep).then(function (res) {
       btnBusy(false);
-      toast('저장했어요 · ' + fmtWon(rec.totalAmount));
-      clearForm();
-      switchTab('list');
+      confirmed = {
+        id: res.id,
+        rec: Object.assign({}, res.record || rec, { buyer: rec.buyer, photoCount: photos.length }),
+        stale: false
+      };
+      paintConfirmUI();
+      toast((reuseId ? '수정 저장했어요 · ' : '✅ 확인 · 저장했어요 · ') + fmtWon(rec.totalAmount));
     }).catch(function (e) {
       btnBusy(false);
-      console.warn('[save]', e);
+      paintConfirmUI();
+      console.warn('[confirm]', e);
       var m = String(e && e.message || e);
-      toast(m.indexOf('permission') >= 0 ? '저장 권한이 막혔어요 (Firestore 규칙 확인)' : '저장하지 못했어요 · ' + m.slice(0, 60));
+      toast(m.indexOf('permission') >= 0 ? '저장 권한이 막혔어요 (Firestore 규칙 확인)' : '확인하지 못했어요 · ' + m.slice(0, 60));
     });
   });
 
-  $('btnShare').addEventListener('click', function () {
-    if (saving || !validate()) return;
+  function shareConfirmed() {
+    if (saving) return;
+    if (!confirmed) {
+      toast('먼저 ✅ 확인을 눌러 주세요'); flash($('btnConfirm'));
+      try { $('btnConfirm').scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+      return;
+    }
+    if (confirmed.stale) {
+      toast('고친 내용이 있어요 · ✅ 확인을 다시 눌러 주세요'); flash($('btnConfirm')); return;
+    }
+    var rec = Object.assign({}, confirmed.rec);
+    rec.photoCount = +confirmed.rec.photoCount || 0;
     btnBusy(true, 'share');
-    var rec = currentRecord();
-    var snap = photos.slice();
-    saveRecord(rec).then(function (res) {
-      return shareRecord(res.id, res.record || rec, snap).then(function () {
-        btnBusy(false);
-        clearForm();
-        switchTab('list');
-      });
+    shareRecord(confirmed.id, rec, photos.slice()).then(function () {
+      btnBusy(false);
+      paintConfirmUI();
     }).catch(function (e) {
       btnBusy(false);
       console.warn('[share]', e);
-      var m = String(e && e.message || e);
-      toast('저장하지 못했어요 · ' + m.slice(0, 60));
+      toast('공유하지 못했어요 · ' + String(e && e.message || e).slice(0, 50));
     });
+  }
+  $('btnShare').addEventListener('click', shareConfirmed);
+  $('btnShare2').addEventListener('click', shareConfirmed);
+
+  $('btnNew').addEventListener('click', function () {
+    if (saving) return;
+    clearForm();
+    confirmed = null;
+    paintConfirmUI();
+    toast('새 정산을 시작해요 · 구매자 이름을 넣어 주세요');
+    try { $('buyerIn').focus(); } catch (e) {}
   });
+
+  $('btnGoList').addEventListener('click', function () { switchTab('list'); });
 
   /* ═══════════════════ 정산 카드 (Canvas PNG) ═══════════════════ */
   function rr(x, X, Y, W, H, R) {
@@ -1069,6 +1292,16 @@
     return lines;
   }
 
+  function photoKgParts(rec) {
+    var kgs = (rec.photoKgs || []);
+    var out = [];
+    kgs.forEach(function (v, i) {
+      v = +v || 0;
+      if (v > 0) out.push((i + 1) + '번 ' + fmtKg(v) + 'kg');
+    });
+    return out;
+  }
+
   function buildCard(rec, photoCount) {
     var W = 1080, PAD = 64;
     var tmp = document.createElement('canvas');
@@ -1081,16 +1314,27 @@
     /* 헤더 */
     var grad = c.createLinearGradient(0, 0, W, 200);
     grad.addColorStop(0, '#0f6b5c'); grad.addColorStop(1, '#128f79');
-    c.fillStyle = grad; c.fillRect(0, 0, W, 196);
+    c.fillStyle = grad; c.fillRect(0, 0, W, 238);
     c.fillStyle = '#fff';
-    c.font = '900 54px ' + FONT; c.textBaseline = 'alphabetic';
-    c.fillText('헌옷 내수 정산', PAD, 100);
-    c.font = '700 32px ' + FONT; c.fillStyle = 'rgba(255,255,255,.86)';
-    c.textAlign = 'right'; c.fillText(dateLabel(rec.date) || rec.date || '', W - PAD, 100); c.textAlign = 'left';
-    c.font = '700 26px ' + FONT; c.fillStyle = 'rgba(255,255,255,.72)';
-    c.fillText('드림스튜디오 · 저울 사진 ' + photoCount + '장', PAD, 152);
+    c.font = '900 50px ' + FONT; c.textBaseline = 'alphabetic';
+    c.fillText('헌옷 내수 정산', PAD, 92);
+    c.font = '700 30px ' + FONT; c.fillStyle = 'rgba(255,255,255,.86)';
+    c.textAlign = 'right'; c.fillText(dateLabel(rec.date) || rec.date || '', W - PAD, 92); c.textAlign = 'left';
 
-    var y = 196 + 46;
+    /* 구매자 이름 — 정산 카드 맨 앞에 크게 */
+    var buyerName = String(rec.buyer || '').trim();
+    var buyerTxt = buyerName ? '구매자 ' + buyerName : '구매자 이름 없음';
+    var bs = 42, maxW = W - PAD * 2;
+    c.font = '900 ' + bs + 'px ' + FONT;
+    while (bs > 24 && c.measureText(buyerTxt).width > maxW) { bs -= 2; c.font = '900 ' + bs + 'px ' + FONT; }
+    while (buyerTxt.length > 6 && c.measureText(buyerTxt + '…').width > maxW) buyerTxt = buyerTxt.slice(0, -1);
+    if (c.measureText(buyerTxt).width > maxW) buyerTxt += '…';
+    c.fillStyle = '#fff';
+    c.fillText(buyerTxt, PAD, 168);
+    c.font = '700 25px ' + FONT; c.fillStyle = 'rgba(255,255,255,.7)';
+    c.fillText('드림스튜디오 · 저울 사진 ' + photoCount + '장', PAD, 212);
+
+    var y = 238 + 42;
 
     /* 총액 카드 */
     var boxH = 176;
@@ -1163,6 +1407,25 @@
     });
     y += rH * rows.length + 56 + 26;
 
+    /* 저울 사진별 무게 → 합계 */
+    if (+rec.photoKgSum > 0) {
+      var kgParts = photoKgParts(rec);
+      c.font = '700 26px ' + FONT;
+      var kLines = wrapText(c, kgParts.join(' · '), W - PAD * 2 - 72).slice(0, 4);
+      var kH = 62 + kLines.length * 36 + 44;
+      c.save();
+      c.shadowColor = 'rgba(16,42,36,.08)'; c.shadowBlur = 18; c.shadowOffsetY = 6;
+      c.fillStyle = '#fff'; rr(c, PAD, y, W - PAD * 2, kH, 22); c.fill();
+      c.restore();
+      c.fillStyle = '#8a9a95'; c.font = '800 22px ' + FONT;
+      c.fillText('저울 사진별 무게 · ' + photoCount + '장', PAD + 36, y + 40);
+      c.fillStyle = '#4a5b56'; c.font = '700 26px ' + FONT;
+      kLines.forEach(function (ln, i) { c.fillText(ln, PAD + 36, y + 76 + i * 36); });
+      c.fillStyle = '#0b4f45'; c.font = '900 32px ' + FONT; c.textAlign = 'right';
+      c.fillText('합계 ' + fmtKg(rec.photoKgSum) + 'kg', W - PAD - 36, y + kH - 22);
+      c.textAlign = 'left';
+      y += kH + 26;
+    }
     /* 메모 */
     if (rec.memo) {
       c.font = '700 27px ' + FONT;
@@ -1173,7 +1436,7 @@
       c.fillStyle = '#fff'; rr(c, PAD, y, W - PAD * 2, mH, 22); c.fill();
       c.restore();
       c.fillStyle = '#8a9a95'; c.font = '800 22px ' + FONT;
-      c.fillText('거래처 · 메모', PAD + 36, y + 40);
+      c.fillText('메모', PAD + 36, y + 40);
       c.fillStyle = '#12211d'; c.font = '700 27px ' + FONT;
       lines.forEach(function (ln, i) { c.fillText(ln, PAD + 36, y + 80 + i * 38); });
       y += mH + 26;
@@ -1207,15 +1470,22 @@
 
   function shareText(rec, id) {
     var L = [];
+    var nm = String(rec.buyer || '').trim();
+    var dl = dateLabel(rec.date) || rec.date || '';
     L.push('[헌옷 내수 정산]');
-    L.push((dateLabel(rec.date) || rec.date || '') + (rec.memo ? ' · ' + rec.memo : ''));
+    L.push(nm ? ('구매자 ' + nm + (dl ? ' · ' + dl : '')) : dl);
     L.push('전체 ' + fmtKg(rec.totalKg) + 'kg / 내수 ' + fmtKg(rec.naesuKg) + 'kg (기준 ' + fmtKg(rec.baseLimitKg) + 'kg)');
     L.push('기준 이내 ' + fmtKg(rec.tier1Kg) + 'kg × ' + fmtMoney(rec.price1) + '원 = ' + fmtWon(rec.tier1Amount));
     if (rec.tier2Kg > 0) L.push('기준 초과 ' + fmtKg(rec.tier2Kg) + 'kg × ' + fmtMoney(rec.price2) + '원 = ' + fmtWon(rec.tier2Amount));
     L.push('합계 ' + fmtWon(rec.totalAmount));
     L.push('저울 사진 ' + (rec.photoCount || 0) + '장');
+    if (+rec.photoKgSum > 0) {
+      var kgs = (rec.photoKgs || []).filter(function (v) { return +v > 0; }).map(function (v) { return fmtKg(+v); });
+      L.push('저울 합계 ' + fmtKg(rec.photoKgSum) + 'kg (' + kgs.join(' / ') + ')');
+    }
+    if (String(rec.memo || '').trim()) L.push('메모 ' + String(rec.memo).trim());
     L.push(APP_URL + '?id=' + id);
-    return L.join('\n');
+    return L.filter(function (x) { return !!x; }).join('\n');
   }
 
   function shareRecord(id, rec, snapPhotos) {
@@ -1320,11 +1590,15 @@
     host.innerHTML = list.map(function (r) {
       var th = r.thumb ? 'style="background-image:url(' + r.thumb + ')"' : '';
       var pic = (+r.photoCount || 0) > 0 ? '<span class="pic">📷' + r.photoCount + '</span>' : '';
+      var nm = String(r.buyer || '').trim();
+      var mm = String(r.memo || '').trim();
+      var head = nm || mm || '이름 없음';
+      var sub = nm && mm ? mm : '';
       return '<button type="button" class="rec" data-id="' + esc(r.id) + '">' +
         '<div class="th" ' + th + '>' + (r.thumb ? '' : '⚖️') + '</div>' +
         '<div class="mid">' +
-        '<div class="d">' + esc(dateLabel(r.date)) + pic + '</div>' +
-        '<div class="m' + (r.memo ? '' : ' blank') + '">' + esc(r.memo || '메모 없음') + '</div>' +
+        '<div class="nm">' + esc(head) + '</div>' +
+        '<div class="d">' + esc(dateLabel(r.date)) + pic + (sub ? '<span class="mm">' + esc(sub) + '</span>' : '') + '</div>' +
         '</div>' +
         '<div class="r"><div class="amt">' + fmtWon(r.totalAmount) + '</div>' +
         '<div class="kg">' + fmtKg(r.totalKg) + 'kg · ' + fmtKg(r.naesuKg) + 'kg</div></div>' +
@@ -1370,12 +1644,13 @@
         $('dBody').innerHTML = '<div class="dl"><div class="memo">이 내역을 찾을 수 없어요. 인터넷 연결이나 링크를 확인해 주세요.</div></div>';
         return;
       }
-      $('dTitle').textContent = (dateLabel(r.date) || r.date || '') + ' 정산';
+      $('dTitle').textContent = (r.buyer ? r.buyer + ' · ' : '') + (dateLabel(r.date) || r.date || '') + ' 정산';
       var pc = ph.length || (+r.photoCount || 0);
       var html = '';
       html += '<div class="dl">';
+      html += '<div class="kv"><span class="k">구매자 이름</span><span class="v" style="font-size:17px;font-weight:900;color:var(--brand)">' + esc(r.buyer || '—') + '</span></div>';
       html += '<div class="kv"><span class="k">날짜</span><span class="v">' + esc(dateLabel(r.date) || r.date || '') + '</span></div>';
-      if (r.memo) html += '<div class="kv"><span class="k">거래처 · 메모</span><span class="v">' + esc(r.memo) + '</span></div>';
+      if (r.memo) html += '<div class="kv"><span class="k">메모</span><span class="v">' + esc(r.memo) + '</span></div>';
       html += '<div class="kv"><span class="k">전체 중량</span><span class="v">' + fmtKg(r.totalKg) + ' kg</span></div>';
       html += '<div class="kv"><span class="k">기준 중량 (1,000kg당 ' + fmtKg(r.ratePer1000 || DEF.rate) + 'kg)</span><span class="v">' + fmtKg(r.baseLimitKg) + ' kg</span></div>';
       html += '<div class="kv"><span class="k">내수 중량</span><span class="v">' + fmtKg(r.naesuKg) + ' kg</span></div>';
@@ -1386,9 +1661,14 @@
       html += '<div class="kv big"><span class="k">합계</span><span class="v">' + fmtWon(r.totalAmount) + '</span></div>';
       html += '</div>';
       if (ph.length) {
-        html += '<div class="dl"><h4>📷 저울 사진 ' + pc + '장 · 눌러서 크게 보기</h4><div class="pgg" id="dPgg">' +
+        var phKgs = ph.map(function (p) { return +p.weightKg || 0; });
+        var phSum = Math.round(phKgs.reduce(function (a, b) { return a + b; }, 0) * 1000) / 1000;
+        html += '<div class="dl"><h4>📷 저울 사진 ' + pc + '장' + (phSum > 0 ? ' · 합계 ' + fmtKg(phSum) + 'kg' : '') + ' · 눌러서 크게 보기</h4><div class="pgg" id="dPgg">' +
           ph.map(function (p, i) {
-            return '<div class="ph" data-src="' + p.data + '" data-i="' + i + '"><img src="' + p.data + '" alt="저울 사진 ' + (i + 1) + '"><span class="n">' + (i + 1) + '</span></div>';
+            return '<div class="ph" data-src="' + p.data + '" data-i="' + i + '"><img src="' + p.data + '" alt="저울 사진 ' + (i + 1) + '">' +
+              '<span class="n">' + (i + 1) + '</span>' +
+              (+p.weightKg > 0 ? '<span class="kw">' + fmtKg(+p.weightKg) + '</span>' : '') +
+              '</div>';
           }).join('') + '</div></div>';
       } else if (pc) {
         html += '<div class="dl"><h4>📷 저울 사진</h4><div class="memo" style="color:var(--ink3)">사진 ' + pc + '장이 저장돼 있어요 · 목록에서 불러오지 못했어요 (인터넷 확인)</div></div>';
@@ -1487,11 +1767,18 @@
 
   /* ── 입력 이벤트 ── */
   ['totalIn', 'naesuIn'].forEach(function (id) {
-    $(id).addEventListener('input', paint);
-    $(id).addEventListener('change', paint);
+    $(id).addEventListener('input', function () { markDirty(); paint(); });
+    $(id).addEventListener('change', function () { markDirty(); paint(); });
   });
-  $('totalIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('naesuIn').focus(); });
-  $('naesuIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('naesuIn').blur(); });
+  ['buyerIn', 'dateIn', 'memoIn'].forEach(function (id) {
+    $(id).addEventListener('input', markDirty);
+    $(id).addEventListener('change', markDirty);
+  });
+  $('buyerIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('totalIn').focus(); } });
+  $('totalIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('naesuIn').focus(); } });
+  $('naesuIn').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); $('naesuIn').blur(); if (!confirmed || confirmed.stale) $('btnConfirm').click(); }
+  });
 
   $('cfgSave').addEventListener('click', function () {
     var r = num($('cfgRate').value), p1 = num($('cfgP1').value), p2 = num($('cfgP2').value);
@@ -1542,6 +1829,7 @@
     loadCfg();
     paint();
     paintPhotos();
+    paintConfirmUI();
     deviceId();
     loadCache();
 
