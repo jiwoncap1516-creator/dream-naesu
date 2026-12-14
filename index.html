@@ -1272,6 +1272,7 @@
       MIC.rec = rec;
       rec.ondataavailable = function (e) { if (e.data && e.data.size) MIC.chunks.push(e.data); };
       rec.onstop = function () {
+        if (MIC.discard) { MIC.discard = false; return; }
         micTracksOff();
         if (!MIC.chunks.length) { micFail('말을 못 알아들었어요 · 다시 말해 주세요'); return; }
         micTranscribe(new Blob(MIC.chunks, { type: rec.mimeType || mime || 'audio/webm' }));
@@ -1298,6 +1299,20 @@
       try { MIC.rec.stop(); } catch (e) {}
     }
     micUi('busy', '받아 적는 중…');
+  }
+
+  /* 앱을 벗어나면(카톡 확인 등) 녹음을 그만두고 아무것도 안 보낸다 */
+  function micAbort(msg) {
+    MIC.discard = true;
+    if (MIC.timer) { clearInterval(MIC.timer); MIC.timer = 0; }
+    if (MIC.rec && MIC.rec.state && MIC.rec.state !== 'inactive') {
+      try { MIC.rec.stop(); } catch (e) {}
+    }
+    MIC.chunks = [];
+    MIC.busy = false;
+    MIC.rec = null;
+    micTracksOff();
+    micUi('idle', msg || '녹음을 멈췄어요 · 🎤 를 다시 눌러 주세요');
   }
 
   function micHeard(text) {
@@ -1487,6 +1502,9 @@
     if (e.key === 'Enter') { e.preventDefault(); $('micRedo').click(); }
   });
   window.addEventListener('pagehide', micTracksOff);
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden && MIC.rec && MIC.rec.state === 'recording') micAbort();
+  });
 
   /* ═══════════════════ 클라우드 (Firestore) ═══════════════════ */
   var CL = {
