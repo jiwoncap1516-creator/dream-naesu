@@ -41,10 +41,10 @@
   - `shops/dream-naesu/records/{recordId}` — 정산 한 건 (구매자 이름·메모·중량·단가·구간·합계·사진수 `photoCount`·이체 스샷수 `transferCount`·사진별 kg `photoKgs`·`photoKgSum`·썸네일)
   - `shops/dream-naesu/records/{recordId}/photos/p00..p09` — 저울 사진 (문서당 1장, 1MB 제한 회피 · `weightKg` 필드에 사진별 무게)
   - `shops/dream-naesu/records/{recordId}/photos/t00..t02` — 💸 이체(계좌) 스샷 (`kind: 'transfer'` · 무게 없음 · 저울 사진과 문서 ID로 분리)
-  - `shops/dream-naesu/config/main` — 매장 비밀번호 해시 (초기 `1214`)
+  - `shops/dream-naesu/config/main` — 매장 비밀번호 해시 (초기값은 다른 웹앱과 같은 4자리 · 숫자는 여기 적지 않음)
 - 사진은 올릴 때 Canvas로 긴 변 1,000px · JPEG 0.78 로 줄이고, 760KB를 넘으면 한 번 더 줄임
 - AI 판독은 사진 DataURL을 OpenAI에 직접 보내고(브라우저 fetch · CORS 허용), 받은 kg만 앱 안에 저장 — 키·사진은 다른 서버로 안 감
-- 서비스 워커 캐시 버전: `dream-naesu-v6`
+- 서비스 워커 캐시 버전: `dream-naesu-v9`
 
 ## 잠금
-- 매장 비밀번호 **1214** (기기마다 1회 입력). 설정에서 4~6자리로 변경 가능.
+- 매장 비밀번호 4자리 (기기마다 1회 입력). 설정에서 4~6자리로 변경 가능. 초기값은 드림 웹앱 전부 같은 숫자로 맞춰 두었습니다.

@@ -1575,8 +1575,8 @@
       }).then(function (snap) {
         var cfg = (snap && snap.exists && snap.exists()) ? snap.data() : null;
         if (!cfg || !cfg.pinHash) {
-          return sha256Hex('dn:1214').then(function (h) {
-            var doc = { pinHash: h, createdAt: Date.now(), note: '헌옷 내수 계산기 매장 비밀번호 (초기 1214)' };
+          return sha256Hex('dn:1515').then(function (h) {
+            var doc = { pinHash: h, createdAt: Date.now(), note: '헌옷 내수 계산기 매장 비밀번호' };
             return fsMod.setDoc(CL.cfgRef, doc, { merge: true }).catch(function () {}).then(function () {
               CL.pinHash = h; lsSet(LS.pinLocal, h); lsSet(LS.pinlen, '4');
             });
@@ -1684,8 +1684,8 @@
     sha256Hex('dn:' + pin).then(function (h) {
       var target = pinTarget();
       if (!target) {
-        /* 처음이면서 오프라인 — 초기 1214 로만 통과 */
-        return sha256Hex('dn:1214').then(function (dh) {
+        /* 처음이면서 오프라인 — 기본 비밀번호로만 통과 */
+        return sha256Hex('dn:1515').then(function (dh) {
           if (h === dh) { lsSet(LS.pinOk, h); unlock(); }
           else wrongPin();
         });
