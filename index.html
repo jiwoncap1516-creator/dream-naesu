@@ -188,6 +188,17 @@
   .ph .n{position:absolute;left:3px;bottom:3px;background:rgba(9,30,26,.6);color:#fff;font-size:9.5px;font-weight:800;border-radius:4px;padding:0 4px}
   .ph .kw{position:absolute;right:3px;bottom:3px;background:rgba(11,79,69,.85);color:#fff;font-size:9px;font-weight:800;border-radius:4px;padding:0 4px;font-variant-numeric:tabular-nums}
 
+  /* ── 💸 이체(계좌) 스샷 — 저울 사진과 완전히 분리 ── */
+  .tr-card{border:1.5px solid #e2e4f6}
+  .tr-card .ph-head b{color:#2b3a8f}
+  .ph-head .cnt.tr{background:#eceefb;color:#4a52c9}
+  .ph-head .cnt.tr.full{background:var(--gold-soft);color:var(--gold)}
+  .tr-grid{grid-template-columns:repeat(3,1fr)}
+  .tr-grid .ph .n{background:rgba(43,58,143,.75)}
+  .tr-grid .ph .x{background:rgba(24,32,74,.76)}
+  .tr-tip{background:#f5f6fe;border-radius:10px;padding:8px 10px;margin:-2px 0 10px}
+  .rec .d .pic.tr{background:#eceefb;color:#4a52c9}
+
   /* ── 버튼 ── */
   .actions{display:flex;flex-direction:column;gap:9px;margin-bottom:14px}
   .btn{
@@ -365,7 +376,7 @@
 </div>
 
 <header class="top">
-  <div class="brand">⚖️ 헌옷 내수 계산기 <small>사진 10장 · 카톡 공유</small></div>
+  <div class="brand">⚖️ 헌옷 내수 계산기 <small>저울 10장 · 이체 3장 · 카톡 공유</small></div>
   <div class="top-right">
     <div class="cloud boot" id="cloud"><i></i><span id="cloudText">연결 중</span></div>
   </div>
@@ -489,6 +500,24 @@
       <div class="ph-grid" id="phGrid"></div>
     </div>
 
+    <!-- 💸 이체(계좌) 스샷 — 저울 사진 세지 않고 kg 합산·AI 판독에도 안 들어감 -->
+    <div class="card tr-card">
+      <div class="ph-head">
+        <b>💸 이체(계좌) 스샷</b>
+        <div class="ph-chips">
+          <span class="cnt tr" id="trCount">0/3</span>
+        </div>
+      </div>
+      <div class="ph-tip tr-tip">입금·이체 확인 스샷을 <b>선택</b>으로 붙여 두면 저장 내역·카톡 공유에 같이 남아요 · <b>저울 사진·kg 합산·AI 판독에는 안 들어가요</b></div>
+      <div class="ph-btns">
+        <button type="button" id="btnTrCam">📷 카메라 촬영<span>이체·입금 화면</span></button>
+        <button type="button" id="btnTrAlbum">🖼️ 앨범에서 가져오기<span>최대 3장</span></button>
+      </div>
+      <input id="fileTrCam" type="file" accept="image/*" capture="environment" hidden>
+      <input id="fileTrAlbum" type="file" accept="image/*" multiple hidden>
+      <div class="ph-grid tr-grid" id="trGrid"></div>
+    </div>
+
     <div class="actions">
       <button type="button" class="btn btn-kakao need" id="btnShare">📤 카톡 공유</button>
       <div class="sublabel" id="shareHint">✅ 확인을 누르면 카톡 공유를 할 수 있어요</div>
@@ -555,6 +584,7 @@
   var SHOP = ['shops', 'dream-naesu'];
   var DEF = { rate: 60, p1: 5000, p2: 2500 };
   var MAX_PHOTOS = 10;
+  var MAX_TRANSFERS = 3;
   var LS = {
     cfg: 'dn_cfg_v1', dev: 'dn_dev_v1', pinlen: 'dn_pinlen_v1',
     pinOk: 'dn_pin_ok_v1', pinLocal: 'dn_pin_local_v1', cache: 'dn_records_v1', lastDate: 'dn_date_v1',
@@ -700,7 +730,8 @@
   }
 
   /* ═══════════════════ 사진 ═══════════════════ */
-  var photos = [];   /* {dataURL, w, h, bytes, name, kg} */
+  var photos = [];   /* 저울 사진 {dataURL, w, h, bytes, name, kg} */
+  var transfers = []; /* 💸 이체(계좌) 스샷 {dataURL, w, h, bytes, name} — kg·합산·AI와 무관 */
 
   function loadImageFromFile(file) {
     return new Promise(function (res, rej) {
@@ -740,25 +771,25 @@
     });
   }
 
-  function addFiles(fileList) {
+  /* 파일 묶음을 target 배열에 넣기 — 압축·장수 제한·실패 안내 공통 */
+  function ingestFiles(fileList, target, max, which, onAdd) {
     var files = Array.prototype.slice.call(fileList || []);
     if (!files.length) return;
-    var room = MAX_PHOTOS - photos.length;
-    if (room <= 0) { toast('사진은 최대 ' + MAX_PHOTOS + '장까지예요'); return; }
+    var room = max - target.length;
+    if (room <= 0) { toast('사진은 최대 ' + max + '장까지예요'); return; }
     var skipped = 0;
     if (files.length > room) { skipped = files.length - room; files = files.slice(0, room); }
     var failed = 0;
-    setPhotoBusy(true);
+    setPhotoBusy(true, which);
     var chain = Promise.resolve();
     files.forEach(function (f) {
       chain = chain.then(function () {
         return compressPhoto(f, 1000, 0.78).then(function (p) {
           p.name = (f.name || 'photo').replace(/[^\w.\-가-힣]+/g, '_');
           p.kg = '';
-          photos.push(p);
+          target.push(p);
           markDirty();
-          paintPhotos();
-          syncNaesu();
+          onAdd();
         }).catch(function (e) {
           failed++;
           console.warn('[photo]', e && e.message);
@@ -768,19 +799,35 @@
     chain.then(function () {
       setPhotoBusy(false);
       if (failed) toast(failed + '장은 열 수 없어요 (HEIC 사진은 카메라로 다시 찍어 주세요)');
-      if (skipped) toast('사진은 최대 ' + MAX_PHOTOS + '장까지라 ' + skipped + '장은 빠졌어요');
+      if (skipped) toast('사진은 최대 ' + max + '장까지라 ' + skipped + '장은 빠졌어요');
     });
+  }
+
+  function addFiles(fileList) {
+    ingestFiles(fileList, photos, MAX_PHOTOS, 'scale', function () { paintPhotos(); syncNaesu(); });
+  }
+  function addTransferFiles(fileList) {
+    /* 이체 스샷은 내수 중량 합산·AI 판독과 상관없이 목록만 다시 그림 */
+    ingestFiles(fileList, transfers, MAX_TRANSFERS, 'tr', function () { paintTransfers(); });
   }
 
   var photoBusy = false;
   var naesuAuto = false;
-  function setPhotoBusy(on) {
+  function setPhotoBusy(on, which) {
     photoBusy = on;
     var full = photos.length >= MAX_PHOTOS;
+    var trFull = transfers.length >= MAX_TRANSFERS;
     $('btnCam').disabled = on || full;
     $('btnAlbum').disabled = on || full;
-    if (on) $('phCount').textContent = '넣는 중…';
-    else paintPhotos();
+    $('btnTrCam').disabled = on || trFull;
+    $('btnTrAlbum').disabled = on || trFull;
+    if (on) {
+      if (which === 'tr') $('trCount').textContent = '넣는 중…';
+      else $('phCount').textContent = '넣는 중…';
+      return;
+    }
+    paintPhotos();
+    paintTransfers();
   }
 
   /* 사진별 저울 kg → 내수 중량 자동 합산 */
@@ -830,6 +877,44 @@
     $('phSum').hidden = !(ps.n > 0);
     if (ps.n > 0) $('phSum').textContent = '합계 ' + fmtKg(ps.sum) + 'kg';
   }
+
+  /* 💸 이체(계좌) 스샷 그리기 — 저울 사진(photos)과 완전히 별도 배열 */
+  function paintTransfers() {
+    var g = $('trGrid');
+    g.innerHTML = transfers.map(function (p, i) {
+      return '<div class="phw" data-ti="' + i + '">' +
+        '<div class="ph" data-ti="' + i + '">' +
+        '<img src="' + p.dataURL + '" alt="이체 스샷 ' + (i + 1) + '">' +
+        '<span class="n">' + (i + 1) + '</span>' +
+        '<button type="button" class="x" data-tdel="' + i + '" aria-label="이체 스샷 ' + (i + 1) + ' 지우기">✕</button>' +
+        '</div>' +
+        '</div>';
+    }).join('');
+    var c = $('trCount');
+    c.textContent = transfers.length + '/' + MAX_TRANSFERS;
+    c.classList.toggle('full', transfers.length >= MAX_TRANSFERS);
+    var full = transfers.length >= MAX_TRANSFERS;
+    if (!photoBusy) { $('btnTrCam').disabled = full; $('btnTrAlbum').disabled = full; }
+  }
+
+  $('trGrid').addEventListener('click', function (e) {
+    var del = e.target.closest('[data-tdel]');
+    if (del) {
+      transfers.splice(+del.getAttribute('data-tdel'), 1);
+      markDirty();
+      paintTransfers();
+      return;
+    }
+    var box = e.target.closest('.ph');
+    if (box) {
+      var i = +box.getAttribute('data-ti');
+      if (transfers[i]) openLb(transfers[i].dataURL, '이체 스샷 ' + (i + 1) + ' / ' + transfers.length);
+    }
+  });
+  $('btnTrCam').addEventListener('click', function () { $('fileTrCam').click(); });
+  $('btnTrAlbum').addEventListener('click', function () { $('fileTrAlbum').click(); });
+  $('fileTrCam').addEventListener('change', function (e) { addTransferFiles(e.target.files); e.target.value = ''; });
+  $('fileTrAlbum').addEventListener('change', function (e) { addTransferFiles(e.target.files); e.target.value = ''; });
 
   /* 사진별 kg 입력 — 칸을 다시 그리지 않고 합계만 반영 */
   $('phGrid').addEventListener('input', function (e) {
@@ -1137,7 +1222,7 @@
           baseLimitKg: r.baseLimitKg, tier1Kg: r.tier1Kg, tier1Amount: r.tier1Amount,
           tier2Kg: r.tier2Kg, tier2Amount: r.tier2Amount, totalAmount: r.totalAmount,
           ratePer1000: r.ratePer1000, price1: r.price1, price2: r.price2,
-          photoCount: r.photoCount, thumb: r.thumb, createdAt: r.createdAt,
+          photoCount: r.photoCount, transferCount: r.transferCount, thumb: r.thumb, createdAt: r.createdAt,
           photoKgs: r.photoKgs, photoKgSum: r.photoKgSum
         };
       });
@@ -1323,7 +1408,8 @@
     var doc = {};
     Object.keys(rec).forEach(function (k) { doc[k] = rec[k]; });
     doc.photoCount = photos.length;
-    doc.status = photos.length ? 'saving' : 'ok';
+    doc.transferCount = transfers.length;   /* 💸 이체(계좌) 스샷 장수 — 사진과 따로 */
+    doc.status = (photos.length || transfers.length) ? 'saving' : 'ok';
     doc.createdAt = keepCreatedAt || now;
     doc.updatedAt = now;
     doc.dev = deviceId();
@@ -1347,7 +1433,7 @@
       return fs.setDoc(ref, doc);
     }).then(function () {
       var pcol = fs.collection.apply(null, [db].concat(SHOP, ['records', id, 'photos']));
-      var chain = Promise.resolve(), done = 0;
+      var chain = Promise.resolve(), done = 0, trDone = 0;
       photos.forEach(function (p, i) {
         chain = chain.then(function () {
           var pref = fs.doc(pcol, 'p' + ('0' + i).slice(-2));
@@ -1358,18 +1444,29 @@
           }).then(function () { done++; });
         });
       });
+      /* 💸 이체(계좌) 스샷은 photos 서브컬렉션의 t00·t01·t02 로 따로 저장 (kind:'transfer')
+         → 저울 사진(p00~)과 섞이지 않고 1MB 문서 제한도 걸리지 않는다 */
+      transfers.forEach(function (p, i) {
+        chain = chain.then(function () {
+          var tref = fs.doc(pcol, 't' + ('0' + i).slice(-2));
+          return fs.setDoc(tref, {
+            order: i, kind: 'transfer', data: p.dataURL, w: p.w, h: p.h, bytes: p.bytes || 0,
+            name: p.name || ('transfer' + (i + 1) + '.jpg'), createdAt: Date.now()
+          }).then(function () { trDone++; });
+        });
+      });
       return chain.then(function () {
-        return fs.setDoc(ref, { status: 'ok', photoCount: done, updatedAt: Date.now() }, { merge: true }).catch(function () {});
+        return fs.setDoc(ref, { status: 'ok', photoCount: done, transferCount: trDone, updatedAt: Date.now() }, { merge: true }).catch(function () {});
       }).then(function () { return { id: id, record: doc }; })
         .catch(function (e) {
-          return fs.setDoc(ref, { status: 'partial', photoCount: done, updatedAt: Date.now() }, { merge: true })
+          return fs.setDoc(ref, { status: 'partial', photoCount: done, transferCount: trDone, updatedAt: Date.now() }, { merge: true })
             .catch(function () {}).then(function () { throw e; });
         });
     }).then(function (res) {
       /* 목록에 바로 보이게 (스냅샷 오기 전 깜빡임 방지) */
       var local = {};
       Object.keys(doc).forEach(function (k) { local[k] = doc[k]; });
-      local.id = id; local.photoCount = photos.length; local.status = 'ok';
+      local.id = id; local.photoCount = photos.length; local.transferCount = transfers.length; local.status = 'ok';
       RECORDS = [local].concat(RECORDS.filter(function (x) { return x.id !== id; }));
       paintList();
       return res;
@@ -1382,7 +1479,9 @@
     $('naesuIn').value = '';
     $('memoIn').value = '';
     photos = [];
+    transfers = [];
     paintPhotos();
+    paintTransfers();
     syncNaesu();
     paint();
     $('memoIn').blur();
@@ -1417,14 +1516,16 @@
         : '✅ 확인<span>이 내용으로 저장</span>';
     }
     if (has && confirmed.rec) {
+      var trc = +confirmed.rec.transferCount || 0;
       $('cdName').textContent = confirmed.rec.buyer || '구매자 없음';
       $('cdSub').textContent = fmtWon(confirmed.rec.totalAmount) + ' · ' +
-        (dateLabel(confirmed.rec.date) || '') + ' · 사진 ' + (+confirmed.rec.photoCount || 0) + '장';
+        (dateLabel(confirmed.rec.date) || '') + ' · 사진 ' + (+confirmed.rec.photoCount || 0) + '장' +
+        (trc > 0 ? ' · 💸 이체 ' + trc + '장' : '');
     }
     var ready = has && !stale;
     $('btnShare').classList.toggle('need', !ready);
     $('shareHint').textContent = ready
-      ? '✅ 확인한 정산을 카드 + 저울 사진 + 조회 링크로 보내요'
+      ? '✅ 확인한 정산을 카드 + 저울 사진' + ((+confirmed.rec.transferCount || 0) > 0 ? ' + 이체 스샷' : '') + ' + 조회 링크로 보내요'
       : '✅ 확인을 누르면 카톡 공유를 할 수 있어요';
   }
 
@@ -1439,7 +1540,7 @@
       btnBusy(false);
       confirmed = {
         id: res.id,
-        rec: Object.assign({}, res.record || rec, { buyer: rec.buyer, photoCount: photos.length }),
+        rec: Object.assign({}, res.record || rec, { buyer: rec.buyer, photoCount: photos.length, transferCount: transfers.length }),
         stale: false
       };
       paintConfirmUI();
@@ -1466,7 +1567,7 @@
     var rec = Object.assign({}, confirmed.rec);
     rec.photoCount = +confirmed.rec.photoCount || 0;
     btnBusy(true, 'share');
-    shareRecord(confirmed.id, rec, photos.slice()).then(function () {
+    shareRecord(confirmed.id, rec, photos.slice(), transfers.slice()).then(function () {
       btnBusy(false);
       paintConfirmUI();
     }).catch(function (e) {
@@ -1662,8 +1763,9 @@
     }
 
     /* 첨부 */
+    var trCount = +rec.transferCount || 0;
     c.fillStyle = '#8a9a95'; c.font = '800 23px ' + FONT;
-    c.fillText('📷 저울 사진 ' + photoCount + '장 첨부', PAD + 4, y + 26);
+    c.fillText('📷 저울 사진 ' + photoCount + '장 첨부' + (trCount > 0 ? ' · 💸 이체(계좌) 스샷 ' + trCount + '장' : ''), PAD + 4, y + 26);
     y += 26 + 20;
 
     /* 푸터 */
@@ -1698,6 +1800,7 @@
     if (rec.tier2Kg > 0) L.push('기준 초과 ' + fmtKg(rec.tier2Kg) + 'kg × ' + fmtMoney(rec.price2) + '원 = ' + fmtWon(rec.tier2Amount));
     L.push('합계 ' + fmtWon(rec.totalAmount));
     L.push('저울 사진 ' + (rec.photoCount || 0) + '장');
+    if (+rec.transferCount > 0) L.push('💸 이체(계좌) 스샷 ' + (+rec.transferCount) + '장');
     if (+rec.photoKgSum > 0) {
       var kgs = (rec.photoKgs || []).filter(function (v) { return +v > 0; }).map(function (v) { return fmtKg(+v); });
       L.push('저울 합계 ' + fmtKg(rec.photoKgSum) + 'kg (' + kgs.join(' / ') + ')');
@@ -1707,8 +1810,9 @@
     return L.filter(function (x) { return !!x; }).join('\n');
   }
 
-  function shareRecord(id, rec, snapPhotos) {
+  function shareRecord(id, rec, snapPhotos, snapTransfers) {
     var pc = (rec.photoCount != null ? rec.photoCount : snapPhotos.length);
+    var trs = (snapTransfers || []);
     return cardBlob(rec, pc).then(function (blob) {
       var text = shareText(rec, id);
       var fileName = '내수정산_' + String(rec.date || todayStr()).replace(/-/g, '') + '.png';
@@ -1717,6 +1821,10 @@
         if (blob) files.push(new File([blob], fileName, { type: 'image/png' }));
         snapPhotos.forEach(function (p, i) {
           files.push(new File([dataURLToBlob(p.dataURL)], '저울_' + (i + 1) + '.jpg', { type: 'image/jpeg' }));
+        });
+        /* 💸 이체(계좌) 스샷도 같은 공유 묶음에 — 파일 이름으로 구분 */
+        trs.forEach(function (p, i) {
+          files.push(new File([dataURLToBlob(p.dataURL)], '이체_' + (i + 1) + '.jpg', { type: 'image/jpeg' }));
         });
       } catch (e) { files = []; }
 
@@ -1763,7 +1871,11 @@
     var url = blob ? URL.createObjectURL(blob) : '';
     var body = $('sBody');
     body.innerHTML =
-      '<div class="fallback-note">이 브라우저는 사진을 바로 공유하지 못해요.<br><b>정산 카드를 저장</b>하고 <b>문구를 복사</b>해 카톡에 붙여 넣어 주세요.<br>저울 사진 ' + photos.length + '장은 <b>저장 내역</b>에서 바로 볼 수 있어요.</div>' +
+      '<div class="fallback-note">이 브라우저는 사진을 바로 공유하지 못해요.<br><b>정산 카드를 저장</b>하고 <b>문구를 복사</b>해 카톡에 붙여 넣어 주세요.<br>' +
+      (photos.length || transfers.length
+        ? '저울 사진 ' + photos.length + '장' + (transfers.length ? ' · 💸 이체 스샷 ' + transfers.length + '장' : '') + '은'
+        : '저울 사진·이체 스샷은') +
+      ' <b>저장 내역</b>에서 바로 볼 수 있어요.</div>' +
       (url ? '<img class="sharecard" src="' + url + '" alt="정산 카드">' : '') +
       '<div style="display:flex;gap:8px;margin-bottom:10px">' +
       (url ? '<button type="button" class="btn btn-primary" id="dlCard" style="font-size:15px;padding:14px">⬇️ 정산 카드 저장</button>' : '') +
@@ -1809,6 +1921,7 @@
     host.innerHTML = list.map(function (r) {
       var th = r.thumb ? 'style="background-image:url(' + r.thumb + ')"' : '';
       var pic = (+r.photoCount || 0) > 0 ? '<span class="pic">📷' + r.photoCount + '</span>' : '';
+      var trb = (+r.transferCount || 0) > 0 ? '<span class="pic tr">💸' + r.transferCount + '</span>' : '';
       var nm = String(r.buyer || '').trim();
       var mm = String(r.memo || '').trim();
       var head = nm || mm || '이름 없음';
@@ -1817,7 +1930,7 @@
         '<div class="th" ' + th + '>' + (r.thumb ? '' : '⚖️') + '</div>' +
         '<div class="mid">' +
         '<div class="nm">' + esc(head) + '</div>' +
-        '<div class="d">' + esc(dateLabel(r.date)) + pic + (sub ? '<span class="mm">' + esc(sub) + '</span>' : '') + '</div>' +
+        '<div class="d">' + esc(dateLabel(r.date)) + pic + trb + (sub ? '<span class="mm">' + esc(sub) + '</span>' : '') + '</div>' +
         '</div>' +
         '<div class="r"><div class="amt">' + fmtWon(r.totalAmount) + '</div>' +
         '<div class="kg">' + fmtKg(r.totalKg) + 'kg · ' + fmtKg(r.naesuKg) + 'kg</div></div>' +
@@ -1858,7 +1971,11 @@
       .then(function (snap) { return snap.exists() ? Object.assign({ id: id }, snap.data()) : null; }).catch(function () { return null; }) : Promise.resolve(null));
 
     Promise.all([getRec, getPhotos]).then(function (a) {
-      var r = a[0], ph = a[1] || [];
+      var r = a[0], all = a[1] || [];
+      /* photos 서브컬렉션에는 저울 사진(p00~ · kind 없음)과 이체 스샷(t00~ · kind:'transfer')이 같이 있어
+         화면에서는 kind 로 갈라서 보여 준다 */
+      var ph = all.filter(function (p) { return p.kind !== 'transfer'; });
+      var tr = all.filter(function (p) { return p.kind === 'transfer'; });
       if (!r) {
         $('dBody').innerHTML = '<div class="dl"><div class="memo">이 내역을 찾을 수 없어요. 인터넷 연결이나 링크를 확인해 주세요.</div></div>';
         return;
@@ -1894,6 +2011,17 @@
       } else {
         html += '<div class="dl"><h4>📷 저울 사진</h4><div class="memo" style="color:var(--ink3)">첨부한 사진이 없어요</div></div>';
       }
+      /* 💸 이체(계좌) 스샷 — 저울 사진과 따로 보여 준다 */
+      var trc = tr.length || (+r.transferCount || 0);
+      if (tr.length) {
+        html += '<div class="dl" id="dTrBox"><h4>💸 이체(계좌) 스샷 ' + trc + '장 · 눌러서 크게 보기</h4><div class="pgg" id="dTrgg">' +
+          tr.map(function (p, i) {
+            return '<div class="ph" data-src="' + p.data + '" data-ti="' + i + '"><img src="' + p.data + '" alt="이체 스샷 ' + (i + 1) + '">' +
+              '<span class="n">' + (i + 1) + '</span></div>';
+          }).join('') + '</div></div>';
+      } else if (trc) {
+        html += '<div class="dl" id="dTrBox"><h4>💸 이체(계좌) 스샷</h4><div class="memo" style="color:var(--ink3)">이체 스샷 ' + trc + '장이 저장되어 있어요 · 불러오지 못했어요 (인터넷 확인)</div></div>';
+      }
       html += '<div class="dl"><div class="acts">' +
         '<button type="button" class="share" id="dShare">📤 카톡 공유</button>' +
         '<button type="button" class="del" id="dDel">🗑 삭제</button></div></div>';
@@ -1906,18 +2034,28 @@
           if (box) openLb(box.getAttribute('data-src'), (+box.getAttribute('data-i') + 1) + ' / ' + ph.length);
         });
       }
+      var trgg = $('dTrgg');
+      if (trgg) {
+        trgg.addEventListener('click', function (e) {
+          var box = e.target.closest('.ph');
+          if (box) openLb(box.getAttribute('data-src'), '이체 스샷 ' + (+box.getAttribute('data-ti') + 1) + ' / ' + tr.length);
+        });
+      }
       $('dShare').addEventListener('click', function () {
         var rec2 = {};
         Object.keys(r).forEach(function (k) { rec2[k] = r[k]; });
         rec2.photoCount = pc;
+        rec2.transferCount = trc;
         var pf = ph.map(function (p) { return { dataURL: p.data }; });
-        btnShareDetail(rec2, pf);
+        var tf = tr.map(function (p) { return { dataURL: p.data }; });
+        btnShareDetail(rec2, pf, tf);
       });
       $('dDel').addEventListener('click', function () { deleteRecord(r); });
     });
   }
 
-  function btnShareDetail(r, ph) {
+  function btnShareDetail(r, ph, tr) {
+    tr = tr || [];
     var el = $('dShare');
     el.disabled = true; el.textContent = '준비 중…';
     cardBlob(r, r.photoCount).then(function (blob) {
@@ -1928,6 +2066,9 @@
         if (blob) files.push(new File([blob], fileName, { type: 'image/png' }));
         ph.slice(0, 10).forEach(function (p, i) {
           if (p.dataURL) files.push(new File([dataURLToBlob(p.dataURL)], '저울_' + (i + 1) + '.jpg', { type: 'image/jpeg' }));
+        });
+        tr.slice(0, 3).forEach(function (p, i) {
+          if (p.dataURL) files.push(new File([dataURLToBlob(p.dataURL)], '이체_' + (i + 1) + '.jpg', { type: 'image/jpeg' }));
         });
       } catch (e) { files = []; }
       var canFiles = !!(navigator.canShare && files.length && navigator.canShare({ files: files }));
@@ -1944,7 +2085,7 @@
 
   function deleteRecord(r) {
     if (!CL.fs || !CL.db) { toast('오프라인에서는 지울 수 없어요'); return; }
-    if (!confirm((dateLabel(r.date) || r.date) + ' 정산을 지울까요?\n저울 사진도 함께 지워지고 되돌릴 수 없어요.')) return;
+    if (!confirm((dateLabel(r.date) || r.date) + ' 정산을 지울까요?\n저울 사진·이체 스샷도 함께 지워지고 되돌릴 수 없어요.')) return;
     var fs = CL.fs, db = CL.db;
     var ref = fs.doc.apply(null, [db].concat(SHOP, ['records', r.id]));
     var pcol = fs.collection.apply(null, [db].concat(SHOP, ['records', r.id, 'photos']));
@@ -2048,6 +2189,7 @@
     loadCfg();
     paint();
     paintPhotos();
+    paintTransfers();
     paintAiKey();
     paintConfirmUI();
     deviceId();

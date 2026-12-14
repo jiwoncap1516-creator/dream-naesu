@@ -23,18 +23,22 @@
   - 키는 **이 기기 `localStorage`(`dn_openai_key`)에만** 저장 — GitHub 코드·Firestore로 절대 보내지 않음. 설정에서 삭제 가능
   - 키가 없으면 버튼이 "⚙️ 설정에서 OpenAI API 키를 먼저 넣어 주세요" 안내 + 설정 열어 줌. AI 판독 없이도 계산은 그대로 돼요
 - 📋 저장 내역: 구매자 이름이 맨 앞, 상세에서 사진별 kg · 합계 확인
-- 📤 카톡 공유 → 정산 카드 PNG(구매자 이름 · 사진별 무게/합계) + 저울 사진 + 조회 링크(`?id=`)를 공유 시트로
+- 💸 **이체(계좌) 스샷(선택 · 최대 3장)**: 저울 사진 칸 **아래 따로** 붙이는 칸 — 입금·이체 확인 캡처를 올려 두면 저장·상세·카톡 공유에 같이 따라간다
+  - **저울 사진 `0/10` 카운터 · `kg` 합산 · `🤖 AI 판독` 대상에 섞이지 않는다** (별도 배열 → AI는 저울 사진만 읽음)
+  - 상세 화면에서는 `📷 저울 사진`과 구분된 **`💸 이체(계좌) 스샷`** 칸으로 보이고, 저장 내역 카드에는 `💸1` 배지가 붙는다
+- 📤 카톡 공유 → 정산 카드 PNG(구매자 이름 · 사진별 무게/합계 · 첨부 장수) + 저울 사진 + 이체(계좌) 스샷(`이체_1.jpg`…) + 조회 링크(`?id=`)를 공유 시트로
   - 공유를 지원하지 않는 브라우저에서는 카드 저장 + 문구 복사로 대체
 
 ## 구조
 - 정적 파일만 (`index.html` · `manifest.webmanifest` · `sw.js` · 아이콘) → GitHub Pages
 - 데이터: Firebase Firestore 프로젝트 `dream-karrot-shop` (서울 `asia-northeast3`), 익명 로그인
-  - `shops/dream-naesu/records/{recordId}` — 정산 한 건 (구매자 이름·메모·중량·단가·구간·합계·사진수·사진별 kg `photoKgs`·`photoKgSum`·썸네일)
+  - `shops/dream-naesu/records/{recordId}` — 정산 한 건 (구매자 이름·메모·중량·단가·구간·합계·사진수 `photoCount`·이체 스샷수 `transferCount`·사진별 kg `photoKgs`·`photoKgSum`·썸네일)
   - `shops/dream-naesu/records/{recordId}/photos/p00..p09` — 저울 사진 (문서당 1장, 1MB 제한 회피 · `weightKg` 필드에 사진별 무게)
+  - `shops/dream-naesu/records/{recordId}/photos/t00..t02` — 💸 이체(계좌) 스샷 (`kind: 'transfer'` · 무게 없음 · 저울 사진과 문서 ID로 분리)
   - `shops/dream-naesu/config/main` — 매장 비밀번호 해시 (초기 `1214`)
 - 사진은 올릴 때 Canvas로 긴 변 1,000px · JPEG 0.78 로 줄이고, 760KB를 넘으면 한 번 더 줄임
 - AI 판독은 사진 DataURL을 OpenAI에 직접 보내고(브라우저 fetch · CORS 허용), 받은 kg만 앱 안에 저장 — 키·사진은 다른 서버로 안 감
-- 서비스 워커 캐시 버전: `dream-naesu-v3`
+- 서비스 워커 캐시 버전: `dream-naesu-v5`
 
 ## 잠금
 - 매장 비밀번호 **1214** (기기마다 1회 입력). 설정에서 4~6자리로 변경 가능.
