@@ -226,6 +226,30 @@
   .pinbox input:focus{border-color:var(--brand2);background:#fff}
   .pinbox button{border-radius:10px;background:var(--ink);color:#fff;font-size:12.5px;font-weight:800;padding:0 12px}
 
+  /* ── 🤖 AI 보조 판독 (OpenAI · 선택) ── */
+  .keybox{display:grid;grid-template-columns:1fr auto auto;gap:6px;margin-top:6px}
+  .keybox input{
+    border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;font-size:13px;font-weight:700;
+    letter-spacing:.02em;background:#fbfcfb;outline:none;width:100%;min-width:0;
+  }
+  .keybox input:focus{border-color:var(--brand2);background:#fff}
+  .keybox button{border-radius:10px;background:var(--brand);color:#fff;font-size:12.5px;font-weight:800;padding:0 12px;white-space:nowrap}
+  .keybox button.ghost{background:#fff;color:var(--ink2);border:1.5px solid var(--line)}
+  .keybox button:disabled{opacity:.42}
+  .keystat{font-size:11.5px;font-weight:700;color:var(--ink3);margin-top:7px;line-height:1.45}
+  .keystat.on{color:#0b7a63}
+  .btn-ai{
+    width:100%;margin:0 0 10px;border-radius:13px;padding:10px 12px;
+    background:linear-gradient(135deg,#f0f8f5,#e3f1ec);border:1.5px solid #c8e2d9;color:#0b5c4e;
+    display:flex;flex-direction:column;align-items:center;gap:2px;
+  }
+  .btn-ai .ai-t{font-size:15px;font-weight:900;letter-spacing:-.01em}
+  .btn-ai .ai-s{font-size:10.5px;font-weight:700;color:#5c7d75;letter-spacing:-.01em}
+  .btn-ai:active{background:#d9eee7}
+  .btn-ai:disabled{opacity:.6}
+  .btn-ai.busy .ai-t{animation:aibl 1s ease-in-out infinite}
+  @keyframes aibl{0%,100%{opacity:1}50%{opacity:.42}}
+
   /* ── 저장 내역 ── */
   .list-tools{display:flex;gap:8px;align-items:center;margin-bottom:10px}
   .list-tools .sum{font-size:12.5px;font-weight:800;color:var(--ink2)}
@@ -413,7 +437,7 @@
 
     <!-- 설정 -->
     <details class="cfg" id="cfgBox">
-      <summary>⚙️ 단가 · 비율 설정 <span style="font-weight:600;font-size:11.5px;color:var(--ink3)" id="cfgSum"></span></summary>
+      <summary>⚙️ 설정 <span style="font-weight:600;font-size:11.5px;color:var(--ink3)" id="cfgSum"></span></summary>
       <div class="cfg-body">
         <div class="cfg-row"><label>기준 비율<small>1,000kg 당 몇 kg</small></label><input id="cfgRate" type="number" inputmode="decimal" step="any" min="0"></div>
         <div class="cfg-row"><label>기준 이내 단가<small>원 / kg</small></label><input id="cfgP1" type="number" inputmode="numeric" step="any" min="0"></div>
@@ -430,6 +454,15 @@
           <input id="pinNew" type="tel" inputmode="numeric" maxlength="6" placeholder="새 번호" autocomplete="off">
           <button type="button" id="pinChg">바꾸기</button>
         </div>
+        <div style="border-top:1px solid var(--line);margin:14px 0 10px"></div>
+        <div class="cfg-row" style="grid-template-columns:1fr"><label>🤖 OpenAI API 키 <span style="font-weight:700;font-size:11px;color:var(--ink3)">(보조 기능 · 선택)</span><small>저울 숫자 자동 판독에만 쓰는 기능 · 이 기기에만 저장</small></label></div>
+        <div class="keybox">
+          <input id="aiKeyIn" type="password" placeholder="sk-..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="OpenAI API 키">
+          <button type="button" id="aiKeySave">저장</button>
+          <button type="button" class="ghost" id="aiKeyDel">삭제</button>
+        </div>
+        <div class="keystat" id="aiKeyStat">키를 넣지 않았어요 · AI 판독 없이도 계산은 그대로 돌아요</div>
+        <div class="cfg-note">키는 <b>이 기기 브라우저에만</b> 저장돼요(localStorage · GitHub·Firestore에는 올리지 않아요). AI 판독을 쓸 때만 사진이 OpenAI로 가고, 쓴 만큼 지원님 OpenAI 요금이 나가요.</div>
       </div>
     </details>
 
@@ -443,6 +476,10 @@
         </div>
       </div>
       <div class="ph-tip">사진 밑 칸에 저울에 나온 <b>kg</b>을 적으면 <b>내수 중량이 자동으로 합산</b>돼요 · 비워 두면 직접 입력해요</div>
+      <button type="button" class="btn-ai" id="btnAiRead">
+        <span class="ai-t" id="aiT">🤖 AI로 저울 숫자 읽기</span>
+        <span class="ai-s" id="aiS">보조 판독 · 사진과 숫자가 맞는지 꼭 확인해 주세요</span>
+      </button>
       <div class="ph-btns">
         <button type="button" id="btnCam">📷 카메라 촬영<span>누르면 바로 카메라</span></button>
         <button type="button" id="btnAlbum">🖼️ 앨범에서 여러 장<span>한 번에 여러 장</span></button>
@@ -520,7 +557,8 @@
   var MAX_PHOTOS = 10;
   var LS = {
     cfg: 'dn_cfg_v1', dev: 'dn_dev_v1', pinlen: 'dn_pinlen_v1',
-    pinOk: 'dn_pin_ok_v1', pinLocal: 'dn_pin_local_v1', cache: 'dn_records_v1', lastDate: 'dn_date_v1'
+    pinOk: 'dn_pin_ok_v1', pinLocal: 'dn_pin_local_v1', cache: 'dn_records_v1', lastDate: 'dn_date_v1',
+    aiKey: 'dn_openai_key'
   };
 
   function $(id) { return document.getElementById(id); }
@@ -834,6 +872,177 @@
   $('btnAlbum').addEventListener('click', function () { $('fileAlbum').click(); });
   $('fileCam').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
   $('fileAlbum').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
+
+  /* ═══════════════════ 🤖 AI 보조 판독 (OpenAI · 선택 기능) ═══════════════════
+     · 키는 localStorage(dn_openai_key)에만 둔다 → Firestore·GitHub로 보내지 않는다
+     · 사진(DataURL)은 버튼을 눌렀을 때만 OpenAI로 가고, 받은 값은 kg 칸에만 채운다
+     · 결과는 어디까지나 보조 → 사람이 사진과 숫자를 대조해 확인한다 */
+  var AI = {
+    url: 'https://api.openai.com/v1/chat/completions',
+    model: 'gpt-4o-mini', maxTokens: 100, busy: false,
+    sys: 'You read the kilogram number on a digital weighing scale (7-segment LED display) in the photo. ' +
+      'The photo may be rotated 90, 180 or 270 degrees, so look at it in every orientation. ' +
+      'Return ONLY compact JSON: {"kg": <number>} with the kg value including decimals as displayed. ' +
+      'If no scale number is readable, return {"kg": null}. Never guess. No other text.'
+  };
+
+  function aiKey() { return String(lsGet(LS.aiKey, '') || '').trim(); }
+  function paintAiKey() {
+    var has = !!aiKey();
+    var st = $('aiKeyStat');
+    st.className = 'keystat' + (has ? ' on' : '');
+    st.textContent = has
+      ? '✅ 키 저장됨 · 🤖 AI 판독을 쓸 수 있어요'
+      : '키를 넣지 않았어요 · AI 판독 없이도 계산은 그대로 돌아요';
+    $('aiKeyDel').disabled = !has;
+    $('aiKeyIn').value = '';   /* 키를 화면에 다시 남기지 않는다 */
+  }
+
+  $('aiKeySave').addEventListener('click', function () {
+    var v = ($('aiKeyIn').value || '').replace(/\s+/g, '').replace(/^Bearer/i, '');
+    if (!v) { toast('OpenAI API 키를 넣어 주세요'); $('aiKeyIn').focus(); return; }
+    if (v.length < 20) { toast('키가 너무 짧아요 · 붙여넣기를 확인해 주세요'); $('aiKeyIn').focus(); return; }
+    lsSet(LS.aiKey, v);
+    paintAiKey();
+    $('cfgBox').open = false;
+    toast('AI 키를 이 기기에만 저장했어요');
+  });
+  $('aiKeyIn').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); $('aiKeySave').click(); }
+  });
+  $('aiKeyDel').addEventListener('click', function () {
+    if (!aiKey()) { toast('저장된 키가 없어요'); return; }
+    if (!confirm('이 기기에 저장한 OpenAI API 키를 지울까요?\nAI 판독 버튼이 안내 문구로 바뀌어요.')) return;
+    lsDel(LS.aiKey);
+    paintAiKey();
+    toast('AI 키를 지웠어요');
+  });
+
+  /* OpenAI 응답 → kg 숫자 (```json 울타리·설명문이 섞여도 건지기) */
+  function aiParseKg(text) {
+    var s = String(text == null ? '' : text).replace(/```json/gi, '').replace(/```/g, '').trim();
+    if (!s) return null;
+    try {
+      var o = JSON.parse(s);
+      if (o && typeof o === 'object') {
+        var v = parseFloat(o.kg);
+        return isFinite(v) ? v : null;
+      }
+    } catch (e) {}
+    var m = s.match(/-?\d+(?:\.\d+)?/);
+    if (!m) return null;
+    var f = parseFloat(m[0]);
+    return isFinite(f) ? f : null;
+  }
+
+  function aiReadOne(dataURL) {
+    return fetch(AI.url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + aiKey() },
+      body: JSON.stringify({
+        model: AI.model,
+        max_tokens: AI.maxTokens,
+        temperature: 0,
+        messages: [
+          { role: 'system', content: AI.sys },
+          { role: 'user', content: [
+            { type: 'text', text: '이 전자저울 사진의 kg 숫자만 읽어서 JSON으로만 답해 주세요.' },
+            { type: 'image_url', image_url: { url: dataURL, detail: 'high' } }
+          ] }
+        ]
+      })
+    }).then(function (res) {
+      return res.text().then(function (t) {
+        var data = null;
+        try { data = JSON.parse(t); } catch (e) {}
+        if (!res.ok) {
+          var em = (data && data.error && data.error.message) || ('HTTP ' + res.status);
+          var err = new Error(em);
+          err.status = res.status;
+          throw err;
+        }
+        var c = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+        return aiParseKg(c);
+      });
+    });
+  }
+
+  function aiErrorToast(e) {
+    var s = String((e && e.message) || e || '').slice(0, 70);
+    if (e && e.status === 401) toast('OpenAI 키가 맞지 않아요 · ⚙️ 설정에서 다시 넣어 주세요');
+    else if (e && e.status === 429) toast('OpenAI 사용 한도·잔액을 확인해 주세요');
+    else if (e && e.status === 402) toast('OpenAI 결제·잔액을 확인해 주세요');
+    else if (e && e.status) toast('AI 판독이 거절됐어요 · ' + s);
+    else toast('AI 판독에 실패했어요 · 인터넷 연결을 확인해 주세요');
+    if (s) console.warn('[ai]', s);   /* 키는 절대 로그에 남기지 않는다 */
+  }
+
+  function setAiBusy(on, label) {
+    AI.busy = on;
+    var b = $('btnAiRead');
+    b.disabled = on;
+    b.classList.toggle('busy', on);
+    $('aiT').textContent = on ? (label || '🤖 AI 판독 중…') : '🤖 AI로 저울 숫자 읽기';
+    $('aiS').textContent = on
+      ? '잠시만요 · 사진마다 저울 숫자를 읽는 중이에요'
+      : '보조 판독 · 사진과 숫자가 맞는지 꼭 확인해 주세요';
+  }
+
+  $('btnAiRead').addEventListener('click', function () {
+    if (AI.busy) return;
+    if (!photos.length) { toast('저울 사진을 먼저 올려 주세요'); return; }
+    if (!aiKey()) {
+      toast('⚙️ 설정에서 OpenAI API 키를 먼저 넣어 주세요');
+      $('cfgBox').open = true;
+      setTimeout(function () {
+        try {
+          $('cfgBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          $('aiKeyIn').focus();
+        } catch (e) {}
+      }, 140);
+      return;
+    }
+    /* kg이 아직 비어 있는 사진만 읽는다 (직접 넣은 값은 덮지 않음) */
+    var todo = [];
+    photos.forEach(function (p, i) {
+      var v = parseFloat(p.kg);
+      if (!(isFinite(v) && v > 0)) todo.push(i);
+    });
+    if (!todo.length) {
+      toast('모든 사진에 kg이 이미 있어요 · 다시 읽으려면 그 칸을 비우고 눌러 주세요');
+      return;
+    }
+
+    var done = 0, filled = 0, unread = 0, failed = null;
+    setAiBusy(true, '🤖 AI 판독 중… (0/' + todo.length + ')');
+    var chain = Promise.resolve();
+    todo.forEach(function (i) {
+      chain = chain.then(function () {
+        if (failed) return;
+        setAiBusy(true, '🤖 AI 판독 중… (' + done + '/' + todo.length + ')');
+        return aiReadOne(photos[i].dataURL).then(function (kg) {
+          done++;
+          if (kg != null && isFinite(kg) && kg > 0 && kg < 100000) {
+            photos[i].kg = String(Math.round(kg * 1000) / 1000);
+            filled++;
+          } else {
+            unread++;
+          }
+          paintPhotos();   /* 사진별 kg 칸에 반영 */
+          syncNaesu();     /* 내수 중량 자동 합산 → 금액 바로 환산 */
+          markDirty();
+        });
+      }).catch(function (e) { failed = e; });
+    });
+    chain.then(function () {
+      setAiBusy(false);
+      if (failed) { aiErrorToast(failed); return; }
+      if (!filled) { toast('숫자를 읽지 못했어요 · 사진이 흐리면 직접 넣어 주세요'); return; }
+      toast(unread
+        ? 'AI 판독 완료! 사진과 숫자가 맞는지 한 번 확인해 주세요 · ' + unread + '장은 못 읽었어요'
+        : 'AI 판독 완료! 사진과 숫자가 맞는지 한 번 확인해 주세요');
+    });
+  });
 
   /* ═══════════════════ 클라우드 (Firestore) ═══════════════════ */
   var CL = {
@@ -1829,6 +2038,7 @@
     loadCfg();
     paint();
     paintPhotos();
+    paintAiKey();
     paintConfirmUI();
     deviceId();
     loadCache();
