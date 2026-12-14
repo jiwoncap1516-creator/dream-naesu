@@ -42,7 +42,9 @@
     display:flex;align-items:center;gap:10px;
     box-shadow:0 2px 12px -6px rgba(9,60,50,.7);
   }
-  .brand{font-size:17px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:7px}
+  .brand{font-size:17px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:7px;min-width:0;flex:1 1 auto;overflow:hidden;white-space:nowrap}
+  html[data-lang="th"] .brand small, html[data-lang="en"] .brand small{display:none}
+  @media (max-width:430px){ .brand{font-size:15px} }
   .brand small{font-weight:600;font-size:11px;opacity:.82;letter-spacing:0}
   .top-right{margin-left:auto;display:flex;align-items:center;gap:8px}
   .cloud{
@@ -386,6 +388,12 @@
   .shake{animation:shk .32s}
   @keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
   .offbar{background:#fff6e0;color:#8a5a10;font-size:12px;font-weight:800;text-align:center;padding:8px 12px;border-bottom:1px solid #f0e0b8}
+
+    /* ── 🌐 언어 전환 (한국어 · ไทย · EN) ── */
+    .dn-lang { display:inline-flex; gap:2px; background:var(--card,#fff); border:1px solid var(--line,#e3ded4); border-radius:999px; padding:2px; }
+    .dn-lang button { border:0; background:transparent; color:var(--ink3,#6f746f); font:inherit; font-size:11px; font-weight:800; padding:4px 8px; border-radius:999px; cursor:pointer; }
+    .dn-lang button.on { background:var(--brand,#1f6b4a); color:#fff; }
+    .gate-top { display:flex; justify-content:flex-end; margin-bottom:6px; }
 </style>
 </head>
 <body>
@@ -393,6 +401,11 @@
 <!-- 🔒 매장 비밀번호 -->
 <div class="gate" id="gate" hidden>
   <div class="gate-card">
+    <div class="gate-top"><div class="dn-lang" role="group" aria-label="Language">
+      <button type="button" data-dlang="ko">한국어</button>
+      <button type="button" data-dlang="th">ไทย</button>
+      <button type="button" data-dlang="en">EN</button>
+    </div></div>
     <div class="gate-brand">⚖️ 헌옷 내수 계산기</div>
     <div class="gate-sub" id="gateSub">매장 비밀번호를 눌러 주세요</div>
     <div class="gate-dots" id="gateDots"><i></i><i></i><i></i><i></i></div>
@@ -413,6 +426,11 @@
 <header class="top">
   <div class="brand">⚖️ 헌옷 내수 계산기 <small>저울 10장 · 이체 3장 · 카톡 공유</small></div>
   <div class="top-right">
+    <div class="dn-lang" role="group" aria-label="Language">
+      <button type="button" data-dlang="ko">한국어</button>
+      <button type="button" data-dlang="th">ไทย</button>
+      <button type="button" data-dlang="en">EN</button>
+    </div>
     <div class="cloud boot" id="cloud"><i></i><span id="cloudText">연결 중</span></div>
   </div>
 </header>
@@ -2606,5 +2624,282 @@
   start();
 })();
 </script>
+<!-- ─────────────────────────────────────────────────────────────
+     🌐 3개국어 (한국어 · ไทย · English) — 상단 전환
+     · 앱 본체는 한국어로 그려지고, 이 층이 화면 글자를 그 자리에서 바꿔 줍니다.
+     · 고른 언어는 localStorage(dn_lang)에 저장 · 저장 데이터(내역·사진)는 건드리지 않음
+     ───────────────────────────────────────────────────────────── -->
+<script>
+(function () {
+  var KEY = 'dn_lang';
+  var LANG = 'ko';
+  try { var v = localStorage.getItem(KEY); if (v === 'th' || v === 'en') LANG = v; } catch (e) {}
+
+  /* 한국어 원문 → [태국어, 영어] */
+  var MAP = {
+    '⚖️ 헌옷 내수 계산기': ['⚖️ เครื่องคำนวณผ้าเก่า', '⚖️ Naesu calculator'],
+    '저울 10장 · 이체 3장 · 카톡 공유': ['ชั่ง 10 รูป · โอน 3 รูป · แชร์ KakaoTalk', '10 scale photos · 3 transfer shots · KakaoTalk share'],
+    '연결 중': ['กำลังเชื่อมต่อ', 'Connecting'],
+    '실시간': ['เรียลไทม์', 'Live'],
+    '오류': ['ผิดพลาด', 'Error'],
+    '오프라인': ['ออฟไลน์', 'Offline'],
+    '불러오는 중': ['กำลังโหลด', 'Loading'],
+    '⚖️ 계산': ['⚖️ คำนวณ', '⚖️ Calculate'],
+    '📋 저장 내역': ['📋 ประวัติที่บันทึก', '📋 Saved records'],
+    '오프라인 · 저장이 안 될 수 있어요 (인터넷 연결을 확인해 주세요)': ['ออฟไลน์ · อาจบันทึกไม่ได้ (ตรวจสอบอินเทอร์เน็ต)', 'Offline · saving may fail (check your connection)'],
+    '매장 비밀번호를 눌러 주세요': ['กดรหัสผ่านร้าน', 'Enter the store passcode'],
+    '인터넷이 없어요 · 이 기기에 저장된 내용만 보여요': ['ไม่มีอินเทอร์เน็ต · แสดงเฉพาะข้อมูลในเครื่องนี้', 'No internet · showing only what is saved on this device'],
+    '기기마다 한 번만 입력하면 기억해요 · 설정에서 바꿀 수 있어요': ['ใส่ครั้งเดียวต่อเครื่อง · เปลี่ยนได้ในตั้งค่า', 'Enter once per device · change it in Settings'],
+    '비밀번호가 맞지 않아요': ['รหัสผ่านไม่ถูกต้อง', 'Wrong passcode'],
+    '한 자리 지우기': ['ลบหนึ่งหลัก', 'Delete one digit'],
+    '정산 정보': ['ข้อมูลสรุปยอด', 'Settlement info'],
+    '말로 입력 (한국어/태국어)': ['พูดเพื่อกรอก (เกาหลี/ไทย)', 'Voice input (Korean/Thai)'],
+    '구매자 이름 · 전체 중량 · 저울 무게를 한 번에': ['ชื่อผู้ซื้อ · น้ำหนักรวม · น้ำหนักชั่ง พร้อมกัน', 'Buyer name · total weight · scale weights at once'],
+    '↻ 넣기': ['↻ เติม', '↻ Fill'],
+    '👤 구매자 이름': ['👤 ชื่อผู้ซื้อ', '👤 Buyer name'],
+    '예: 김형진': ['เช่น Somchai', 'e.g. Somboon K.'],
+    '예: 264동': ['เช่น อาคาร 264', 'e.g. Bldg 264'],
+    '인식된 말 · 고쳐서 다시 넣기': ['คำที่ได้ยิน · แก้แล้วใส่ใหม่', 'Heard text · edit and fill again'],
+    '날짜': ['วันที่', 'Date'],
+    '메모': ['บันทึก', 'Memo'],
+    '(선택)': ['(ไม่บังคับ)', '(optional)'],
+    '전체 중량': ['น้ำหนักรวม', 'Total weight'],
+    '내수 중량': ['น้ำหนักในประเทศ', 'Naesu weight'],
+    '사진 합계': ['รวมจากรูป', 'Photo total'],
+    '💰 정산 금액': ['💰 ยอดสรุป', '💰 Settlement amount'],
+    '0원': ['0 วอน', '0 KRW'],
+    '내수': ['ในประเทศ', 'Naesu'],
+    '기준': ['เกณฑ์', 'Base'],
+    '1,000kg당 60kg': ['ต่อ 1,000kg = 60kg', '60kg per 1,000kg'],
+    '기준 이내': ['ไม่เกินเกณฑ์', 'Within base'],
+    '기준 초과': ['เกินเกณฑ์', 'Over base'],
+    '1톤(1,000kg)당': ['ต่อ 1 ตัน (1,000kg)', 'Per ton (1,000kg)'],
+    '/톤': ['/ตัน', '/ton'],
+    '무게를 넣으면 바로 계산돼요 · 확인을 누르면 저장돼요': ['ใส่น้ำหนักแล้วคำนวณทันที · กดยืนยันเพื่อบันทึก', 'Enter the weight to calculate · press Confirm to save'],
+    '✏️ 고친 내용이 있어요 · 아래': ['✏️ มีการแก้ไข · ด้านล่าง', '✏️ You changed something · tap'],
+    '✅ 확인': ['✅ ยืนยัน', '✅ Confirm'],
+    '을 다시 눌러 주세요': ['อีกครั้ง', 'again'],
+    '이 내용으로 저장': ['บันทึกตามนี้', 'save as is'],
+    '✅ 확인 완료': ['✅ ยืนยันแล้ว', '✅ Confirmed'],
+    '📤 카톡 공유': ['📤 แชร์ KakaoTalk', '📤 Share to KakaoTalk'],
+    '🆕 새 정산': ['🆕 สรุปใหม่', '🆕 New settlement'],
+    '⚙️ 설정': ['⚙️ ตั้งค่า', '⚙️ Settings'],
+    '기준 비율': ['อัตราเกณฑ์', 'Base ratio'],
+    '1,000kg 당 몇 kg': ['กี่ kg ต่อ 1,000kg', 'kg per 1,000kg'],
+    '기준 이내 단가': ['ราคาไม่เกินเกณฑ์', 'Rate within base'],
+    '원 / kg': ['วอน / kg', 'KRW / kg'],
+    '기준 초과 단가': ['ราคาเกินเกณฑ์', 'Rate over base'],
+    '기본값 (60 / 5,000 / 2,500)': ['ค่าเริ่มต้น (60 / 5,000 / 2,500)', 'Defaults (60 / 5,000 / 2,500)'],
+    '🔒 매장 비밀번호 바꾸기': ['🔒 เปลี่ยนรหัสผ่านร้าน', '🔒 Change store passcode'],
+    '숫자 4~6자리 · 기기마다 새 번호를 알려 주세요': ['ตัวเลข 4–6 หลัก · บอกรหัสใหม่กับทุกเครื่อง', '4–6 digits · tell each device the new number'],
+    '바꾸기': ['เปลี่ยน', 'Change'],
+    '🤖 OpenAI API 키': ['🤖 คีย์ OpenAI API', '🤖 OpenAI API key'],
+    '(보조 기능 · 선택)': ['(ฟังก์ชันเสริม · ไม่บังคับ)', '(optional helper)'],
+    '저울 숫자 자동 판독에만 쓰는 기능 · 이 기기에만 저장': ['ใช้เฉพาะอ่านตัวเลขตาชั่ง · เก็บในเครื่องนี้เท่านั้น', 'Only for reading scale digits · stored on this device only'],
+    '삭제': ['ลบ', 'Delete'],
+    '지금 번호': ['รหัสปัจจุบัน', 'Current number'],
+    '새 번호': ['รหัสใหม่', 'New number'],
+    '📷 저울 사진': ['📷 รูปตาชั่ง', '📷 Scale photos'],
+    '합계 0kg': ['รวม 0kg', 'Total 0kg'],
+    '사진 밑 칸에 저울에 나온': ['ใส่ตัวเลขบนตาชั่งในช่องใต้รูป — ', 'Put the scale reading under each photo — '],
+    '을 적으면': [' ที่ชั่ง แปลว่า ', ' typed there means '],
+    '내수 중량이 자동으로 합산': ['น้ำหนักในประเทศจะรวมให้อัตโนมัติ', 'the naesu weight is added up automatically'],
+    '돼요 · 비워 두면 직접 입력해요': [' · ถ้าเว้นว่างให้กรอกเอง', ' · leave it empty to type it yourself'],
+    '🤖 AI로 저울 숫자 읽기': ['🤖 อ่านตัวเลขตาชั่งด้วย AI', '🤖 Read scale digits (AI)'],
+    '보조 판독 · 사진과 숫자가 맞는지 꼭 확인해 주세요': ['อ่านเสริม · ตรวจรูปกับตัวเลขให้ตรง', 'Helper reading · please check the photo against the number'],
+    '📷 카메라 촬영': ['📷 ถ่ายด้วยกล้อง', '📷 Take a photo'],
+    '누르면 바로 카메라': ['กดแล้วเปิดกล้องทันที', 'Opens the camera right away'],
+    '🖼️ 앨범에서 여러 장': ['🖼️ เลือกหลายรูปจากอัลบั้ม', '🖼️ Several from the album'],
+    '한 번에 여러 장': ['หลายรูปพร้อมกัน', 'Several at once'],
+    '💸 이체(계좌) 스샷': ['💸 สลิปโอน (บัญชี)', '💸 Transfer (bank) shots'],
+    '입금·이체 확인 스샷을': ['สลิปยืนยันการโอน ', 'Screenshots of the payment or transfer '],
+    '선택': ['ไม่บังคับ', 'optional '],
+    '으로 붙여 두면 저장 내역·카톡 공유에 같이 남아요 ·': [' — แนบไว้จะติดไปกับประวัติและการแชร์ ·', ' — attached here they stay with the record and the KakaoTalk share ·'],
+    '저울 사진·kg 합산·AI 판독에는 안 들어가요': ['ไม่รวมในรูปตาชั่ง · ผลรวม kg · การอ่าน AI', 'not counted in scale photos, kg totals or AI reading'],
+    '이체·입금 화면': ['หน้าจอโอน/รับเงิน', 'Transfer screen'],
+    '🖼️ 앨범에서 가져오기': ['🖼️ เลือกจากอัลบั้ม', '🖼️ From the album'],
+    '최대 3장': ['สูงสุด 3 รูป', 'up to 3'],
+    '✅ 확인을 누르면 카톡 공유를 할 수 있어요': ['กดยืนยันแล้วแชร์ KakaoTalk ได้', 'Press Confirm and you can share to KakaoTalk'],
+    '📋 저장 내역 보기': ['📋 ดูประวัติที่บันทึก', '📋 View saved records'],
+    '저장된 내역': ['ประวัติที่บันทึก', 'Saved records'],
+    '↻ 새로고침': ['↻ โหลดใหม่', '↻ Refresh'],
+    '아직 저장한 내역이 없어요': ['ยังไม่มีประวัติที่บันทึก', 'No saved records yet'],
+    '👤 구매자 이름과 중량을 넣고': ['ใส่ชื่อผู้ซื้อและน้ำหนัก แล้ว', 'Enter a buyer name and weight, then'],
+    '✅ 확인을 누르면 여기에 쌓여요.': ['กด ✅ ยืนยัน รายการจะมาอยู่ที่นี่', 'press ✅ Confirm and it piles up here.'],
+    '사장님 폰·PC 어디서든 같이 보여요.': ['เห็นได้ทั้งมือถือและ PC ของเจ้าของร้าน', 'Visible on the owner’s phone and PC.'],
+    '정산 내역': ['รายละเอียดสรุปยอด', 'Settlement details'],
+    '닫기': ['ปิด', 'Close'],
+    '카톡으로 보내기': ['ส่งทาง KakaoTalk', 'Send via KakaoTalk'],
+    '구매자 없음': ['ไม่มีชื่อผู้ซื้อ', 'No buyer'],
+    '구매자 이름 없음': ['ไม่มีชื่อผู้ซื้อ', 'No buyer name'],
+    '이름 없음': ['ไม่มีชื่อ', 'No name'],
+    '구매자 이름을 넣어 주세요': ['ใส่ชื่อผู้ซื้อ', 'Please enter the buyer name'],
+    '전체 중량(kg)을 넣어 주세요': ['ใส่น้ำหนักรวม (kg)', 'Please enter the total weight (kg)'],
+    '사진을 넣는 중이에요 · 잠깐만요': ['กำลังใส่รูป · รอสักครู่', 'Adding photos · one moment'],
+    '먼저 ✅ 확인을 눌러 주세요': ['กด ✅ ยืนยันก่อน', 'Press ✅ Confirm first'],
+    '고친 내용이 있어요 · ✅ 확인을 다시 눌러 주세요': ['มีการแก้ไข · กด ✅ ยืนยันอีกครั้ง', 'You changed something · press ✅ Confirm again'],
+    '새 정산을 시작해요 · 구매자 이름을 넣어 주세요': ['เริ่มสรุปใหม่ · ใส่ชื่อผู้ซื้อ', 'Starting a new settlement · enter a buyer name'],
+    '오프라인이에요 · 인터넷을 확인해 주세요': ['ออฟไลน์ · ตรวจสอบอินเทอร์เน็ต', 'Offline · check your connection'],
+    '새로 불러왔어요': ['โหลดใหม่แล้ว', 'Refreshed'],
+    '지웠어요': ['ลบแล้ว', 'Deleted'],
+    '오프라인에서는 지울 수 없어요': ['ออฟไลน์ลบไม่ได้', 'Cannot delete while offline'],
+    '기본값으로 되돌렸어요': ['กลับเป็นค่าเริ่มต้นแล้ว', 'Back to defaults'],
+    '기준 비율을 0보다 크게 넣어 주세요': ['อัตราเกณฑ์ต้องมากกว่า 0', 'The base ratio must be above 0'],
+    '지금 비밀번호를 넣어 주세요': ['ใส่รหัสปัจจุบัน', 'Please enter the current passcode'],
+    '새 비밀번호는 숫자 4자리 이상이에요': ['รหัสใหม่ต้องมีตัวเลข 4 หลักขึ้นไป', 'The new passcode needs at least 4 digits'],
+    '지금 비밀번호가 맞지 않아요': ['รหัสปัจจุบันไม่ถูกต้อง', 'The current passcode is wrong'],
+    '인터넷이 없어 바꿀 수 없어요': ['ไม่มีอินเทอร์เน็ต เปลี่ยนไม่ได้', 'No internet, cannot change it'],
+    '비밀번호를 바꿨어요 · 직원 폰에는 새 번호를 알려 주세요': ['เปลี่ยนรหัสแล้ว · บอกรหัสใหม่กับมือถือพนักงาน', 'Passcode changed · tell the staff phones the new one'],
+    '저울 사진을 먼저 올려 주세요': ['อัปโหลดรูปตาชั่งก่อน', 'Please add the scale photos first'],
+    '⚙️ 설정에서 OpenAI API 키를 먼저 넣어 주세요': ['⚙️ ใส่คีย์ OpenAI ในตั้งค่าก่อน', '⚙️ Add the OpenAI key in Settings first'],
+    'AI 판독 완료! 사진과 숫자가 맞는지 한 번 확인해 주세요': ['อ่านด้วย AI เสร็จ! ตรวจรูปกับตัวเลขอีกครั้ง', 'AI reading done! Please check the photo against the number'],
+    '저장 중…': ['กำลังบันทึก…', 'Saving…'],
+    '준비 중…': ['กำลังเตรียม…', 'Preparing…'],
+    '넣는 중…': ['กำลังใส่…', 'Adding…'],
+    '불러오는 중…': ['กำลังโหลด…', 'Loading…'],
+    'AI 판독 중…': ['กำลังอ่านด้วย AI…', 'Reading with AI…'],
+    '마이크를 여는 중…': ['กำลังเปิดไมค์…', 'Opening the microphone…'],
+    '받아 적는 중…': ['กำลังถอดเสียง…', 'Writing it down…'],
+    'AI가 칸에 나누는 중…': ['AI กำลังแยกใส่ช่อง…', 'AI is filling the boxes…'],
+    '말이 끝나면 ■ 를 한 번 더 눌러 주세요': ['พูดจบแล้วกด ■ อีกครั้ง', 'When done, press ■ again'],
+    '녹음을 멈췄어요 · 🎤 를 다시 눌러 주세요': ['หยุดอัดแล้ว · กด 🎤 อีกครั้ง', 'Recording stopped · press 🎤 again'],
+    '말을 못 알아들었어요 · 다시 말해 주세요': ['ฟังไม่ชัดเจน · พูดอีกครั้ง', 'I couldn’t make out the words · please say it again'],
+    '고친 말을 넣어 주세요': ['ใส่คำที่แก้แล้ว', 'Please enter the edited text'],
+    '오늘 ': ['วันนี้ ', 'Today '],
+    '키를 넣지 않았어요 · AI 판독 없이도 계산은 그대로 돌아요': ['ยังไม่ได้ใส่คีย์ · ไม่ใช้ AI ก็คำนวณได้เหมือนเดิม', 'No key added · the calculator works the same without AI'],
+    '바꾼 값은': ['ค่าที่เปลี่ยนจะบันทึกใน', 'Changed values are saved '],
+    '이 기기': ['เครื่องนี้', 'on this device'],
+    '에만 저장돼요. 저장한 내역에는 그때 쓴 단가가 함께 남아요.': ['เท่านั้น ประวัติที่บันทึกจะเก็บราคาที่ใช้ตอนนั้นไว้ด้วย', ' only. Saved records keep the rates used at that time.'],
+    '키는': ['คีย์จะบันทึกใน', 'The key is saved '],
+    '이 기기 브라우저에만': ['เบราว์เซอร์ของเครื่องนี้เท่านั้น', 'in this browser only'],
+    '저장돼요(localStorage · GitHub·Firestore에는 올리지 않아요). AI 판독을 쓸 때만 사진이 OpenAI로 가고, 쓴 만큼 지원님 OpenAI 요금이 나가요.': [' (localStorage · ไม่อัปโหลดขึ้น GitHub/Firestore) รูปจะส่งไป OpenAI เฉพาะเมื่อใช้ AI และมีค่าใช้จ่ายตามที่ใช้', ' (localStorage · not uploaded to GitHub or Firestore). Photos go to OpenAI only when AI reading is used, and the owner is billed for what is used.'],
+    '✅ 이 기기 키 저장됨 · 🤖 AI 판독을 쓸 수 있어요': ['✅ เก็บคีย์ในเครื่องนี้แล้ว · ใช้ AI อ่านได้', '✅ Key saved on this device · AI reading is available'],
+    '✅ 매장 공용 AI 키 연결됨 · 모든 기기에서 바로 쓸 수 있어요': ['✅ เชื่อมต่อคีย์กลางของร้านแล้ว · ทุกเครื่องใช้ได้ทันที', '✅ Store shared AI key connected · works on every device'],
+    'AI 키를 이 기기에만 저장했어요': ['เก็บคีย์ AI ไว้ในเครื่องนี้เท่านั้น', 'The AI key is saved on this device only'],
+    'AI 키를 지웠어요': ['ลบคีย์ AI แล้ว', 'AI key deleted'],
+    '원': [' วอน', ' KRW'],
+    '합계': ['รวม', 'Total'],
+    '전체': ['รวม', 'Total'],
+    '건': [' รายการ', ' items'],
+    '(일)': ['(อา.)', '(Sun)'], '(월)': ['(จ.)', '(Mon)'], '(화)': ['(อ.)', '(Tue)'],
+    '(수)': ['(พ.)', '(Wed)'], '(목)': ['(พฤ.)', '(Thu)'], '(금)': ['(ศ.)', '(Fri)'], '(토)': ['(ส.)', '(Sat)']
+  };
+
+  function esc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  var keys = Object.keys(MAP).sort(function (a, b) { return b.length - a.length; });
+  var RE = new RegExp(keys.map(esc).join('|'), 'g');
+  var memo = new Map();
+  var busy = false;
+
+  /* 낱말 하나짜리 — 글자 전체가 같을 때만 바꾼다 (문장 속 '저장돼요' 보호) */
+  var EXACT = { '저장': ['บันทึก', 'Save'] };
+
+  /* 번역문 → 한국어 (언어를 되돌릴 때, 기억이 없는 글자도 되살리기) */
+  var REV = {};
+  Object.keys(MAP).forEach(function (k) { REV[MAP[k][0]] = k; REV[MAP[k][1]] = k; });
+
+  function tr(s) {
+    if (LANG === 'ko' || !s) return s;
+    if (!/[\uac00-\ud7a3]/.test(s)) return s;
+    var _t = s.trim();
+    if (EXACT[_t]) return s.replace(_t, LANG === 'th' ? EXACT[_t][0] : EXACT[_t][1]);
+    return s.replace(RE, function (m) { var e = MAP[m]; return LANG === 'th' ? e[0] : e[1]; });
+  }
+
+  function walkText(root, fn) {
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        var p = n.parentNode && n.parentNode.nodeName;
+        if (p === 'SCRIPT' || p === 'STYLE' || p === 'INPUT' || p === 'TEXTAREA') return NodeFilter.FILTER_REJECT;
+        return n.nodeValue && n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      }
+    });
+    var list = [], n;
+    while ((n = w.nextNode())) list.push(n);
+    list.forEach(fn);
+  }
+
+  function paint(root) {
+    if (busy) return;
+    busy = true;
+    try {
+      walkText(root || document.body, function (n) {
+        var rec = memo.get(n);
+        /* 이미 번역된 글자 — 기억해 둔 한국어 원문으로 다시 그린다 */
+        if (rec && !/[\uac00-\ud7a3]/.test(n.nodeValue)) {
+          var want = LANG === 'ko' ? rec.ko : tr(rec.ko);
+          if (n.nodeValue !== want) n.nodeValue = want;
+          return;
+        }
+        /* 앱이 한국어로 다시 그린 글자 — 원문을 새로 기억 */
+        if (rec) rec.ko = n.nodeValue;
+        else memo.set(n, { ko: n.nodeValue });
+        if (LANG !== 'ko') {
+          var t = tr(n.nodeValue);
+          if (t !== n.nodeValue) n.nodeValue = t;
+        }
+      });
+      /* placeholder · aria-label · title */
+      Array.prototype.forEach.call((root || document.body).querySelectorAll('[placeholder],[aria-label],[title]'), function (el) {
+        ['placeholder', 'aria-label', 'title'].forEach(function (a) {
+          var cur = el.getAttribute(a);
+          if (!cur) return;
+          var key = 'data-dn-' + a;
+          var ko = el.getAttribute(key);
+          if (ko === null) {
+            if (LANG === 'ko') return;
+            var t = tr(cur);
+            if (t !== cur) { el.setAttribute(key, cur); el.setAttribute(a, t); }
+            return;
+          }
+          el.setAttribute(a, LANG === 'ko' ? ko : tr(ko));
+        });
+      });
+    } finally { busy = false; }
+  }
+
+  /* 앱이 다시 그리는 글자도 따라가기 */
+  var timer = 0;
+  function schedule() { clearTimeout(timer); timer = setTimeout(function () { paint(); }, 30); }
+  function observe() {
+    if (!window.MutationObserver) return;
+    new MutationObserver(function (muts) {
+      if (busy) return;
+      for (var i = 0; i < muts.length; i++) { if (muts[i].type === 'childList' || muts[i].type === 'characterData') { schedule(); return; } }
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+
+  function markButtons() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-dlang]'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-dlang') === LANG);
+      b.setAttribute('aria-pressed', b.getAttribute('data-dlang') === LANG ? 'true' : 'false');
+    });
+  }
+  function setLang(l) {
+    LANG = (l === 'en') ? 'en' : ((l === 'th') ? 'th' : 'ko');
+    try { localStorage.setItem(KEY, LANG); } catch (e) {}
+    document.documentElement.setAttribute('lang', LANG === 'en' ? 'en' : (LANG === 'th' ? 'th' : 'ko'));
+    document.documentElement.setAttribute('data-lang', LANG);
+    /* 한국어로 돌아갈 때: 기억해 둔 원문을 그대로 되돌림 */
+    paint();
+    markButtons();
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-dlang]') : null;
+    if (b) setLang(b.getAttribute('data-dlang'));
+  });
+
+  function boot() {
+    document.documentElement.setAttribute('data-lang', LANG);
+    document.documentElement.setAttribute('lang', LANG === 'en' ? 'en' : (LANG === 'th' ? 'th' : 'ko'));
+    markButtons();
+    paint();
+    observe();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+
 </body>
 </html>
