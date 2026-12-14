@@ -273,9 +273,10 @@
   .rec .th{width:52px;height:52px;border-radius:11px;background:#e9eeea center/cover no-repeat;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:18px;color:#b3c0bb}
   .rec .mid{min-width:0;flex:1}
   .rec .nm{font-size:14.5px;font-weight:900;color:var(--ink);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .rec .d{font-size:12px;font-weight:800;color:var(--ink3);display:flex;align-items:center;gap:5px;min-width:0;margin-top:1px}
+  .rec .d{font-size:12px;font-weight:800;color:var(--ink3);display:flex;align-items:center;gap:5px;min-width:0;margin-top:1px;flex-wrap:wrap;row-gap:3px}
+  .rec .d .dt{white-space:nowrap;flex:0 0 auto}
   .rec .d .mm{font-weight:600;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-  .rec .d .pic{background:var(--brand-soft);color:var(--brand);border-radius:6px;padding:0 5px;font-size:10.5px}
+  .rec .d .pic{background:var(--brand-soft);color:var(--brand);border-radius:6px;padding:0 5px;font-size:10.5px;white-space:nowrap;flex:0 0 auto}
   .rec .m{font-size:13.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
   .rec .m.blank{color:var(--ink3);font-weight:600}
   .rec .r{text-align:right;flex:0 0 auto}
@@ -1930,7 +1931,7 @@
         '<div class="th" ' + th + '>' + (r.thumb ? '' : '⚖️') + '</div>' +
         '<div class="mid">' +
         '<div class="nm">' + esc(head) + '</div>' +
-        '<div class="d">' + esc(dateLabel(r.date)) + pic + trb + (sub ? '<span class="mm">' + esc(sub) + '</span>' : '') + '</div>' +
+        '<div class="d"><span class="dt">' + esc(dateLabel(r.date)) + '</span>' + pic + trb + (sub ? '<span class="mm">' + esc(sub) + '</span>' : '') + '</div>' +
         '</div>' +
         '<div class="r"><div class="amt">' + fmtWon(r.totalAmount) + '</div>' +
         '<div class="kg">' + fmtKg(r.totalKg) + 'kg · ' + fmtKg(r.naesuKg) + 'kg</div></div>' +
