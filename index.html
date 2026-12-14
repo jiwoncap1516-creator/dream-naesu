@@ -1019,7 +1019,7 @@
     todo.forEach(function (i) {
       chain = chain.then(function () {
         if (failed) return;
-        setAiBusy(true, '🤖 AI 판독 중… (' + done + '/' + todo.length + ')');
+        setAiBusy(true, '🤖 AI 판독 중… (' + (done + 1) + '/' + todo.length + ')');
         return aiReadOne(photos[i].dataURL).then(function (kg) {
           done++;
           if (kg != null && isFinite(kg) && kg > 0 && kg < 100000) {
