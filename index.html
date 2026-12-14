@@ -102,6 +102,40 @@
   .flash{animation:flk .55s}
   @keyframes flk{0%,100%{box-shadow:none}25%,65%{box-shadow:0 0 0 4px rgba(192,57,43,.26);border-color:#d96a5e}}
 
+  /* ── 🎤 말로 입력 (한국어/태국어) ── */
+  .btn-mic{
+    width:100%;display:flex;align-items:center;gap:10px;text-align:left;
+    border:1.5px solid #cfe3dc;background:linear-gradient(180deg,#f8fcfa,#edf6f2);
+    border-radius:13px;padding:9px 11px;margin-bottom:10px;color:var(--brand);
+  }
+  .btn-mic .ico{
+    flex:none;width:36px;height:36px;border-radius:50%;background:#fff;border:1.5px solid #cfe3dc;
+    display:flex;align-items:center;justify-content:center;font-size:16px;line-height:1;
+  }
+  .btn-mic .txt{min-width:0;display:flex;flex-direction:column;gap:1px}
+  .btn-mic .txt b{font-size:14px;font-weight:900;letter-spacing:-.01em}
+  .btn-mic .txt small{
+    font-size:11px;font-weight:700;color:var(--ink3);letter-spacing:-.01em;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .btn-mic:active{background:#e2f1ea}
+  .btn-mic.busy{opacity:.8}
+  .btn-mic.rec{border-color:var(--red);background:var(--red-soft);color:var(--red)}
+  .btn-mic.rec .ico{background:var(--red);border-color:var(--red);color:#fff;animation:micp 1.1s infinite}
+  @keyframes micp{0%,100%{box-shadow:0 0 0 0 rgba(192,57,43,.45)}50%{box-shadow:0 0 0 8px rgba(192,57,43,0)}}
+  .mic-heard{display:flex;align-items:center;gap:6px;margin:-2px 0 10px}
+  .mic-heard .q{flex:none;font-size:14px;line-height:1}
+  .mic-heard input{
+    flex:1 1 auto;min-width:0;border:1.5px solid var(--line);background:#fbfcfb;border-radius:9px;
+    padding:7px 9px;font-size:12px;font-weight:700;color:var(--ink2);outline:none;
+  }
+  .mic-heard input:focus{border-color:var(--brand2);background:#fff}
+  .mic-heard button{
+    flex:none;border:1.5px solid #cfe3dc;background:#fff;border-radius:9px;
+    padding:7px 9px;font-size:11.5px;font-weight:900;color:var(--brand);
+  }
+  .mic-heard button:active{background:var(--brand-soft)}
+
   /* ── 결과 (입력하면 바로 자동 환산) ── */
   .result{background:linear-gradient(160deg,#0f6b5c,#0b4f45);color:#fff;border-radius:var(--r);padding:18px 16px 16px;box-shadow:0 12px 26px -16px rgba(11,79,69,.9);margin-bottom:12px;position:relative;overflow:hidden}
   .result::after{content:"";position:absolute;right:-40px;top:-50px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.05)}
@@ -395,6 +429,18 @@
 
     <div class="card">
       <div class="card-h"><b>정산 정보</b><span class="hint" id="todayHint"></span></div>
+      <button type="button" class="btn-mic" id="btnMic">
+        <span class="ico" id="micIco">🎤</span>
+        <span class="txt">
+          <b id="micT">말로 입력 (한국어/태국어)</b>
+          <small id="micS">구매자 이름 · 전체 중량 · 저울 무게를 한 번에</small>
+        </span>
+      </button>
+      <div class="mic-heard" id="micHeard" hidden>
+        <span class="q">🎤</span>
+        <input id="micRaw" type="text" placeholder="인식된 말 · 고쳐서 다시 넣기" maxlength="300" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="인식된 말">
+        <button type="button" id="micRedo">↻ 넣기</button>
+      </div>
       <div class="field name" style="margin-bottom:10px">
         <label>👤 구매자 이름</label>
         <input id="buyerIn" type="text" placeholder="예: 김형진" maxlength="40" autocomplete="off" enterkeyhint="next">
@@ -1133,6 +1179,314 @@
         : 'AI 판독 완료! 사진과 숫자가 맞는지 한 번 확인해 주세요');
     });
   });
+
+  /* ═══════════════════ 🎤 말로 입력 (한국어·태국어) ═══════════════════
+     · 녹음은 폰 안에서만 하고, [■]를 눌러 끝내면 그때 한 번만 OpenAI로 보낸다
+     · whisper-1 로 받아 적은 말을 gpt-4o-mini 가 이름 · 전체 중량 · 저울 무게로 나눈다
+     · 채운 값은 사람이 고칠 수 있는 칸에만 들어간다 — 저장은 ✅ 확인을 눌러야 한다
+     · 사진 · Firestore · 기존 계산·공유 로직은 건드리지 않는다 */
+  var MIC = {
+    max: 30, busy: false, rec: null, stream: null, chunks: [], timer: 0, sec: 0,
+    url: 'https://api.openai.com/v1/audio/transcriptions',
+    chat: 'https://api.openai.com/v1/chat/completions',
+    model: 'whisper-1', parseModel: 'gpt-4o-mini',
+    hint: '구매자 이름 · 전체 중량 · 저울 무게를 한 번에',
+    prompt: '헌옷 내수 정산. 구매자 이름, 전체 중량, 기준 중량, 내수 중량, 키로, 킬로, 톤, 저울 무게, 김형진. ' +
+      'Thai: ผู้ซื้อ น้ำหนักรวม น้ำหนัก กิโล โล ตัน',
+    sys: '너는 헌옷 내수 정산 계산기의 입력 도우미다. 사장님이 마이크로 말한 문장을 읽고 아래 JSON만 출력한다.\n' +
+      '{"buyer":null,"totalKg":null,"naesuKg":null,"weights":[]}\n' +
+      '- buyer: 구매자(거래처) 사람 이름만. "구매자 김형진", "ผู้ซื้อ Somchai" → "김형진" / "Somchai". 없으면 null.\n' +
+      '- totalKg: 전체(기준) 중량 kg. "전체 3504키로", "기준 중량 3000", "총 3.5톤" → 3504 / 3000 / 3500.\n' +
+      '- naesuKg: "내수 200" 처럼 내수 중량을 콕 집어 말했을 때만. 없으면 null.\n' +
+      '- weights: 저울에 하나씩 잰 무게(kg)를 말한 순서 그대로 배열. "47.22, 55.74" → [47.22, 55.74].\n' +
+      '- 한국어·태국어 숫자말(삼천오백사, 사십칠 점 이이, หนึ่ง, สอง)과 단위(키로, 킬로, กิโล, โล, 톤, ตัน)를 숫자로 바꾼다. 톤은 1000kg.\n' +
+      '- 말하지 않은 값은 null 또는 빈 배열. 추측해서 채우지 않는다. 설명 없이 JSON만.'
+  };
+
+  function micUi(mode, sub) {
+    var b = $('btnMic');
+    b.classList.toggle('rec', mode === 'rec');
+    b.classList.toggle('busy', mode === 'busy');
+    $('micIco').textContent = mode === 'rec' ? '■' : (mode === 'busy' ? '⏳' : '🎤');
+    $('micT').textContent = mode === 'rec'
+      ? ('듣고 있어요… ' + MIC.sec + '초 · 눌러서 끝내기')
+      : (mode === 'busy' ? '받아 적는 중…' : '말로 입력 (한국어/태국어)');
+    $('micS').textContent = sub || MIC.hint;
+  }
+  function micTracksOff() {
+    if (MIC.stream) {
+      try { MIC.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+      MIC.stream = null;
+    }
+  }
+  function micFail(msg) {
+    MIC.busy = false;
+    MIC.rec = null;
+    if (MIC.timer) { clearInterval(MIC.timer); MIC.timer = 0; }
+    micTracksOff();
+    micUi('idle', msg);
+    toast(msg);
+  }
+  function micErr(e) {
+    var s = String((e && e.message) || e || '').slice(0, 70);
+    if (e && e.status === 401) micFail('OpenAI 키가 맞지 않아요 · ⚙️ 설정에서 다시 넣어 주세요');
+    else if (e && e.status === 429) micFail('OpenAI 사용 한도·잔액을 확인해 주세요');
+    else if (e && (e.name === 'AbortError' || e.name === 'TimeoutError')) micFail('OpenAI 응답이 늦어요 · 잠시 뒤 다시 말해 주세요');
+    else if (e && e.status) micFail('음성 인식이 거절됐어요 · ' + s);
+    else micFail('음성 인식에 실패했어요 · 인터넷 연결을 확인해 주세요');
+    if (s) console.warn('[mic]', s);   /* 키는 절대 로그에 남기지 않는다 */
+  }
+
+  function micStart() {
+    if (!aiKey()) {
+      toast('⚙️ 설정에서 OpenAI API 키를 먼저 넣어 주세요');
+      $('cfgBox').open = true;
+      setTimeout(function () {
+        try {
+          $('cfgBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          $('aiKeyIn').focus();
+        } catch (e) {}
+      }, 140);
+      return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+      toast('이 브라우저에서는 말로 입력이 안 돼요 · 크롬·사파리를 최신 버전으로 열어 주세요');
+      return;
+    }
+    MIC.busy = true; MIC.sec = 0; MIC.chunks = [];
+    micUi('busy', '마이크를 여는 중…');
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      MIC.stream = stream;
+      var mime = '';
+      if (window.MediaRecorder.isTypeSupported) {
+        /* 안드로이드 크롬=webm, 아이폰 사파리=mp4 */
+        var cands = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+        for (var i = 0; i < cands.length; i++) {
+          if (MediaRecorder.isTypeSupported(cands[i])) { mime = cands[i]; break; }
+        }
+      }
+      var rec = null;
+      try { rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream); }
+      catch (e) { try { rec = new MediaRecorder(stream); } catch (e2) { rec = null; } }
+      if (!rec) { micFail('이 브라우저에서는 녹음이 안 돼요 · 크롬·사파리를 최신 버전으로 열어 주세요'); return; }
+      MIC.rec = rec;
+      rec.ondataavailable = function (e) { if (e.data && e.data.size) MIC.chunks.push(e.data); };
+      rec.onstop = function () {
+        micTracksOff();
+        if (!MIC.chunks.length) { micFail('말을 못 알아들었어요 · 다시 말해 주세요'); return; }
+        micTranscribe(new Blob(MIC.chunks, { type: rec.mimeType || mime || 'audio/webm' }));
+      };
+      try { rec.start(); } catch (e) { micFail('이 브라우저에서는 녹음이 안 돼요 · 크롬·사파리를 최신 버전으로 열어 주세요'); return; }
+      var t0 = Date.now();
+      micUi('rec', '말이 끝나면 ■ 를 한 번 더 눌러 주세요');
+      MIC.timer = setInterval(function () {
+        MIC.sec = Math.round((Date.now() - t0) / 1000);
+        if (MIC.sec >= MIC.max) { micStop(); return; }
+        micUi('rec', '말이 끝나면 ■ 를 한 번 더 눌러 주세요');
+      }, 500);
+    }).catch(function (err) {
+      var nm = (err && err.name) || '';
+      micFail(nm === 'NotAllowedError' || nm === 'SecurityError'
+        ? '마이크를 허락해 주세요 · 브라우저 주소창 옆 자물쇠에서 허용'
+        : '마이크를 열 수 없어요 · 폰 설정에서 마이크를 허용해 주세요');
+    });
+  }
+
+  function micStop() {
+    if (MIC.timer) { clearInterval(MIC.timer); MIC.timer = 0; }
+    if (MIC.rec && MIC.rec.state && MIC.rec.state !== 'inactive') {
+      try { MIC.rec.stop(); } catch (e) {}
+    }
+    micUi('busy', '받아 적는 중…');
+  }
+
+  function micHeard(text) {
+    $('micHeard').hidden = false;
+    $('micRaw').value = String(text || '');
+  }
+
+  function micTranscribe(blob) {
+    var key = aiKey();
+    if (!key) { micFail('⚙️ 설정에서 OpenAI API 키를 먼저 넣어 주세요'); return; }
+    MIC.rec = null;
+    micUi('busy', '받아 적는 중…');
+    var t = String(blob.type || '');
+    var ext = /mp4|m4a|aac/.test(t) ? 'm4a' : (/mpeg/.test(t) ? 'mp3' : (/ogg/.test(t) ? 'ogg' : 'webm'));
+    var fd = new FormData();
+    fd.append('file', blob, 'naesu.' + ext);
+    fd.append('model', MIC.model);
+    fd.append('response_format', 'json');
+    fd.append('temperature', '0');
+    fd.append('prompt', MIC.prompt);
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 60000) : null;
+    fetch(MIC.url, {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + key },
+      body: fd,
+      signal: ctl ? ctl.signal : undefined
+    }).then(function (res) {
+      if (timer) clearTimeout(timer);
+      if (!res.ok) {
+        return res.text().then(function (tx) {
+          var d = null;
+          try { d = JSON.parse(tx); } catch (e) {}
+          var err = new Error((d && d.error && d.error.message) || ('HTTP ' + res.status));
+          err.status = res.status;
+          throw err;
+        });
+      }
+      return res.json();
+    }, function (e) { if (timer) clearTimeout(timer); throw e; }).then(function (data) {
+      var text = String((data && data.text) || '').trim();
+      if (!text) { micFail('말을 못 알아들었어요 · 다시 말해 주세요'); return; }
+      micHeard(text);
+      micParse(text);
+    }).catch(function (e) { micErr(e); });
+  }
+
+  function micJson(t) {
+    var s = String(t == null ? '' : t).replace(/```json/gi, '').replace(/```/g, '').trim();
+    if (!s) return null;
+    try { var o = JSON.parse(s); if (o && typeof o === 'object') return o; } catch (e) {}
+    var a = s.indexOf('{'), b = s.lastIndexOf('}');
+    if (a >= 0 && b > a) {
+      try { var o2 = JSON.parse(s.slice(a, b + 1)); if (o2 && typeof o2 === 'object') return o2; } catch (e2) {}
+    }
+    return null;
+  }
+
+  function micParse(text) {
+    var key = aiKey();
+    if (!key) { micFail('⚙️ 설정에서 OpenAI API 키를 먼저 넣어 주세요'); return; }
+    var s = String(text || '').trim();
+    if (!s) { micFail('들은 말이 없어요 · 다시 말해 주세요'); return; }
+    MIC.busy = true;
+    micUi('busy', 'AI가 칸에 나누는 중…');
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 60000) : null;
+    fetch(MIC.chat, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+      body: JSON.stringify({
+        model: MIC.parseModel,
+        temperature: 0,
+        max_tokens: 300,
+        response_format: { type: 'json_object' },
+        messages: [{ role: 'system', content: MIC.sys }, { role: 'user', content: s }]
+      }),
+      signal: ctl ? ctl.signal : undefined
+    }).then(function (res) {
+      if (timer) clearTimeout(timer);
+      return res.text().then(function (tx) {
+        var d = null;
+        try { d = JSON.parse(tx); } catch (e) {}
+        if (!res.ok) {
+          var err = new Error((d && d.error && d.error.message) || ('HTTP ' + res.status));
+          err.status = res.status;
+          throw err;
+        }
+        var c = d && d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
+        return micJson(c);
+      });
+    }, function (e) { if (timer) clearTimeout(timer); throw e; }).then(function (out) {
+      MIC.busy = false;
+      micApply(out);
+    }).catch(function (e) { micErr(e); });
+  }
+
+  /* "3504" · "3,504" · "3504kg" · "3504키로" → 3504 / 잘못된 값은 0 */
+  function micNum(v) {
+    if (v == null || v === '' || v === 'null') return 0;
+    var f = parseFloat(String(v).replace(/[^0-9.\-]/g, '').replace(/(\..*)\./g, '$1'));
+    return isFinite(f) ? f : 0;
+  }
+  function micTrim(n) { return String(Math.round(n * 1000) / 1000); }
+
+  function micApply(out) {
+    if (!out || typeof out !== 'object') { micFail('말은 들었는데 넣을 값을 못 찾았어요 · 다시 말해 주세요'); return; }
+    var parts = [];
+
+    /* 1) 구매자 이름 */
+    var buyer = String(out.buyer == null ? '' : out.buyer).replace(/\s+/g, ' ').trim();
+    buyer = buyer.replace(/^(구매자|거래처|이름)\s*[:：]?\s*/, '').trim().slice(0, 40);
+    if (buyer && buyer !== 'null' && buyer !== '없음') {
+      $('buyerIn').value = buyer;
+      parts.push('이름 ' + buyer);
+      flash($('buyerIn'));
+    }
+
+    /* 2) 전체(=기준) 중량 */
+    var tot = micNum(out.totalKg);
+    if (tot > 0) {
+      $('totalIn').value = micTrim(tot);
+      parts.push('전체 ' + fmtKg(tot) + 'kg');
+      flash($('totalIn'));
+    }
+
+    /* 3) 저울 무게들 → 사진 밑 kg 칸에 순서대로 (직접 넣은 값은 안 덮음) */
+    var ws = [];
+    (Array.isArray(out.weights) ? out.weights : []).forEach(function (v) {
+      var n = micNum(v);
+      if (n > 0 && n < 100000) ws.push(Math.round(n * 1000) / 1000);
+    });
+    var emptyIdx = [];
+    photos.forEach(function (p, i) {
+      var v = parseFloat(p.kg);
+      if (!(isFinite(v) && v > 0)) emptyIdx.push(i);
+    });
+    var used = Math.min(emptyIdx.length, ws.length);
+    for (var k = 0; k < used; k++) photos[emptyIdx[k]].kg = micTrim(ws[k]);
+    if (used) {
+      paintPhotos();
+      syncNaesu();          /* 저울 합계 → 내수 중량 자동 합산 */
+      parts.push('저울 ' + used + '칸');
+    }
+
+    /* 4) 저울 칸(사진)이 없으면 말한 무게 합계를 · 아니면 들은 내수 중량을 내수 칸에 */
+    var rest = ws.slice(used);
+    var na = micNum(out.naesuKg);
+    if (!used && !photoSum().n) {
+      if (rest.length) {
+        var sum = 0;
+        rest.forEach(function (v) { sum += v; });
+        sum = Math.round(sum * 1000) / 1000;
+        $('naesuIn').value = micTrim(sum);
+        parts.push('내수 ' + fmtKg(sum) + 'kg');
+        flash($('naesuIn'));
+      } else if (na > 0) {
+        $('naesuIn').value = micTrim(na);
+        parts.push('내수 ' + fmtKg(na) + 'kg');
+        flash($('naesuIn'));
+      }
+    }
+
+    markDirty();
+    paint();
+    if (!parts.length) {
+      micFail('말은 들었는데 이름·중량을 못 찾았어요 · 다시 말해 주세요');
+      return;
+    }
+    var over = (used && rest.length) ? '저울 칸이 모자라 ' + rest.length + '개는 못 넣었어요' : '';
+    micUi('idle', '✅ ' + parts.join(' · ') + ' 넣었어요' + (over ? ' · ' + over : ''));
+    toast(over ? '말로 채웠어요 · ' + over : '말로 채웠어요 · 확인하고 고쳐 주세요');
+  }
+
+  $('btnMic').addEventListener('click', function () {
+    if (MIC.rec && MIC.rec.state && MIC.rec.state !== 'inactive') { micStop(); return; }
+    if (MIC.busy) return;
+    micStart();
+  });
+  $('micRedo').addEventListener('click', function () {
+    if (MIC.busy) return;
+    var t = String($('micRaw').value || '').trim();
+    if (!t) { toast('고친 말을 넣어 주세요'); $('micRaw').focus(); return; }
+    micParse(t);
+  });
+  $('micRaw').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); $('micRedo').click(); }
+  });
+  window.addEventListener('pagehide', micTracksOff);
 
   /* ═══════════════════ 클라우드 (Firestore) ═══════════════════ */
   var CL = {
