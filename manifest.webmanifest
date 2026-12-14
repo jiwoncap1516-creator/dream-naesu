@@ -1,0 +1,21 @@
+{
+  "name": "헌옷 내수 계산기 · 드림스튜디오",
+  "short_name": "내수 계산기",
+  "description": "헌옷 내수 정산 계산기 — 전체·내수 중량으로 5,000원·2,500원 구간 자동 계산, 저울 사진 10장, 카톡 공유",
+  "lang": "ko",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "theme_color": "#0f6b5c",
+  "background_color": "#f2f4f1",
+  "categories": ["business", "productivity", "utilities"],
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

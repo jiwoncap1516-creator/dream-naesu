@@ -1,0 +1,1557 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f6b5c">
+<title>헌옷 내수 계산기</title>
+<meta name="description" content="헌옷 내수 정산 계산기 — 전체·내수 중량으로 5,000원/2,500원 구간 자동 계산, 저울 사진 10장, 카톡 공유">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="내수 계산기">
+<style>
+  :root{
+    --ink:#12211d; --ink2:#4a5b56; --ink3:#7d8d88;
+    --bg:#f2f4f1; --card:#ffffff; --line:#e2e7e2;
+    --brand:#0f6b5c; --brand2:#128f79; --brand-soft:#e6f2ee;
+    --gold:#c8862a; --gold-soft:#fdf3e2;
+    --red:#c0392b; --red-soft:#fdeceb;
+    --r:16px; --shadow:0 1px 2px rgba(16,42,36,.06),0 8px 24px -14px rgba(16,42,36,.28);
+    --safe-b:env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    font-size:16px; line-height:1.45; -webkit-font-smoothing:antialiased;
+    padding-bottom:calc(24px + var(--safe-b));
+  }
+  button{font-family:inherit;font-size:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  input{font-family:inherit}
+  [hidden]{display:none !important}
+
+  /* ── 상단 ── */
+  .top{
+    position:sticky;top:0;z-index:30;
+    background:linear-gradient(135deg,#0f6b5c,#128f79);
+    color:#fff; padding:calc(10px + env(safe-area-inset-top,0px)) 16px 12px;
+    display:flex;align-items:center;gap:10px;
+    box-shadow:0 2px 12px -6px rgba(9,60,50,.7);
+  }
+  .brand{font-size:17px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:7px}
+  .brand small{font-weight:600;font-size:11px;opacity:.82;letter-spacing:0}
+  .top-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+  .cloud{
+    display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;
+    background:rgba(255,255,255,.16);padding:5px 9px;border-radius:20px;white-space:nowrap;
+  }
+  .cloud i{width:7px;height:7px;border-radius:50%;background:#a8e6d5;display:block}
+  .cloud.save i{background:#ffe08a}
+  .cloud.err i{background:#ffb3ab}
+  .cloud.local i{background:#d8d8d8}
+
+  /* ── 탭 ── */
+  .tabs{position:sticky;top:0;z-index:25;display:flex;background:#fff;border-bottom:1px solid var(--line)}
+  .tabs button{
+    flex:1;padding:13px 6px 11px;font-size:14px;font-weight:700;color:var(--ink3);
+    border-bottom:3px solid transparent;display:flex;align-items:center;justify-content:center;gap:6px;
+  }
+  .tabs button.on{color:var(--brand);border-bottom-color:var(--brand)}
+  .tabs .badge{
+    font-size:10px;font-weight:800;background:var(--brand-soft);color:var(--brand);
+    border-radius:10px;padding:1px 6px;min-width:18px
+  }
+
+  main{padding:12px 12px 8px;max-width:720px;margin:0 auto}
+
+  /* ── 카드 ── */
+  .card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:14px;margin-bottom:12px}
+  .card-h{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+  .card-h b{font-size:14px;font-weight:800;letter-spacing:-.01em}
+  .card-h .hint{margin-left:auto;font-size:11.5px;color:var(--ink3);font-weight:600}
+
+  /* ── 입력 ── */
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field label{font-size:12px;font-weight:700;color:var(--ink2);padding-left:2px}
+  .field input{
+    width:100%;border:1.5px solid var(--line);background:#fbfcfb;border-radius:12px;
+    padding:12px 12px;font-size:17px;font-weight:700;color:var(--ink);outline:none;
+  }
+  .field input::placeholder{font-weight:600;color:#b6c0bd}
+  .field input:focus{border-color:var(--brand2);background:#fff;box-shadow:0 0 0 4px rgba(18,143,121,.1)}
+  .field.opt input{font-size:15px;font-weight:600}
+  .big input{font-size:26px;font-weight:800;letter-spacing:-.02em;padding:12px 14px;text-align:right}
+  .unit{position:relative}
+  .unit .u{position:absolute;right:12px;bottom:13px;font-size:13px;font-weight:800;color:var(--ink3)}
+  .unit input{padding-right:40px}
+
+  /* ── 결과 (입력하면 바로 자동 환산) ── */
+  .result{background:linear-gradient(160deg,#0f6b5c,#0b4f45);color:#fff;border-radius:var(--r);padding:18px 16px 16px;box-shadow:0 12px 26px -16px rgba(11,79,69,.9);margin-bottom:12px;position:relative;overflow:hidden}
+  .result::after{content:"";position:absolute;right:-40px;top:-50px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.05)}
+  .result .lbl{font-size:12.5px;font-weight:800;opacity:.8;letter-spacing:.04em;display:flex;align-items:center;gap:6px}
+  .result .total{font-size:46px;font-weight:900;letter-spacing:-.035em;line-height:1.06;margin:3px 0 10px;word-break:break-all;font-variant-numeric:tabular-nums;transition:opacity .15s}
+  .result .total.dim{opacity:.32;font-size:40px}
+  .result .meta{display:flex;gap:6px;flex-wrap:wrap}
+  .kbadge{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.14);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+  .kbadge b{font-weight:900;color:#bdf2e2}
+  .brk{margin-top:14px;border-top:1px solid rgba(255,255,255,.18);padding-top:12px;display:flex;flex-direction:column;gap:4px}
+  .brk .b{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:9px;padding:9px 10px;border-radius:11px;background:rgba(255,255,255,.07);font-size:14px}
+  .brk .b .t{font-weight:900;font-size:11.5px;background:rgba(255,255,255,.18);border-radius:7px;text-align:center;padding:3px 7px;white-space:nowrap}
+  .brk .b .f{opacity:.92;font-weight:700;font-variant-numeric:tabular-nums;font-size:13.5px;letter-spacing:-.01em}
+  .brk .b .v{font-weight:900;font-size:18px;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap}
+  .brk .b.zero{opacity:.4}
+  .live-note{font-size:11.5px;font-weight:700;opacity:.62;margin-top:9px;text-align:center;letter-spacing:-.01em}
+
+  /* ── 사진 ── */
+  .ph-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .ph-head b{font-size:14px;font-weight:800}
+  .ph-head .cnt{margin-left:auto;font-size:12px;font-weight:800;color:var(--brand);background:var(--brand-soft);border-radius:999px;padding:3px 9px;font-variant-numeric:tabular-nums}
+  .ph-head .cnt.full{background:var(--gold-soft);color:var(--gold)}
+  .ph-btns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px}
+  .ph-btns button{
+    border:1.5px dashed #c3d3cd;background:#fafcfb;border-radius:12px;padding:12px 8px;
+    font-size:13.5px;font-weight:800;color:var(--brand);display:flex;flex-direction:column;align-items:center;gap:3px;
+  }
+  .ph-btns button span{font-size:10.5px;font-weight:600;color:var(--ink3)}
+  .ph-btns button:active{background:var(--brand-soft)}
+  .ph-btns button:disabled{opacity:.4}
+  .ph-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .ph-grid:empty{display:none}
+  .ph{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#e9eeea}
+  .ph img{width:100%;height:100%;object-fit:cover;display:block}
+  .ph .x{
+    position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;
+    background:rgba(9,30,26,.72);color:#fff;font-size:12px;line-height:20px;text-align:center;font-weight:800;
+    backdrop-filter:blur(2px);
+  }
+  .ph .n{position:absolute;left:3px;bottom:3px;background:rgba(9,30,26,.6);color:#fff;font-size:9.5px;font-weight:800;border-radius:4px;padding:0 4px}
+
+  /* ── 버튼 ── */
+  .actions{display:flex;flex-direction:column;gap:9px;margin-bottom:14px}
+  .btn{
+    width:100%;border-radius:14px;padding:16px;font-size:16.5px;font-weight:900;letter-spacing:-.01em;
+    display:flex;align-items:center;justify-content:center;gap:8px;border:0;
+  }
+  .btn:active{transform:scale(.994)}
+  .btn:disabled{opacity:.55}
+  .btn-primary{background:linear-gradient(135deg,#0f6b5c,#128f79);color:#fff;box-shadow:0 8px 20px -10px rgba(15,107,92,.9)}
+  .btn-kakao{background:#fee500;color:#3c1e1e;box-shadow:0 8px 20px -12px rgba(200,160,0,.9)}
+  .btn-ghost{background:#fff;color:var(--ink2);border:1.5px solid var(--line);font-size:14px;padding:12px}
+  .sublabel{font-size:11.5px;font-weight:700;color:var(--ink3);text-align:center;margin:-2px 0 4px}
+
+  /* ── 설정 ── */
+  details.cfg{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);margin-bottom:12px;overflow:hidden}
+  details.cfg>summary{
+    list-style:none;padding:14px;font-size:14px;font-weight:800;color:var(--ink2);
+    display:flex;align-items:center;gap:8px;cursor:pointer;
+  }
+  details.cfg>summary::-webkit-details-marker{display:none}
+  details.cfg>summary::after{content:"▾";margin-left:auto;color:var(--ink3);font-size:12px;transition:transform .18s}
+  details.cfg[open]>summary::after{transform:rotate(180deg)}
+  .cfg-body{padding:0 14px 14px;border-top:1px solid var(--line);padding-top:12px}
+  .cfg-row{display:grid;grid-template-columns:1fr 110px;gap:8px;align-items:center;margin-bottom:9px}
+  .cfg-row label{font-size:13px;font-weight:700;color:var(--ink2)}
+  .cfg-row label small{display:block;font-size:11px;font-weight:600;color:var(--ink3)}
+  .cfg-row input{border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;font-size:15px;font-weight:800;text-align:right;background:#fbfcfb;outline:none;width:100%}
+  .cfg-row input:focus{border-color:var(--brand2);background:#fff}
+  .cfg-note{font-size:11.5px;color:var(--ink3);font-weight:600;margin:6px 0 10px;line-height:1.5}
+  .cfg-btns{display:flex;gap:8px}
+  .cfg-btns button{flex:1;border-radius:10px;padding:10px;font-size:13px;font-weight:800;border:1.5px solid var(--line);background:#fff;color:var(--ink2)}
+  .cfg-btns button.p{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .pinbox{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-top:6px}
+  .pinbox input{border:1.5px solid var(--line);border-radius:10px;padding:9px;font-size:14px;font-weight:800;text-align:center;background:#fbfcfb;outline:none;width:100%}
+  .pinbox input:focus{border-color:var(--brand2);background:#fff}
+  .pinbox button{border-radius:10px;background:var(--ink);color:#fff;font-size:12.5px;font-weight:800;padding:0 12px}
+
+  /* ── 저장 내역 ── */
+  .list-tools{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+  .list-tools .sum{font-size:12.5px;font-weight:800;color:var(--ink2)}
+  .list-tools .sum b{color:var(--brand);font-size:15px}
+  .rec{
+    width:100%;text-align:left;display:flex;align-items:center;gap:11px;background:#fff;
+    border-radius:14px;box-shadow:var(--shadow);padding:11px;margin-bottom:9px;
+  }
+  .rec:active{background:#fafcfb}
+  .rec .th{width:52px;height:52px;border-radius:11px;background:#e9eeea center/cover no-repeat;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:18px;color:#b3c0bb}
+  .rec .mid{min-width:0;flex:1}
+  .rec .d{font-size:12px;font-weight:800;color:var(--ink3);display:flex;align-items:center;gap:5px}
+  .rec .d .pic{background:var(--brand-soft);color:var(--brand);border-radius:6px;padding:0 5px;font-size:10.5px}
+  .rec .m{font-size:13.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+  .rec .m.blank{color:var(--ink3);font-weight:600}
+  .rec .r{text-align:right;flex:0 0 auto}
+  .rec .amt{font-size:16px;font-weight:900;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .rec .kg{font-size:10.5px;font-weight:700;color:var(--ink3);font-variant-numeric:tabular-nums}
+  .empty{text-align:center;padding:44px 18px;color:var(--ink3)}
+  .empty .ico{font-size:34px;display:block;margin-bottom:10px;opacity:.5}
+  .empty b{display:block;font-size:14.5px;color:var(--ink2);margin-bottom:5px}
+  .empty span{font-size:12.5px;line-height:1.6}
+
+  /* ── 라이트박스 ── */
+  .lb{position:fixed;inset:0;z-index:120;background:rgba(6,18,15,.95);display:flex;align-items:center;justify-content:center;padding:14px}
+  .lb img{max-width:100%;max-height:86vh;border-radius:10px;object-fit:contain}
+  .lb .lbx{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:16px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:20px;font-weight:800;line-height:40px;text-align:center}
+  .lb .lbn{position:absolute;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;color:#fff;font-size:12.5px;font-weight:700;opacity:.85}
+
+  /* ── 모달 ── */
+  .modal{position:fixed;inset:0;z-index:110;background:rgba(9,24,20,.55);display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(2px)}
+  .sheet{
+    background:var(--bg);width:100%;max-width:720px;max-height:92vh;overflow:auto;
+    border-radius:20px 20px 0 0;padding:8px 14px calc(20px + var(--safe-b));
+    animation:up .22s ease-out;
+  }
+  @keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+  .sheet-h{position:sticky;top:0;background:var(--bg);display:flex;align-items:center;gap:8px;padding:10px 0 10px;z-index:2}
+  .sheet-h b{font-size:15px;font-weight:900}
+  .sheet-h .x{margin-left:auto;font-size:13px;font-weight:800;color:var(--ink2);background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:7px 12px}
+  .grab{width:38px;height:4px;border-radius:3px;background:#cfd8d4;margin:0 auto 8px}
+  .dl{background:#fff;border-radius:14px;padding:14px;box-shadow:var(--shadow);margin-bottom:11px}
+  .dl .kv{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:5px 0}
+  .dl .kv .k{color:var(--ink2);font-weight:700}
+  .dl .kv .v{font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
+  .dl .kv.big{border-top:1px dashed var(--line);margin-top:6px;padding-top:9px;font-size:15px}
+  .dl .kv.big .v{font-size:19px;color:var(--brand);letter-spacing:-.02em}
+  .dl .kv.mut .v,.dl .kv.mut .k{color:var(--ink3);font-weight:700}
+  .dl h4{margin:0 0 8px;font-size:12.5px;font-weight:800;color:var(--ink3)}
+  .dl .pgg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .dl .pgg .ph{aspect-ratio:1}
+  .dl .memo{font-size:13.5px;font-weight:600;color:var(--ink);white-space:pre-wrap;word-break:break-word}
+  .dl .acts{display:flex;gap:8px;margin-top:4px}
+  .dl .acts button{flex:1;border-radius:12px;padding:13px;font-size:14px;font-weight:800}
+  .dl .acts .share{background:#fee500;color:#3c1e1e}
+  .dl .acts .del{background:var(--red-soft);color:var(--red);flex:0 0 92px}
+  .sharecard{width:100%;border-radius:12px;box-shadow:var(--shadow);display:block;margin-bottom:10px;background:#fff}
+  .fallback-note{font-size:12px;color:var(--ink2);font-weight:600;line-height:1.6;background:var(--gold-soft);border-radius:11px;padding:10px 12px;margin-bottom:10px}
+  .fallback-note b{color:var(--gold)}
+
+  /* ── 토스트 ── */
+  .toast{
+    position:fixed;left:50%;bottom:calc(22px + var(--safe-b));transform:translate(-50%,20px);
+    background:#12211d;color:#fff;font-size:13.5px;font-weight:700;padding:11px 16px;border-radius:12px;
+    max-width:90vw;text-align:center;opacity:0;pointer-events:none;transition:.22s;z-index:200;line-height:1.4;
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+
+  /* ── 잠금 ── */
+  .gate{position:fixed;inset:0;z-index:300;background:linear-gradient(160deg,#0f6b5c,#0a463d);display:flex;align-items:center;justify-content:center;padding:20px}
+  .gate-card{width:100%;max-width:330px;text-align:center;color:#fff}
+  .gate-brand{font-size:19px;font-weight:900;margin-bottom:6px;letter-spacing:-.02em}
+  .gate-sub{font-size:12.5px;font-weight:700;opacity:.8;margin-bottom:20px}
+  .gate-dots{display:flex;justify-content:center;gap:11px;margin-bottom:22px;min-height:14px}
+  .gate-dots i{width:13px;height:13px;border-radius:50%;background:rgba(255,255,255,.24);display:block;transition:.12s}
+  .gate-dots i.on{background:#fff;transform:scale(1.08)}
+  .gate-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .gate-pad button{
+    height:60px;border-radius:15px;background:rgba(255,255,255,.1);color:#fff;
+    font-size:22px;font-weight:800;border:0;backdrop-filter:blur(2px);
+  }
+  .gate-pad button:active{background:rgba(255,255,255,.26)}
+  .gate-msg{min-height:18px;font-size:12.5px;font-weight:700;color:#ffd0c8;margin-top:14px}
+  .gate-off{font-size:11.5px;font-weight:700;color:#ffe6a8;margin-top:8px;line-height:1.5}
+  .gate-foot{font-size:11px;font-weight:600;opacity:.55;margin-top:16px}
+  .shake{animation:shk .32s}
+  @keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
+  .offbar{background:#fff6e0;color:#8a5a10;font-size:12px;font-weight:800;text-align:center;padding:8px 12px;border-bottom:1px solid #f0e0b8}
+</style>
+</head>
+<body>
+
+<!-- 🔒 매장 비밀번호 -->
+<div class="gate" id="gate" hidden>
+  <div class="gate-card">
+    <div class="gate-brand">⚖️ 헌옷 내수 계산기</div>
+    <div class="gate-sub" id="gateSub">매장 비밀번호를 눌러 주세요</div>
+    <div class="gate-dots" id="gateDots"><i></i><i></i><i></i><i></i></div>
+    <div class="gate-pad" id="gatePad">
+      <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+      <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+      <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+      <button type="button" data-k="del" aria-label="한 자리 지우기">⌫</button>
+      <button type="button" data-k="0">0</button>
+      <button type="button" data-k="ok" aria-label="확인">✓</button>
+    </div>
+    <div class="gate-msg" id="gateMsg"></div>
+    <div class="gate-off" id="gateOff" hidden>인터넷이 없어요 · 이 기기에 저장된 내용만 보여요</div>
+    <div class="gate-foot">기기마다 한 번만 입력하면 기억해요 · 설정에서 바꿀 수 있어요</div>
+  </div>
+</div>
+
+<header class="top">
+  <div class="brand">⚖️ 헌옷 내수 계산기 <small>사진 10장 · 카톡 공유</small></div>
+  <div class="top-right">
+    <div class="cloud boot" id="cloud"><i></i><span id="cloudText">연결 중</span></div>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button type="button" data-tab="calc" class="on">⚖️ 계산</button>
+  <button type="button" data-tab="list">📋 저장 내역 <span class="badge" id="tabCount" hidden>0</span></button>
+</nav>
+<div class="offbar" id="offbar" hidden>오프라인 · 저장이 안 될 수 있어요 (인터넷 연결을 확인해 주세요)</div>
+
+<main>
+  <!-- ════════ 계산 ════════ -->
+  <section id="viewCalc">
+
+    <div class="card">
+      <div class="card-h"><b>정산 정보</b><span class="hint" id="todayHint"></span></div>
+      <div class="row2" style="margin-bottom:10px">
+        <div class="field"><label>날짜</label><input id="dateIn" type="date"></div>
+        <div class="field opt"><label>거래처 / 메모 <span style="color:#b6c0bd">(선택)</span></label><input id="memoIn" type="text" placeholder="예: 264동 김사장" maxlength="120" autocomplete="off"></div>
+      </div>
+      <div class="row2">
+        <div class="field big unit"><label>전체 중량</label><input id="totalIn" type="number" inputmode="decimal" step="any" min="0" placeholder="0" autocomplete="off"><span class="u">kg</span></div>
+        <div class="field big unit"><label>내수 중량</label><input id="naesuIn" type="number" inputmode="decimal" step="any" min="0" placeholder="0" autocomplete="off"><span class="u">kg</span></div>
+      </div>
+    </div>
+
+    <!-- 결과 -->
+    <div class="result" id="result">
+      <div class="lbl">💰 정산 금액</div>
+      <div class="total dim" id="totalAmt">0원</div>
+      <div class="meta">
+        <span class="kbadge">내수 <b id="kNaesu">0kg</b></span>
+        <span class="kbadge">기준 <b id="baseBadge">0kg</b></span>
+        <span class="kbadge" id="rateBadge">1,000kg당 60kg</span>
+      </div>
+      <div class="brk">
+        <div class="b" id="b1">
+          <span class="t">기준 이내</span>
+          <span class="f" id="b1f">0kg × 5,000원</span>
+          <span class="v" id="b1v">0원</span>
+        </div>
+        <div class="b zero" id="b2">
+          <span class="t">기준 초과</span>
+          <span class="f" id="b2f">0kg × 2,500원</span>
+          <span class="v" id="b2v">0원</span>
+        </div>
+      </div>
+      <div class="live-note" id="liveNote">중량을 넣으면 바로 계산돼요 · 버튼 누를 필요 없어요</div>
+    </div>
+
+    <!-- 설정 -->
+    <details class="cfg" id="cfgBox">
+      <summary>⚙️ 단가 · 비율 설정 <span style="font-weight:600;font-size:11.5px;color:var(--ink3)" id="cfgSum"></span></summary>
+      <div class="cfg-body">
+        <div class="cfg-row"><label>기준 비율<small>1,000kg 당 몇 kg</small></label><input id="cfgRate" type="number" inputmode="decimal" step="any" min="0"></div>
+        <div class="cfg-row"><label>기준 이내 단가<small>원 / kg</small></label><input id="cfgP1" type="number" inputmode="numeric" step="any" min="0"></div>
+        <div class="cfg-row"><label>기준 초과 단가<small>원 / kg</small></label><input id="cfgP2" type="number" inputmode="numeric" step="any" min="0"></div>
+        <div class="cfg-note">바꾼 값은 <b>이 기기</b>에만 저장돼요. 저장한 내역에는 그때 쓴 단가가 함께 남아요.</div>
+        <div class="cfg-btns">
+          <button type="button" id="cfgReset">기본값 (60 / 5,000 / 2,500)</button>
+          <button type="button" class="p" id="cfgSave">저장</button>
+        </div>
+        <div style="border-top:1px solid var(--line);margin:14px 0 10px"></div>
+        <div class="cfg-row" style="grid-template-columns:1fr"><label>🔒 매장 비밀번호 바꾸기<small>숫자 4~6자리 · 기기마다 새 번호를 알려 주세요</small></label></div>
+        <div class="pinbox">
+          <input id="pinOld" type="tel" inputmode="numeric" maxlength="6" placeholder="지금 번호" autocomplete="off">
+          <input id="pinNew" type="tel" inputmode="numeric" maxlength="6" placeholder="새 번호" autocomplete="off">
+          <button type="button" id="pinChg">바꾸기</button>
+        </div>
+      </div>
+    </details>
+
+    <!-- 사진 -->
+    <div class="card">
+      <div class="ph-head">
+        <b>📷 저울 사진</b>
+        <span class="cnt" id="phCount">0/10</span>
+      </div>
+      <div class="ph-btns">
+        <button type="button" id="btnCam">📷 카메라 촬영<span>누르면 바로 카메라</span></button>
+        <button type="button" id="btnAlbum">🖼️ 앨범에서 여러 장<span>한 번에 여러 장</span></button>
+      </div>
+      <input id="fileCam" type="file" accept="image/*" capture="environment" hidden>
+      <input id="fileAlbum" type="file" accept="image/*" multiple hidden>
+      <div class="ph-grid" id="phGrid"></div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn btn-primary" id="btnSave">💾 저장</button>
+      <div class="sublabel">저장만 하고 카톡은 나중에 보내도 돼요</div>
+      <button type="button" class="btn btn-kakao" id="btnShare">📤 저장하고 카톡 공유</button>
+      <div class="sublabel">정산 카드 + 저울 사진 10장 + 조회 링크</div>
+    </div>
+  </section>
+
+  <!-- ════════ 저장 내역 ════════ -->
+  <section id="viewList" hidden>
+    <div class="list-tools">
+      <span class="sum" id="listSum">저장된 내역 <b>0</b>건</span>
+      <button type="button" class="btn btn-ghost" style="margin-left:auto;width:auto;padding:8px 12px;font-size:12.5px" id="btnRefresh">↻ 새로고침</button>
+    </div>
+    <div id="recList"></div>
+    <div class="empty" id="listEmpty">
+      <span class="ico">📋</span>
+      <b>아직 저장한 내역이 없어요</b>
+      <span>⚖️ 계산 탭에서 중량을 넣고<br>💾 저장을 누르면 여기에 쌓여요.<br>사장님 폰·PC 어디서든 같이 보여요.</span>
+    </div>
+  </section>
+</main>
+
+<!-- 라이트박스 -->
+<div class="lb" id="lb" hidden>
+  <img id="lbImg" alt="저울 사진 크게 보기">
+  <button type="button" class="lbx" id="lbX" aria-label="닫기">✕</button>
+  <div class="lbn" id="lbN"></div>
+</div>
+
+<!-- 상세 -->
+<div class="modal" id="detail" hidden>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="sheet-h"><b id="dTitle">정산 내역</b><button type="button" class="x" id="dClose">닫기</button></div>
+    <div id="dBody"></div>
+  </div>
+</div>
+
+<!-- 공유 폴백 -->
+<div class="modal" id="shareModal" hidden>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="sheet-h"><b>카톡으로 보내기</b><button type="button" class="x" id="sClose">닫기</button></div>
+    <div id="sBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ═══════════════════ 기본 ═══════════════════ */
+  var APP_URL = 'https://jiwoncap1516-creator.github.io/dream-naesu/';
+  var FB_CONF = {
+    apiKey: 'AIzaSyBCHp7YWGhFD3lV7tHjDM5MMXDvDSv_nP4',
+    authDomain: 'dream-karrot-shop.firebaseapp.com',
+    projectId: 'dream-karrot-shop',
+    storageBucket: 'dream-karrot-shop.firebasestorage.app',
+    messagingSenderId: '388518468471',
+    appId: '1:388518468471:web:f8d5f901ca38d6f3369f72'
+  };
+  var SHOP = ['shops', 'dream-naesu'];
+  var DEF = { rate: 60, p1: 5000, p2: 2500 };
+  var MAX_PHOTOS = 10;
+  var LS = {
+    cfg: 'dn_cfg_v1', dev: 'dn_dev_v1', pinlen: 'dn_pinlen_v1',
+    pinOk: 'dn_pin_ok_v1', pinLocal: 'dn_pin_local_v1', cache: 'dn_records_v1', lastDate: 'dn_date_v1'
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function lsGet(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  var toastT = 0;
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(toastT);
+    toastT = setTimeout(function () { t.classList.remove('on'); }, 2400);
+  }
+
+  /* 숫자 표시 — 정수면 정수, 소수면 깔끔하게 (최대 3자리) */
+  function fmtKg(n) {
+    if (!isFinite(n)) return '0';
+    var v = Math.round(n * 1000) / 1000;
+    var s = v.toFixed(3).replace(/\.?0+$/, '');
+    var p = s.split('.');
+    p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return p.join('.');
+  }
+  function fmtMoney(n) {
+    var v = Math.round(n);
+    return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function fmtWon(n) { return fmtMoney(n) + '원'; }
+  function num(v) {
+    var f = parseFloat(String(v == null ? '' : v).replace(/[^0-9.\-]/g, ''));
+    return isFinite(f) ? f : 0;
+  }
+  function todayStr(d) {
+    var x = d || new Date();
+    var m = ('0' + (x.getMonth() + 1)).slice(-2), dd = ('0' + x.getDate()).slice(-2);
+    return x.getFullYear() + '-' + m + '-' + dd;
+  }
+  var WD = ['일', '월', '화', '수', '목', '금', '토'];
+  function dateLabel(s) {
+    if (!s) return '';
+    var p = String(s).split('-');
+    if (p.length !== 3) return s;
+    var d = new Date(+p[0], +p[1] - 1, +p[2]);
+    return p[1] + '.' + p[2] + ' (' + WD[d.getDay()] + ')';
+  }
+
+  function sha256Hex(s) {
+    if (window.crypto && crypto.subtle) {
+      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))
+        .then(function (b) {
+          return Array.prototype.map.call(new Uint8Array(b), function (x) {
+            return ('0' + x.toString(16)).slice(-2);
+          }).join('');
+        });
+    }
+    return Promise.reject(new Error('no-crypto'));
+  }
+
+  /* ═══════════════════ 설정 (단가·비율) ═══════════════════ */
+  var CFG = { rate: DEF.rate, p1: DEF.p1, p2: DEF.p2 };
+  function loadCfg() {
+    try {
+      var o = JSON.parse(lsGet(LS.cfg, '') || '{}');
+      if (isFinite(o.rate) && o.rate > 0) CFG.rate = o.rate;
+      if (isFinite(o.p1) && o.p1 >= 0) CFG.p1 = o.p1;
+      if (isFinite(o.p2) && o.p2 >= 0) CFG.p2 = o.p2;
+    } catch (e) {}
+    $('cfgRate').value = CFG.rate;
+    $('cfgP1').value = CFG.p1;
+    $('cfgP2').value = CFG.p2;
+    paintCfgSum();
+  }
+  function paintCfgSum() {
+    $('cfgSum').textContent = '1,000kg당 ' + fmtKg(CFG.rate) + 'kg · ' +
+      fmtMoney(CFG.p1) + '원 / ' + fmtMoney(CFG.p2) + '원';
+    $('rateBadge').textContent = '1,000kg당 ' + fmtKg(CFG.rate) + 'kg';
+  }
+
+  /* ═══════════════════ 계산 ═══════════════════ */
+  function compute() {
+    var totalKg = num($('totalIn').value);
+    var naesuKg = num($('naesuIn').value);
+    if (totalKg < 0) totalKg = 0;
+    if (naesuKg < 0) naesuKg = 0;
+    var baseLimitKg = totalKg * CFG.rate / 1000;
+    var tier1Kg = Math.min(naesuKg, baseLimitKg);
+    var tier1Amount = Math.round(tier1Kg * CFG.p1);
+    var tier2Kg = Math.max(0, naesuKg - baseLimitKg);
+    var tier2Amount = Math.round(tier2Kg * CFG.p2);
+    var totalAmount = tier1Amount + tier2Amount;
+    return {
+      totalKg: totalKg, naesuKg: naesuKg,
+      baseLimitKg: baseLimitKg,
+      tier1Kg: tier1Kg, tier1Amount: tier1Amount,
+      tier2Kg: tier2Kg, tier2Amount: tier2Amount,
+      totalAmount: totalAmount,
+      ratePer1000: CFG.rate, price1: CFG.p1, price2: CFG.p2
+    };
+  }
+
+  function paint() {
+    var r = compute();
+    var hasInput = num($('totalIn').value) > 0 || num($('naesuIn').value) > 0;
+    var tot = $('totalAmt');
+    tot.textContent = fmtWon(r.totalAmount);
+    tot.classList.toggle('dim', !hasInput);
+    $('kNaesu').textContent = fmtKg(r.naesuKg) + 'kg';
+    $('baseBadge').textContent = fmtKg(r.baseLimitKg) + 'kg';
+    $('liveNote').textContent = hasInput
+      ? '전체 ' + fmtKg(r.totalKg) + 'kg × ' + fmtKg(r.ratePer1000) + '/1,000 = 기준 ' + fmtKg(r.baseLimitKg) + 'kg'
+      : '중량을 넣으면 바로 계산돼요 · 버튼 누를 필요 없어요';
+    $('b1f').textContent = fmtKg(r.tier1Kg) + 'kg × ' + fmtMoney(r.price1) + '원';
+    $('b1v').textContent = fmtWon(r.tier1Amount);
+    $('b2f').textContent = fmtKg(r.tier2Kg) + 'kg × ' + fmtMoney(r.price2) + '원';
+    $('b2v').textContent = fmtWon(r.tier2Amount);
+    $('b2').classList.toggle('zero', r.tier2Kg <= 0);
+    $('b1').classList.toggle('zero', r.tier1Kg <= 0);
+    var naive = num($('totalIn').value) > 0 && r.naesuKg > r.totalKg;
+    if (naive) $('naesuIn').style.borderColor = '#e8b34a';
+    else $('naesuIn').style.borderColor = '';
+    paintCfgSum();
+  }
+
+  /* ═══════════════════ 사진 ═══════════════════ */
+  var photos = [];   /* {dataURL, w, h, bytes, name} */
+
+  function loadImageFromFile(file) {
+    return new Promise(function (res, rej) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () { URL.revokeObjectURL(url); res(img); };
+      img.onerror = function () { URL.revokeObjectURL(url); rej(new Error('decode')); };
+      img.src = url;
+    });
+  }
+
+  /* 긴 변 maxEdge, JPEG 품질 quality 로 줄이고, Firestore 1MB 문서 제한에 안 걸리게 한 번 더 줄임 */
+  function compressPhoto(file, maxEdge, quality) {
+    return loadImageFromFile(file).then(function (img) {
+      var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+      if (!w || !h) throw new Error('decode');
+      var edge = maxEdge;
+      var q = quality;
+      var out = null;
+      for (var attempt = 0; attempt < 6; attempt++) {
+        var sw = w, sh = h;
+        var m = Math.max(w, h);
+        if (m > edge) { var k = edge / m; sw = Math.round(w * k); sh = Math.round(h * k); }
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, sw); c.height = Math.max(1, sh);
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        out = { dataURL: c.toDataURL('image/jpeg', q), w: c.width, h: c.height };
+        if (out.dataURL.length <= 760000) break;
+        if (q > 0.5) q = Math.max(0.5, q - 0.08);
+        else edge = Math.max(480, Math.round(edge * 0.8));
+      }
+      out.bytes = Math.round((out.dataURL.length - 23) * 0.75);
+      return out;
+    });
+  }
+
+  function addFiles(fileList) {
+    var files = Array.prototype.slice.call(fileList || []);
+    if (!files.length) return;
+    var room = MAX_PHOTOS - photos.length;
+    if (room <= 0) { toast('사진은 최대 ' + MAX_PHOTOS + '장까지예요'); return; }
+    var skipped = 0;
+    if (files.length > room) { skipped = files.length - room; files = files.slice(0, room); }
+    var failed = 0;
+    setPhotoBusy(true);
+    var chain = Promise.resolve();
+    files.forEach(function (f) {
+      chain = chain.then(function () {
+        return compressPhoto(f, 1000, 0.78).then(function (p) {
+          p.name = (f.name || 'photo').replace(/[^\w.\-가-힣]+/g, '_');
+          photos.push(p);
+          paintPhotos();
+        }).catch(function (e) {
+          failed++;
+          console.warn('[photo]', e && e.message);
+        });
+      });
+    });
+    chain.then(function () {
+      setPhotoBusy(false);
+      if (failed) toast(failed + '장은 열 수 없어요 (HEIC 사진은 카메라로 다시 찍어 주세요)');
+      if (skipped) toast('사진은 최대 ' + MAX_PHOTOS + '장까지라 ' + skipped + '장은 빠졌어요');
+    });
+  }
+
+  var photoBusy = false;
+  function setPhotoBusy(on) {
+    photoBusy = on;
+    var full = photos.length >= MAX_PHOTOS;
+    $('btnCam').disabled = on || full;
+    $('btnAlbum').disabled = on || full;
+    if (on) $('phCount').textContent = '넣는 중…';
+    else paintPhotos();
+  }
+
+  function paintPhotos() {
+    var g = $('phGrid');
+    g.innerHTML = photos.map(function (p, i) {
+      return '<div class="ph" data-i="' + i + '">' +
+        '<img src="' + p.dataURL + '" alt="저울 사진 ' + (i + 1) + '">' +
+        '<span class="n">' + (i + 1) + '</span>' +
+        '<button type="button" class="x" data-del="' + i + '" aria-label="사진 ' + (i + 1) + ' 지우기">✕</button>' +
+        '</div>';
+    }).join('');
+    var c = $('phCount');
+    c.textContent = photos.length + '/' + MAX_PHOTOS;
+    c.classList.toggle('full', photos.length >= MAX_PHOTOS);
+    var full = photos.length >= MAX_PHOTOS;
+    if (!photoBusy) { $('btnCam').disabled = full; $('btnAlbum').disabled = full; }
+  }
+
+  $('phGrid').addEventListener('click', function (e) {
+    var del = e.target.closest('[data-del]');
+    if (del) {
+      var i = +del.getAttribute('data-del');
+      photos.splice(i, 1);
+      paintPhotos();
+      return;
+    }
+    var box = e.target.closest('.ph');
+    if (box) openLb(photos[+box.getAttribute('data-i')].dataURL, (+box.getAttribute('data-i') + 1) + ' / ' + photos.length);
+  });
+
+  function openLb(src, label) {
+    $('lbImg').src = src;
+    $('lbN').textContent = label || '';
+    $('lb').hidden = false;
+  }
+  $('lbX').addEventListener('click', function () { $('lb').hidden = true; $('lbImg').src = ''; });
+  $('lb').addEventListener('click', function (e) {
+    if (e.target === $('lb')) { $('lb').hidden = true; $('lbImg').src = ''; }
+  });
+
+  $('btnCam').addEventListener('click', function () { $('fileCam').click(); });
+  $('btnAlbum').addEventListener('click', function () { $('fileAlbum').click(); });
+  $('fileCam').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
+  $('fileAlbum').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
+
+  /* ═══════════════════ 클라우드 (Firestore) ═══════════════════ */
+  var CL = {
+    fs: null, db: null, on: false, pinHash: '', cfgRef: null, uid: '',
+    unsub: null, ready: false, offline: false
+  };
+
+  function setCloud(st, text) {
+    var c = $('cloud');
+    c.className = 'cloud ' + st;
+    $('cloudText').textContent = text;
+  }
+  function deviceId() {
+    var d = lsGet(LS.dev, '');
+    if (!d) { d = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); lsSet(LS.dev, d); }
+    return d;
+  }
+
+  function bootCloud() {
+    setCloud('boot', '연결 중');
+    return Promise.all([
+      import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+      import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+      import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+    ]).then(function (m) {
+      var appMod = m[0], authMod = m[1], fsMod = m[2];
+      var app = (appMod.getApps && appMod.getApps().length) ? appMod.getApp() : appMod.initializeApp(FB_CONF);
+      CL.fs = fsMod;
+      CL.db = fsMod.getFirestore(app);
+      var auth = authMod.getAuth(app);
+      var signed = auth.currentUser ? Promise.resolve(auth.currentUser)
+        : authMod.signInAnonymously(auth).then(function (c) { return c.user; });
+      return signed.then(function (u) {
+        CL.uid = (u && u.uid) || '';
+        CL.cfgRef = fsMod.doc.apply(null, [CL.db].concat(SHOP, ['config', 'main']));
+        return fsMod.getDoc(CL.cfgRef);
+      }).then(function (snap) {
+        var cfg = (snap && snap.exists && snap.exists()) ? snap.data() : null;
+        if (!cfg || !cfg.pinHash) {
+          return sha256Hex('dn:1214').then(function (h) {
+            var doc = { pinHash: h, createdAt: Date.now(), note: '헌옷 내수 계산기 매장 비밀번호 (초기 1214)' };
+            return fsMod.setDoc(CL.cfgRef, doc, { merge: true }).catch(function () {}).then(function () {
+              CL.pinHash = h; lsSet(LS.pinLocal, h); lsSet(LS.pinlen, '4');
+            });
+          });
+        }
+        CL.pinHash = cfg.pinHash || '';
+        if (CL.pinHash) lsSet(LS.pinLocal, CL.pinHash);
+        return null;
+      });
+    });
+  }
+
+  function startRealtime() {
+    if (!CL.fs || CL.on) return;
+    CL.on = true;
+    var fs = CL.fs;
+    var col = fs.collection.apply(null, [CL.db].concat(SHOP, ['records']));
+    var q = fs.query(col, fs.orderBy('createdAt', 'desc'), fs.limit(100));
+    CL.unsub = fs.onSnapshot(q, function (qs) {
+      var list = [];
+      qs.forEach(function (d) { var o = d.data() || {}; o.id = d.id; list.push(o); });
+      RECORDS = list;
+      cacheRecords();
+      paintList();
+      setCloud('live', '실시간');
+      $('offbar').hidden = true;
+    }, function (e) {
+      console.warn('[cloud] records', e && e.message);
+      setCloud('err', '오류');
+      $('offbar').hidden = false;
+      loadCache();
+      paintList();
+    });
+  }
+
+  function cacheRecords() {
+    try {
+      var slim = RECORDS.slice(0, 40).map(function (r) {
+        return {
+          id: r.id, date: r.date, memo: r.memo, totalKg: r.totalKg, naesuKg: r.naesuKg,
+          baseLimitKg: r.baseLimitKg, tier1Kg: r.tier1Kg, tier1Amount: r.tier1Amount,
+          tier2Kg: r.tier2Kg, tier2Amount: r.tier2Amount, totalAmount: r.totalAmount,
+          ratePer1000: r.ratePer1000, price1: r.price1, price2: r.price2,
+          photoCount: r.photoCount, thumb: r.thumb, createdAt: r.createdAt
+        };
+      });
+      lsSet(LS.cache, JSON.stringify(slim));
+    } catch (e) {}
+  }
+  function loadCache() {
+    if (RECORDS.length) return;
+    try {
+      var list = JSON.parse(lsGet(LS.cache, '[]'));
+      if (list && list.length) { RECORDS = list; }
+    } catch (e) {}
+  }
+
+  /* ═══════════════════ 잠금 (매장 비밀번호) ═══════════════════ */
+  var pinBuf = '', pinBusy = false, unlocked = false;
+
+  function pinTarget() {
+    return CL.pinHash || lsGet(LS.pinLocal, '');
+  }
+  function showGate(offline) {
+    $('gate').hidden = false;
+    pinBuf = ''; pinBusy = false;
+    $('gateMsg').textContent = '';
+    $('gateOff').hidden = !offline;
+    paintPin();
+  }
+  function hideGate() { $('gate').hidden = true; pinBuf = ''; }
+  function paintPin() {
+    var dots = document.querySelectorAll('#gateDots i');
+    var n = Math.max(4, pinBuf.length);
+    while (document.querySelectorAll('#gateDots i').length < n) {
+      $('gateDots').appendChild(document.createElement('i'));
+    }
+    var all = document.querySelectorAll('#gateDots i');
+    for (var k = 0; k < all.length; k++) all[k].classList.toggle('on', k < pinBuf.length);
+  }
+  function pinKey(k) {
+    if (pinBusy) return;
+    if (k === 'del') { pinBuf = pinBuf.slice(0, -1); paintPin(); return; }
+    if (k === 'ok') { if (pinBuf.length >= 4) checkPin(pinBuf); return; }
+    if (!/^\d$/.test(k) || pinBuf.length >= 6) return;
+    pinBuf += k;
+    paintPin();
+    var len = +(lsGet(LS.pinlen, '4')) || 4;
+    if (pinBuf.length >= len && len <= 4) checkPin(pinBuf);
+  }
+  $('gatePad').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-k]');
+    if (b) pinKey(b.getAttribute('data-k'));
+  });
+
+  function checkPin(pin) {
+    pinBusy = true;
+    sha256Hex('dn:' + pin).then(function (h) {
+      var target = pinTarget();
+      if (!target) {
+        /* 처음이면서 오프라인 — 초기 1214 로만 통과 */
+        return sha256Hex('dn:1214').then(function (dh) {
+          if (h === dh) { lsSet(LS.pinOk, h); unlock(); }
+          else wrongPin();
+        });
+      }
+      if (h === target) { lsSet(LS.pinOk, h); lsSet(LS.pinlen, String(pin.length)); unlock(); }
+      else wrongPin();
+    }).catch(function () {
+      wrongPin('이 브라우저에서는 잠금을 쓸 수 없어요');
+    }).then(function () { pinBusy = false; });
+  }
+  function wrongPin(msg) {
+    pinBuf = '';
+    paintPin();
+    $('gateMsg').textContent = msg || '비밀번호가 맞지 않아요';
+    var card = document.querySelector('.gate-card');
+    card.classList.remove('shake');
+    void card.offsetWidth;
+    card.classList.add('shake');
+  }
+
+  function unlock() {
+    if (unlocked) return;
+    unlocked = true;
+    hideGate();
+    if (CL.offline) {
+      $('offbar').hidden = false;
+      setCloud('local', '오프라인');
+      loadCache();
+      paintList();
+      return;
+    }
+    setCloud('save', '불러오는 중');
+    startRealtime();
+    handleDeepLink();
+  }
+
+  function handleDeepLink() {
+    var p = new URLSearchParams(location.search);
+    var id = p.get('id');
+    if (p.get('tab') === 'list') switchTab('list');
+    if (id) {
+      setTimeout(function () { openDetail(id); }, 260);
+      setTimeout(function () { openDetail(id); }, 1400);
+    }
+  }
+
+  /* ═══════════════════ 저장 · 공유 ═══════════════════ */
+  var saving = false;
+
+  function currentRecord() {
+    var r = compute();
+    var date = $('dateIn').value || todayStr();
+    var memo = ($('memoIn').value || '').trim();
+    return {
+      date: date, memo: memo,
+      totalKg: r.totalKg, naesuKg: r.naesuKg, baseLimitKg: r.baseLimitKg,
+      tier1Kg: r.tier1Kg, tier1Amount: r.tier1Amount,
+      tier2Kg: r.tier2Kg, tier2Amount: r.tier2Amount, totalAmount: r.totalAmount,
+      ratePer1000: r.ratePer1000, price1: r.price1, price2: r.price2
+    };
+  }
+  function validate() {
+    if (!(num($('totalIn').value) > 0)) { toast('전체 중량(kg)을 넣어 주세요'); $('totalIn').focus(); return false; }
+    if (photoBusy) { toast('사진을 넣는 중이에요 · 잠깐만요'); return false; }
+    return true;
+  }
+
+  function shrinkThumb(dataURL) {
+    return loadImageFromFile(dataURLToBlob(dataURL)).then(function (img) {
+      var m = Math.max(img.width, img.height), edge = 150;
+      var k = m > edge ? edge / m : 1;
+      var c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      var x = c.getContext('2d');
+      x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+      x.drawImage(img, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', 0.6);
+    }).catch(function () { return ''; });
+  }
+  function dataURLToBlob(dataURL) {
+    var parts = String(dataURL).split(',');
+    var mime = (parts[0].match(/:(.*?);/) || [, 'image/jpeg'])[1];
+    var bin = atob(parts[1] || '');
+    var len = bin.length;
+    var u8 = new Uint8Array(len);
+    for (var i = 0; i < len; i++) u8[i] = bin.charCodeAt(i);
+    return new Blob([u8], { type: mime });
+  }
+
+  function saveRecord(rec) {
+    var fs = CL.fs, db = CL.db;
+    if (!fs || !db) return Promise.reject(new Error('오프라인 — 인터넷 연결이 필요해요'));
+    var col = fs.collection.apply(null, [db].concat(SHOP, ['records']));
+    var ref = fs.doc(col);
+    var id = ref.id;
+    var now = Date.now();
+    var doc = {};
+    Object.keys(rec).forEach(function (k) { doc[k] = rec[k]; });
+    doc.photoCount = photos.length;
+    doc.status = photos.length ? 'saving' : 'ok';
+    doc.createdAt = now;
+    doc.updatedAt = now;
+    doc.dev = deviceId();
+    doc.by = CL.uid || '';
+
+    var thumbP = photos.length ? shrinkThumb(photos[0].dataURL) : Promise.resolve('');
+
+    /* 1) 먼저 내역 문서 → 2) 사진을 photos 서브컬렉션에 한 장씩 (문서당 1MB 제한 회피) */
+    return thumbP.then(function (thumb) {
+      if (thumb) doc.thumb = thumb;
+      return fs.setDoc(ref, doc);
+    }).then(function () {
+      var pcol = fs.collection.apply(null, [db].concat(SHOP, ['records', id, 'photos']));
+      var chain = Promise.resolve(), done = 0;
+      photos.forEach(function (p, i) {
+        chain = chain.then(function () {
+          var pref = fs.doc(pcol, 'p' + ('0' + i).slice(-2));
+          return fs.setDoc(pref, {
+            order: i, data: p.dataURL, w: p.w, h: p.h, bytes: p.bytes || 0,
+            name: p.name || ('photo' + (i + 1) + '.jpg'), createdAt: Date.now()
+          }).then(function () { done++; });
+        });
+      });
+      return chain.then(function () {
+        return fs.setDoc(ref, { status: 'ok', photoCount: done, updatedAt: Date.now() }, { merge: true }).catch(function () {});
+      }).then(function () { return { id: id, record: doc }; })
+        .catch(function (e) {
+          return fs.setDoc(ref, { status: 'partial', photoCount: done, updatedAt: Date.now() }, { merge: true })
+            .catch(function () {}).then(function () { throw e; });
+        });
+    }).then(function (res) {
+      /* 목록에 바로 보이게 (스냅샷 오기 전 깜빡임 방지) */
+      var local = {};
+      Object.keys(doc).forEach(function (k) { local[k] = doc[k]; });
+      local.id = id; local.photoCount = photos.length; local.status = 'ok';
+      RECORDS = [local].concat(RECORDS.filter(function (x) { return x.id !== id; }));
+      paintList();
+      return res;
+    });
+  }
+
+  function clearForm() {
+    $('totalIn').value = '';
+    $('naesuIn').value = '';
+    $('memoIn').value = '';
+    photos = [];
+    paintPhotos();
+    paint();
+    $('memoIn').blur();
+  }
+
+  function btnBusy(on, which) {
+    saving = on;
+    var s = $('btnSave'), k = $('btnShare');
+    s.disabled = on; k.disabled = on;
+    s.textContent = on && which === 'save' ? '저장 중…' : '💾 저장';
+    k.textContent = on && which === 'share' ? '저장하고 준비 중…' : '📤 저장하고 카톡 공유';
+  }
+
+  $('btnSave').addEventListener('click', function () {
+    if (saving || !validate()) return;
+    btnBusy(true, 'save');
+    var rec = currentRecord();
+    saveRecord(rec).then(function (res) {
+      btnBusy(false);
+      toast('저장했어요 · ' + fmtWon(rec.totalAmount));
+      clearForm();
+      switchTab('list');
+    }).catch(function (e) {
+      btnBusy(false);
+      console.warn('[save]', e);
+      var m = String(e && e.message || e);
+      toast(m.indexOf('permission') >= 0 ? '저장 권한이 막혔어요 (Firestore 규칙 확인)' : '저장하지 못했어요 · ' + m.slice(0, 60));
+    });
+  });
+
+  $('btnShare').addEventListener('click', function () {
+    if (saving || !validate()) return;
+    btnBusy(true, 'share');
+    var rec = currentRecord();
+    var snap = photos.slice();
+    saveRecord(rec).then(function (res) {
+      return shareRecord(res.id, rec, snap).then(function () {
+        btnBusy(false);
+        clearForm();
+        switchTab('list');
+      });
+    }).catch(function (e) {
+      btnBusy(false);
+      console.warn('[share]', e);
+      var m = String(e && e.message || e);
+      toast('저장하지 못했어요 · ' + m.slice(0, 60));
+    });
+  });
+
+  /* ═══════════════════ 정산 카드 (Canvas PNG) ═══════════════════ */
+  function rr(x, X, Y, W, H, R) {
+    x.beginPath();
+    x.moveTo(X + R, Y);
+    x.arcTo(X + W, Y, X + W, Y + H, R);
+    x.arcTo(X + W, Y + H, X, Y + H, R);
+    x.arcTo(X, Y + H, X, Y, R);
+    x.arcTo(X, Y, X + W, Y, R);
+    x.closePath();
+  }
+  function wrapText(ctx, text, maxW) {
+    var lines = [], cur = '';
+    Array.prototype.forEach.call(String(text), function (ch) {
+      if (ch === '\n') { lines.push(cur); cur = ''; return; }
+      var t = cur + ch;
+      if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = ch; }
+      else cur = t;
+    });
+    if (cur) lines.push(cur);
+    return lines;
+  }
+
+  function buildCard(rec, photoCount) {
+    var W = 1080, PAD = 64;
+    var tmp = document.createElement('canvas');
+    tmp.width = W; tmp.height = 3000;
+    var c = tmp.getContext('2d');
+    var FONT = '"Pretendard", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif';
+
+    /* 배경 */
+    c.fillStyle = '#f3f5f2'; c.fillRect(0, 0, W, tmp.height);
+    /* 헤더 */
+    var grad = c.createLinearGradient(0, 0, W, 200);
+    grad.addColorStop(0, '#0f6b5c'); grad.addColorStop(1, '#128f79');
+    c.fillStyle = grad; c.fillRect(0, 0, W, 196);
+    c.fillStyle = '#fff';
+    c.font = '900 54px ' + FONT; c.textBaseline = 'alphabetic';
+    c.fillText('헌옷 내수 정산', PAD, 100);
+    c.font = '700 32px ' + FONT; c.fillStyle = 'rgba(255,255,255,.86)';
+    c.textAlign = 'right'; c.fillText(dateLabel(rec.date) || rec.date || '', W - PAD, 100); c.textAlign = 'left';
+    c.font = '700 26px ' + FONT; c.fillStyle = 'rgba(255,255,255,.72)';
+    c.fillText('드림스튜디오 · 저울 사진 ' + photoCount + '장', PAD, 152);
+
+    var y = 196 + 46;
+
+    /* 총액 카드 */
+    var boxH = 176;
+    c.save();
+    c.shadowColor = 'rgba(16,42,36,.10)'; c.shadowBlur = 26; c.shadowOffsetY = 8;
+    c.fillStyle = '#fff'; rr(c, PAD, y, W - PAD * 2, boxH, 26); c.fill();
+    c.restore();
+    c.fillStyle = '#7d8d88'; c.font = '800 28px ' + FONT;
+    c.fillText('정산 금액', PAD + 40, y + 54);
+    c.fillStyle = '#0b4f45'; c.font = '900 84px ' + FONT;
+    c.fillText(fmtWon(rec.totalAmount), PAD + 40, y + 138);
+    /* 내수 비율 뱃지 */
+    var pct = rec.totalKg > 0 ? (rec.naesuKg / rec.totalKg * 100) : 0;
+    var badgeTxt = '내수 ' + (Math.round(pct * 10) / 10) + '%';
+    c.font = '800 26px ' + FONT;
+    var bw = c.measureText(badgeTxt).width + 40;
+    c.fillStyle = '#e6f2ee';
+    rr(c, W - PAD - 40 - bw, y + 86, bw, 52, 26); c.fill();
+    c.fillStyle = '#0f6b5c';
+    c.fillText(badgeTxt, W - PAD - 40 - bw + 20, y + 121);
+
+    y += boxH + 26;
+
+    /* 중량 3칸 */
+    var cells = [
+      ['전체 중량', fmtKg(rec.totalKg) + 'kg'],
+      ['기준 중량', fmtKg(rec.baseLimitKg) + 'kg'],
+      ['내수 중량', fmtKg(rec.naesuKg) + 'kg']
+    ];
+    var cw = (W - PAD * 2 - 20) / 3;
+    cells.forEach(function (it, i) {
+      var x = PAD + i * (cw + 10);
+      c.save();
+      c.shadowColor = 'rgba(16,42,36,.08)'; c.shadowBlur = 18; c.shadowOffsetY = 6;
+      c.fillStyle = '#fff'; rr(c, x, y, cw, 132, 22); c.fill();
+      c.restore();
+      c.fillStyle = '#8a9a95'; c.font = '800 24px ' + FONT;
+      c.fillText(it[0], x + 26, y + 48);
+      c.fillStyle = '#12211d'; c.font = '900 42px ' + FONT;
+      c.fillText(it[1], x + 26, y + 104);
+    });
+    y += 132 + 26;
+
+    /* 구간 내역 */
+    var rows = [
+      ['기준 이내', fmtKg(rec.tier1Kg) + 'kg × ' + fmtMoney(rec.price1) + '원', fmtWon(rec.tier1Amount), rec.tier1Kg <= 0],
+      ['기준 초과', fmtKg(rec.tier2Kg) + 'kg × ' + fmtMoney(rec.price2) + '원', fmtWon(rec.tier2Amount), rec.tier2Kg <= 0]
+    ];
+    var rH = 66;
+    c.save();
+    c.shadowColor = 'rgba(16,42,36,.08)'; c.shadowBlur = 18; c.shadowOffsetY = 6;
+    c.fillStyle = '#fff'; rr(c, PAD, y, W - PAD * 2, rH * rows.length + 56, 24); c.fill();
+    c.restore();
+    c.fillStyle = '#8a9a95'; c.font = '800 24px ' + FONT;
+    c.fillText('계산 내역', PAD + 36, y + 44);
+    var yy = y + 56 + 30;
+    rows.forEach(function (r) {
+      c.globalAlpha = r[3] ? 0.45 : 1;
+      c.fillStyle = '#0f6b5c'; c.font = '900 23px ' + FONT;
+      var tw = c.measureText(r[0]).width + 26;
+      c.fillStyle = '#e6f2ee'; rr(c, PAD + 36, yy - 24, tw, 34, 8); c.fill();
+      c.fillStyle = '#0f6b5c'; c.font = '900 23px ' + FONT;
+      c.fillText(r[0], PAD + 49, yy);
+      c.fillStyle = '#4a5b56'; c.font = '700 27px ' + FONT;
+      c.fillText(r[1], PAD + 36 + tw + 18, yy);
+      c.fillStyle = '#12211d'; c.font = '900 32px ' + FONT; c.textAlign = 'right';
+      c.fillText(r[2], W - PAD - 36, yy + 2); c.textAlign = 'left';
+      c.globalAlpha = 1;
+      yy += rH;
+    });
+    y += rH * rows.length + 56 + 26;
+
+    /* 메모 */
+    if (rec.memo) {
+      c.font = '700 27px ' + FONT;
+      var lines = wrapText(c, rec.memo, W - PAD * 2 - 72).slice(0, 4);
+      var mH = lines.length * 38 + 62;
+      c.save();
+      c.shadowColor = 'rgba(16,42,36,.08)'; c.shadowBlur = 18; c.shadowOffsetY = 6;
+      c.fillStyle = '#fff'; rr(c, PAD, y, W - PAD * 2, mH, 22); c.fill();
+      c.restore();
+      c.fillStyle = '#8a9a95'; c.font = '800 22px ' + FONT;
+      c.fillText('거래처 · 메모', PAD + 36, y + 40);
+      c.fillStyle = '#12211d'; c.font = '700 27px ' + FONT;
+      lines.forEach(function (ln, i) { c.fillText(ln, PAD + 36, y + 80 + i * 38); });
+      y += mH + 26;
+    }
+
+    /* 첨부 */
+    c.fillStyle = '#8a9a95'; c.font = '800 23px ' + FONT;
+    c.fillText('📷 저울 사진 ' + photoCount + '장 첨부', PAD + 4, y + 26);
+    y += 26 + 20;
+
+    /* 푸터 */
+    c.fillStyle = '#a9b5b0'; c.font = '700 22px ' + FONT;
+    c.fillText('드림스튜디오 빈티지 · 헌옷 내수 계산기', PAD + 4, y + 40);
+    y += 40 + 40;
+
+    var out = document.createElement('canvas');
+    out.width = W; out.height = Math.max(720, Math.round(y));
+    var oc = out.getContext('2d');
+    oc.fillStyle = '#f3f5f2'; oc.fillRect(0, 0, out.width, out.height);
+    oc.drawImage(tmp, 0, 0, W, out.height, 0, 0, W, out.height);
+    return out;
+  }
+
+  function cardBlob(rec, photoCount) {
+    var c = buildCard(rec, photoCount);
+    return new Promise(function (res) {
+      if (c.toBlob) c.toBlob(function (b) { res(b); }, 'image/png');
+      else res(null);
+    });
+  }
+
+  function shareText(rec, id) {
+    var L = [];
+    L.push('[헌옷 내수 정산]');
+    L.push((dateLabel(rec.date) || rec.date || '') + (rec.memo ? ' · ' + rec.memo : ''));
+    L.push('전체 ' + fmtKg(rec.totalKg) + 'kg / 내수 ' + fmtKg(rec.naesuKg) + 'kg (기준 ' + fmtKg(rec.baseLimitKg) + 'kg)');
+    L.push('기준 이내 ' + fmtKg(rec.tier1Kg) + 'kg × ' + fmtMoney(rec.price1) + '원 = ' + fmtWon(rec.tier1Amount));
+    if (rec.tier2Kg > 0) L.push('기준 초과 ' + fmtKg(rec.tier2Kg) + 'kg × ' + fmtMoney(rec.price2) + '원 = ' + fmtWon(rec.tier2Amount));
+    L.push('합계 ' + fmtWon(rec.totalAmount));
+    L.push('저울 사진 ' + (rec.photoCount || 0) + '장');
+    L.push(APP_URL + '?id=' + id);
+    return L.join('\n');
+  }
+
+  function shareRecord(id, rec, snapPhotos) {
+    var pc = (rec.photoCount != null ? rec.photoCount : snapPhotos.length);
+    return cardBlob(rec, pc).then(function (blob) {
+      var text = shareText(rec, id);
+      var fileName = '내수정산_' + String(rec.date || todayStr()).replace(/-/g, '') + '.png';
+      var files = [];
+      try {
+        if (blob) files.push(new File([blob], fileName, { type: 'image/png' }));
+        snapPhotos.forEach(function (p, i) {
+          files.push(new File([dataURLToBlob(p.dataURL)], '저울_' + (i + 1) + '.jpg', { type: 'image/jpeg' }));
+        });
+      } catch (e) { files = []; }
+
+      var canFiles = !!(navigator.canShare && files.length && navigator.canShare({ files: files }));
+      if (navigator.share && canFiles) {
+        return navigator.share({ files: files, text: text, title: '헌옷 내수 정산' })
+          .then(function () { toast('공유 창을 열었어요 · 카톡을 골라 주세요'); })
+          .catch(function (e) {
+            if (e && (e.name === 'AbortError' || e.name === 'NotAllowedError' && /cancel/i.test(e.message || ''))) {
+              toast('공유를 취소했어요 · 저장은 되어 있어요');
+              return null;
+            }
+            return fallbackShare(blob, text, fileName);
+          });
+      }
+      if (navigator.share && !files.length) {
+        return navigator.share({ text: text, title: '헌옷 내수 정산' })
+          .catch(function () { return fallbackShare(blob, text, fileName); });
+      }
+      return fallbackShare(blob, text, fileName);
+    });
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return legacyCopy(text); });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch (e) { return false; }
+  }
+
+  function fallbackShare(blob, text, fileName) {
+    var url = blob ? URL.createObjectURL(blob) : '';
+    var body = $('sBody');
+    body.innerHTML =
+      '<div class="fallback-note">이 브라우저는 사진을 바로 공유하지 못해요.<br><b>정산 카드를 저장</b>하고 <b>문구를 복사</b>해 카톡에 붙여 넣어 주세요.<br>저울 사진 ' + photos.length + '장은 <b>저장 내역</b>에서 바로 볼 수 있어요.</div>' +
+      (url ? '<img class="sharecard" src="' + url + '" alt="정산 카드">' : '') +
+      '<div style="display:flex;gap:8px;margin-bottom:10px">' +
+      (url ? '<button type="button" class="btn btn-primary" id="dlCard" style="font-size:15px;padding:14px">⬇️ 정산 카드 저장</button>' : '') +
+      '<button type="button" class="btn btn-ghost" id="cpText" style="font-size:15px;padding:14px">📋 문구 복사</button>' +
+      '</div>' +
+      '<div class="dl"><h4>보낼 문구</h4><div class="memo" id="shText">' + esc(text) + '</div></div>';
+    $('shareModal').hidden = false;
+    if ($('dlCard')) {
+      $('dlCard').addEventListener('click', function () {
+        var a = document.createElement('a');
+        a.href = url; a.download = fileName;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        toast('정산 카드를 저장했어요 · 다운로드 폴더');
+      });
+    }
+    $('cpText').addEventListener('click', function () {
+      copyText(text).then(function (ok) {
+        toast(ok ? '문구를 복사했어요 ✓ 카톡에 붙여 넣으세요' : '길게 눌러 직접 복사해 주세요');
+      });
+    });
+    return Promise.resolve(null);
+  }
+
+  $('sClose').addEventListener('click', function () { $('shareModal').hidden = true; });
+  $('shareModal').addEventListener('click', function (e) { if (e.target === $('shareModal')) $('shareModal').hidden = true; });
+
+  /* ═══════════════════ 저장 내역 ═══════════════════ */
+  var RECORDS = [];
+
+  function paintList() {
+    var list = RECORDS.slice().sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+    $('listSum').innerHTML = '저장된 내역 <b>' + list.length + '</b>건';
+    var badge = $('tabCount');
+    badge.hidden = list.length === 0;
+    badge.textContent = list.length;
+    $('listEmpty').hidden = list.length > 0;
+    var host = $('recList');
+    var monthSum = 0, thisMonth = todayStr().slice(0, 7);
+    list.forEach(function (r) { if (String(r.date || '').slice(0, 7) === thisMonth) monthSum += (+r.totalAmount || 0); });
+    if (list.length) {
+      $('listSum').innerHTML = '저장된 내역 <b>' + list.length + '</b>건 · 이번 달 <b>' + fmtWon(monthSum) + '</b>';
+    }
+    host.innerHTML = list.map(function (r) {
+      var th = r.thumb ? 'style="background-image:url(' + r.thumb + ')"' : '';
+      var pic = (+r.photoCount || 0) > 0 ? '<span class="pic">📷' + r.photoCount + '</span>' : '';
+      return '<button type="button" class="rec" data-id="' + esc(r.id) + '">' +
+        '<div class="th" ' + th + '>' + (r.thumb ? '' : '⚖️') + '</div>' +
+        '<div class="mid">' +
+        '<div class="d">' + esc(dateLabel(r.date)) + pic + '</div>' +
+        '<div class="m' + (r.memo ? '' : ' blank') + '">' + esc(r.memo || '메모 없음') + '</div>' +
+        '</div>' +
+        '<div class="r"><div class="amt">' + fmtWon(r.totalAmount) + '</div>' +
+        '<div class="kg">' + fmtKg(r.totalKg) + 'kg · ' + fmtKg(r.naesuKg) + 'kg</div></div>' +
+        '</button>';
+    }).join('');
+  }
+
+  $('recList').addEventListener('click', function (e) {
+    var b = e.target.closest('.rec');
+    if (b) openDetail(b.getAttribute('data-id'));
+  });
+  $('btnRefresh').addEventListener('click', function () {
+    if (CL.offline) { toast('오프라인이에요 · 인터넷을 확인해 주세요'); return; }
+    paintList();
+    toast('새로 불러왔어요');
+  });
+
+  /* ═══════════════════ 상세 ═══════════════════ */
+  var detailId = '';
+
+  function openDetail(id) {
+    var rec = RECORDS.filter(function (r) { return r.id === id; })[0];
+    detailId = id;
+    $('detail').hidden = false;
+    $('dTitle').textContent = '정산 내역';
+    $('dBody').innerHTML = '<div class="dl"><div class="memo" style="color:var(--ink3);font-weight:600">불러오는 중…</div></div>';
+    var getPhotos = Promise.resolve([]);
+    if (CL.fs && CL.db) {
+      var fs = CL.fs;
+      var pcol = fs.collection.apply(null, [CL.db].concat(SHOP, ['records', id, 'photos']));
+      getPhotos = fs.getDocs(fs.query(pcol, fs.orderBy('order', 'asc'))).then(function (qs) {
+        var arr = [];
+        qs.forEach(function (d) { arr.push(d.data()); });
+        return arr;
+      }).catch(function () { return []; });
+    }
+    var getRec = rec ? Promise.resolve(rec) : (CL.fs && CL.db ? CL.fs.getDoc(CL.fs.doc.apply(null, [CL.db].concat(SHOP, ['records', id])))
+      .then(function (snap) { return snap.exists() ? Object.assign({ id: id }, snap.data()) : null; }).catch(function () { return null; }) : Promise.resolve(null));
+
+    Promise.all([getRec, getPhotos]).then(function (a) {
+      var r = a[0], ph = a[1] || [];
+      if (!r) {
+        $('dBody').innerHTML = '<div class="dl"><div class="memo">이 내역을 찾을 수 없어요. 인터넷 연결이나 링크를 확인해 주세요.</div></div>';
+        return;
+      }
+      $('dTitle').textContent = (dateLabel(r.date) || r.date || '') + ' 정산';
+      var pc = ph.length || (+r.photoCount || 0);
+      var html = '';
+      html += '<div class="dl">';
+      html += '<div class="kv"><span class="k">날짜</span><span class="v">' + esc(dateLabel(r.date) || r.date || '') + '</span></div>';
+      if (r.memo) html += '<div class="kv"><span class="k">거래처 · 메모</span><span class="v">' + esc(r.memo) + '</span></div>';
+      html += '<div class="kv"><span class="k">전체 중량</span><span class="v">' + fmtKg(r.totalKg) + ' kg</span></div>';
+      html += '<div class="kv"><span class="k">기준 중량 (1,000kg당 ' + fmtKg(r.ratePer1000 || DEF.rate) + 'kg)</span><span class="v">' + fmtKg(r.baseLimitKg) + ' kg</span></div>';
+      html += '<div class="kv"><span class="k">내수 중량</span><span class="v">' + fmtKg(r.naesuKg) + ' kg</span></div>';
+      html += '</div><div class="dl">';
+      html += '<h4>계산</h4>';
+      html += '<div class="kv' + (r.tier1Kg <= 0 ? ' mut' : '') + '"><span class="k">기준 이내 ' + fmtKg(r.tier1Kg) + 'kg × ' + fmtMoney(r.price1) + '원</span><span class="v">' + fmtWon(r.tier1Amount) + '</span></div>';
+      html += '<div class="kv' + (r.tier2Kg <= 0 ? ' mut' : '') + '"><span class="k">기준 초과 ' + fmtKg(r.tier2Kg) + 'kg × ' + fmtMoney(r.price2) + '원</span><span class="v">' + fmtWon(r.tier2Amount) + '</span></div>';
+      html += '<div class="kv big"><span class="k">합계</span><span class="v">' + fmtWon(r.totalAmount) + '</span></div>';
+      html += '</div>';
+      if (ph.length) {
+        html += '<div class="dl"><h4>📷 저울 사진 ' + pc + '장 · 눌러서 크게 보기</h4><div class="pgg" id="dPgg">' +
+          ph.map(function (p, i) {
+            return '<div class="ph" data-src="' + p.data + '" data-i="' + i + '"><img src="' + p.data + '" alt="저울 사진 ' + (i + 1) + '"><span class="n">' + (i + 1) + '</span></div>';
+          }).join('') + '</div></div>';
+      } else if (pc) {
+        html += '<div class="dl"><h4>📷 저울 사진</h4><div class="memo" style="color:var(--ink3)">사진 ' + pc + '장이 저장돼 있어요 · 목록에서 불러오지 못했어요 (인터넷 확인)</div></div>';
+      } else {
+        html += '<div class="dl"><h4>📷 저울 사진</h4><div class="memo" style="color:var(--ink3)">첨부한 사진이 없어요</div></div>';
+      }
+      html += '<div class="dl"><div class="acts">' +
+        '<button type="button" class="share" id="dShare">📤 카톡 공유</button>' +
+        '<button type="button" class="del" id="dDel">🗑 삭제</button></div></div>';
+      $('dBody').innerHTML = html;
+
+      var pgg = $('dPgg');
+      if (pgg) {
+        pgg.addEventListener('click', function (e) {
+          var box = e.target.closest('.ph');
+          if (box) openLb(box.getAttribute('data-src'), (+box.getAttribute('data-i') + 1) + ' / ' + ph.length);
+        });
+      }
+      $('dShare').addEventListener('click', function () {
+        var rec2 = {};
+        Object.keys(r).forEach(function (k) { rec2[k] = r[k]; });
+        rec2.photoCount = pc;
+        var pf = ph.map(function (p) { return { dataURL: p.data }; });
+        btnShareDetail(rec2, pf);
+      });
+      $('dDel').addEventListener('click', function () { deleteRecord(r); });
+    });
+  }
+
+  function btnShareDetail(r, ph) {
+    var el = $('dShare');
+    el.disabled = true; el.textContent = '준비 중…';
+    cardBlob(r, r.photoCount).then(function (blob) {
+      var text = shareText(r, r.id);
+      var fileName = '내수정산_' + String(r.date || todayStr()).replace(/-/g, '') + '.png';
+      var files = [];
+      try {
+        if (blob) files.push(new File([blob], fileName, { type: 'image/png' }));
+        ph.slice(0, 10).forEach(function (p, i) {
+          if (p.dataURL) files.push(new File([dataURLToBlob(p.dataURL)], '저울_' + (i + 1) + '.jpg', { type: 'image/jpeg' }));
+        });
+      } catch (e) { files = []; }
+      var canFiles = !!(navigator.canShare && files.length && navigator.canShare({ files: files }));
+      if (navigator.share && canFiles) {
+        return navigator.share({ files: files, text: text, title: '헌옷 내수 정산' })
+          .then(function () { toast('공유 창을 열었어요'); })
+          .catch(function (e) { if (!(e && e.name === 'AbortError')) fallbackShare(blob, text, fileName); });
+      }
+      return fallbackShare(blob, text, fileName);
+    }).then(function () {
+      el.disabled = false; el.textContent = '📤 카톡 공유';
+    });
+  }
+
+  function deleteRecord(r) {
+    if (!CL.fs || !CL.db) { toast('오프라인에서는 지울 수 없어요'); return; }
+    if (!confirm((dateLabel(r.date) || r.date) + ' 정산을 지울까요?\n저울 사진도 함께 지워지고 되돌릴 수 없어요.')) return;
+    var fs = CL.fs, db = CL.db;
+    var ref = fs.doc.apply(null, [db].concat(SHOP, ['records', r.id]));
+    var pcol = fs.collection.apply(null, [db].concat(SHOP, ['records', r.id, 'photos']));
+    fs.getDocs(pcol).then(function (qs) {
+      var chain = Promise.resolve();
+      qs.forEach(function (d) {
+        chain = chain.then(function () { return fs.deleteDoc(d.ref).catch(function () {}); });
+      });
+      return chain;
+    }).then(function () {
+      return fs.deleteDoc(ref);
+    }).then(function () {
+      RECORDS = RECORDS.filter(function (x) { return x.id !== r.id; });
+      cacheRecords();
+      paintList();
+      $('detail').hidden = true;
+      toast('지웠어요');
+    }).catch(function (e) {
+      console.warn('[delete]', e);
+      toast('지우지 못했어요 · ' + String(e && e.message || e).slice(0, 50));
+    });
+  }
+
+  /* ── 탭 ── */
+  function switchTab(tab) {
+    var isCalc = tab !== 'list';
+    $('viewCalc').hidden = !isCalc;
+    $('viewList').hidden = isCalc;
+    Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-tab') === (isCalc ? 'calc' : 'list'));
+    });
+    if (!isCalc) paintList();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  $('tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-tab]');
+    if (b) switchTab(b.getAttribute('data-tab'));
+  });
+
+  /* ── 입력 이벤트 ── */
+  ['totalIn', 'naesuIn'].forEach(function (id) {
+    $(id).addEventListener('input', paint);
+    $(id).addEventListener('change', paint);
+  });
+  $('totalIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('naesuIn').focus(); });
+  $('naesuIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('naesuIn').blur(); });
+
+  $('cfgSave').addEventListener('click', function () {
+    var r = num($('cfgRate').value), p1 = num($('cfgP1').value), p2 = num($('cfgP2').value);
+    if (!(r > 0)) { toast('기준 비율을 0보다 크게 넣어 주세요'); return; }
+    CFG.rate = r; CFG.p1 = p1; CFG.p2 = p2;
+    lsSet(LS.cfg, JSON.stringify(CFG));
+    paint();
+    paintCfgSum();
+    $('cfgBox').open = false;
+    toast('단가를 저장했어요 · 1,000kg당 ' + fmtKg(r) + 'kg');
+  });
+  $('cfgReset').addEventListener('click', function () {
+    CFG = { rate: DEF.rate, p1: DEF.p1, p2: DEF.p2 };
+    lsSet(LS.cfg, JSON.stringify(CFG));
+    $('cfgRate').value = CFG.rate; $('cfgP1').value = CFG.p1; $('cfgP2').value = CFG.p2;
+    paint(); paintCfgSum();
+    toast('기본값으로 되돌렸어요');
+  });
+
+  $('pinChg').addEventListener('click', function () {
+    var oldp = ($('pinOld').value || '').replace(/\D/g, '');
+    var newp = ($('pinNew').value || '').replace(/\D/g, '');
+    if (oldp.length < 4) { toast('지금 비밀번호를 넣어 주세요'); return; }
+    if (newp.length < 4) { toast('새 비밀번호는 숫자 4자리 이상이에요'); return; }
+    Promise.all([sha256Hex('dn:' + oldp), sha256Hex('dn:' + newp)]).then(function (h) {
+      var target = pinTarget();
+      if (target && h[0] !== target) { toast('지금 비밀번호가 맞지 않아요'); return; }
+      if (!CL.fs || !CL.cfgRef) { toast('인터넷이 없어 바꿀 수 없어요'); return; }
+      return CL.fs.setDoc(CL.cfgRef, { pinHash: h[1], updatedAt: Date.now(), by: CL.uid || '' }, { merge: true }).then(function () {
+        CL.pinHash = h[1];
+        lsSet(LS.pinLocal, h[1]);
+        lsSet(LS.pinOk, h[1]);
+        lsSet(LS.pinlen, String(newp.length));
+        $('pinOld').value = ''; $('pinNew').value = '';
+        toast('비밀번호를 바꿨어요 · 직원 폰에는 새 번호를 알려 주세요');
+      });
+    }).catch(function (e) { toast('바꾸지 못했어요 · ' + String(e && e.message || e).slice(0, 40)); });
+  });
+
+  /* 상세 닫기 */
+  $('dClose').addEventListener('click', function () { $('detail').hidden = true; });
+  $('detail').addEventListener('click', function (e) { if (e.target === $('detail')) $('detail').hidden = true; });
+
+  /* ── 시작 ── */
+  function start() {
+    $('dateIn').value = lsGet(LS.lastDate, '') || todayStr();
+    $('todayHint').textContent = '오늘 ' + dateLabel(todayStr());
+    loadCfg();
+    paint();
+    paintPhotos();
+    deviceId();
+    loadCache();
+
+    bootCloud().then(function () {
+      var ok = lsGet(LS.pinOk, '');
+      if (ok && CL.pinHash && ok === CL.pinHash) unlock();
+      else showGate(false);
+    }).catch(function (e) {
+      console.warn('[boot]', e);
+      CL.offline = true;
+      setCloud('local', '오프라인');
+      var ok = lsGet(LS.pinOk, '');
+      var target = pinTarget();
+      if (ok && target && ok === target) unlock();
+      else showGate(true);
+    });
+
+    /* 설치형 앱 */
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+  }
+
+  start();
+})();
+</script>
+</body>
+</html>
