@@ -886,15 +886,19 @@
       'If no scale number is readable, return {"kg": null}. Never guess. No other text.'
   };
 
-  function aiKey() { return String(lsGet(LS.aiKey, '') || '').trim(); }
+  function aiKey() { return String(lsGet(LS.aiKey, '') || (CL && CL.sharedAiKey) || '').trim(); }
   function paintAiKey() {
-    var has = !!aiKey();
+    var local = String(lsGet(LS.aiKey, '') || '').trim();
+    var shared = String((CL && CL.sharedAiKey) || '').trim();
+    var has = !!(local || shared);
     var st = $('aiKeyStat');
     st.className = 'keystat' + (has ? ' on' : '');
-    st.textContent = has
-      ? '✅ 키 저장됨 · 🤖 AI 판독을 쓸 수 있어요'
-      : '키를 넣지 않았어요 · AI 판독 없이도 계산은 그대로 돌아요';
-    $('aiKeyDel').disabled = !has;
+    st.textContent = local
+      ? '✅ 이 기기 키 저장됨 · 🤖 AI 판독을 쓸 수 있어요'
+      : (shared
+        ? '✅ 매장 공용 AI 키 연결됨 · 모든 기기에서 바로 쓸 수 있어요'
+        : '키를 넣지 않았어요 · AI 판독 없이도 계산은 그대로 돌아요');
+    $('aiKeyDel').disabled = !local;
     $('aiKeyIn').value = '';   /* 키를 화면에 다시 남기지 않는다 */
   }
 
@@ -1100,6 +1104,12 @@
     if (!CL.fs || CL.on) return;
     CL.on = true;
     var fs = CL.fs;
+    fs.getDoc(fs.doc(CL.db, 'shops', 'common', 'config', 'openai')).then(function (s) {
+      if (s && s.exists && s.exists()) {
+        CL.sharedAiKey = (s.data() || {}).apiKey || '';
+        paintAiKey();
+      }
+    }).catch(function () {});
     var col = fs.collection.apply(null, [CL.db].concat(SHOP, ['records']));
     var q = fs.query(col, fs.orderBy('createdAt', 'desc'), fs.limit(100));
     CL.unsub = fs.onSnapshot(q, function (qs) {
