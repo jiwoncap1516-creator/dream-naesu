@@ -106,6 +106,10 @@
   .brk .b .v{font-weight:900;font-size:18px;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap}
   .brk .b.zero{opacity:.4}
   .live-note{font-size:11.5px;font-weight:700;opacity:.62;margin-top:9px;text-align:center;letter-spacing:-.01em}
+  .ton{display:flex;align-items:center;gap:7px;margin-top:8px;padding:7px 11px;border-radius:11px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.08)}
+  .ton span{font-size:12px;font-weight:800;opacity:.78;letter-spacing:-.01em}
+  .ton b{margin-left:auto;font-size:15px;font-weight:900;color:#bdf2e2;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .ton b i{font-style:normal;font-size:11.5px;font-weight:800;opacity:.85;margin-left:2px}
 
   /* ── 사진 ── */
   .ph-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
@@ -329,6 +333,9 @@
           <span class="f" id="b2f">0kg × 2,500원</span>
           <span class="v" id="b2v">0원</span>
         </div>
+      </div>
+      <div class="ton" id="tonRow" hidden>
+        <span>1톤(1,000kg)당</span><b id="tonAmt">0원<i>/톤</i></b>
       </div>
       <div class="live-note" id="liveNote">중량을 넣으면 바로 계산돼요 · 버튼 누를 필요 없어요</div>
     </div>
@@ -555,6 +562,16 @@
     tot.classList.toggle('dim', !hasInput);
     $('kNaesu').textContent = fmtKg(r.naesuKg) + 'kg';
     $('baseBadge').textContent = fmtKg(r.baseLimitKg) + 'kg';
+    /* 1톤(1,000kg)당 환산 — 전체 중량이 있을 때만 */
+    var tonRow = $('tonRow');
+    if (r.totalKg > 0) {
+      var perTon = Math.round(r.totalAmount / (r.totalKg / 1000));
+      $('tonAmt').innerHTML = fmtMoney(perTon) + '원<i>/톤</i>';
+      tonRow.hidden = false;
+    } else {
+      $('tonAmt').innerHTML = '0원<i>/톤</i>';
+      tonRow.hidden = true;
+    }
     $('liveNote').textContent = hasInput
       ? '전체 ' + fmtKg(r.totalKg) + 'kg × ' + fmtKg(r.ratePer1000) + '/1,000 = 기준 ' + fmtKg(r.baseLimitKg) + 'kg'
       : '중량을 넣으면 바로 계산돼요 · 버튼 누를 필요 없어요';
