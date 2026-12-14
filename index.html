@@ -1330,7 +1330,7 @@
     var fd = new FormData();
     fd.append('file', blob, 'naesu.' + ext);
     fd.append('model', MIC.model);
-    fd.append('response_format', 'json');
+    fd.append('response_format', 'verbose_json');
     fd.append('temperature', '0');
     fd.append('prompt', MIC.prompt);
     var ctl = window.AbortController ? new AbortController() : null;
@@ -1355,9 +1355,22 @@
     }, function (e) { if (timer) clearTimeout(timer); throw e; }).then(function (data) {
       var text = String((data && data.text) || '').trim();
       if (!text) { micFail('말을 못 알아들었어요 · 다시 말해 주세요'); return; }
+      if (micNoSpeech(data)) { micFail('말을 못 알아들었어요 · 주변 소리만 들렸어요 · 다시 말해 주세요'); return; }
       micHeard(text);
       micParse(text);
     }).catch(function (e) { micErr(e); });
+  }
+
+  /* 정적·저울 소리만 들렸을 때 whisper 가 지어낸 말(다른 나라 말 이름 등)을 걸러 낸다.
+     verbose_json 의 segments.no_speech_prob 가 전부 높으면 사람 말이 아니라고 본다. */
+  function micNoSpeech(d) {
+    var segs = d && d.segments;
+    if (!segs || !segs.length) return false;
+    for (var i = 0; i < segs.length; i++) {
+      var p = segs[i] && segs[i].no_speech_prob;
+      if (typeof p !== 'number' || p < 0.6) return false;
+    }
+    return true;
   }
 
   function micJson(t) {
