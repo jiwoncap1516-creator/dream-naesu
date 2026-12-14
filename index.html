@@ -1017,7 +1017,7 @@
     var rec = currentRecord();
     var snap = photos.slice();
     saveRecord(rec).then(function (res) {
-      return shareRecord(res.id, rec, snap).then(function () {
+      return shareRecord(res.id, res.record || rec, snap).then(function () {
         btnBusy(false);
         clearForm();
         switchTab('list');
