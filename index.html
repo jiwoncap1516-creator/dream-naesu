@@ -3142,7 +3142,18 @@
     DK.items = duckItems(d);
     paintDuck();
     duckPhotosLocal(d);
-    if (CL.fs && CL.db) duckPull(d);
+    if (CL.fs && CL.db) {
+      /* 오프라인에서 올렸던 건(아직 클라우드에 없는 건)을 연결되면 올려 준다 */
+      DK.items.filter(function (it) { return !it.synced; }).forEach(function (it) {
+        duckPushItem(d, it, it.data ? { dataURL: it.data, w: it.w || 0, h: it.h || 0, bytes: it.bytes || 0, name: it.name || '' } : null)
+          .then(function () {
+            it.synced = true;
+            if (DK.date === d) DK.items = duckItemSave(d, it);
+            return duckPushDay(d);
+          }).catch(function () {});
+      });
+      duckPull(d);
+    }
   }
   function duckBoot() {
     DK.date = todayStr();
