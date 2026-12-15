@@ -4,7 +4,7 @@
    · 그 밖의 정적 파일: 캐시 우선 → 없으면 네트워크
    정산 내역·저울 사진은 Firebase Firestore(다른 오리진)라 이 워커가 건드리지 않는다.
    Firebase SDK(www.gstatic.com)만 따로 캐시한다. */
-const CACHE = 'dream-naesu-v10';   /* v10: 📲 아이폰 홈 화면 추가 안내 배너 · apple-touch-icon 180 */
+const CACHE = 'dream-naesu-v11';   /* v11: 🦆 오리털 중량 × kg 당 시세 합산 (헌옷 정산액에 더함) */
 const ASSETS = [
   './',
   './index.html',
