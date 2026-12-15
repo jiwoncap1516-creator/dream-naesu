@@ -1665,8 +1665,9 @@
       RECORDS = list;
       cacheRecords();
       paintList();
-      setCloud('live', '실시간');
-      $('offbar').hidden = true;
+      /* 인터넷이 끊긴 채로는 캐시에서 온 목록이어도 '실시간'이라 하지 않는다 */
+      if (navigator.onLine === false) { CL.offline = true; setCloud('local', '오프라인'); $('offbar').hidden = false; }
+      else { setCloud('live', '실시간'); $('offbar').hidden = true; }
     }, function (e) {
       console.warn('[cloud] records', e && e.message);
       setCloud('err', '오류');

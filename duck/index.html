@@ -1140,8 +1140,8 @@
       var srv = [];
       qs.forEach(function (doc) { var o = doc.data() || {}; o.id = doc.id; srv.push(o); });
       mergeServer(d, srv);
-      setCloud('live', T('live'));
-      $('offbar').hidden = true;
+      if (navigator.onLine === false) { setCloud('local', T('offline')); $('offbar').hidden = false; }
+      else { setCloud('live', T('live')); $('offbar').hidden = true; }
     }, function (e) {
       console.warn('[items]', e && e.message);
       setCloud('err', T('error'));
