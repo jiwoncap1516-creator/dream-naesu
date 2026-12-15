@@ -4,7 +4,7 @@
    · 그 밖의 정적 파일: 캐시 우선 → 없으면 네트워크
    정산 내역·저울 사진은 Firebase Firestore(다른 오리진)라 이 워커가 건드리지 않는다.
    Firebase SDK(www.gstatic.com)만 따로 캐시한다. */
-const CACHE = 'dream-naesu-v12';   /* v12: 💸 이체 스샷을 ⇄ 옷무게(저울) 사진으로 옮기는 버튼 */
+const CACHE = 'dream-naesu-v13';   /* v13: 🦆 오리털 탭을 독립 앱(/duck/)으로 분리 — 2탭 구조 */
 const ASSETS = [
   './',
   './index.html',
@@ -26,7 +26,8 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      /* 이 앱(dream-naesu-v*)의 옛 캐시만 지운다 — 같은 오리진의 다른 드림 앱 캐시는 건드리지 않는다 */
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k.indexOf('dream-naesu-v') === 0).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

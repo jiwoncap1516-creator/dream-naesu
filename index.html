@@ -163,9 +163,6 @@
   .brk .b .f{opacity:.92;font-weight:700;font-variant-numeric:tabular-nums;font-size:13.5px;letter-spacing:-.01em}
   .brk .b .v{font-weight:900;font-size:18px;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap}
   .brk .b.zero{opacity:.4}
-  /* 🦆 오리털 줄 — 헌옷과 따로 더해지는 금액이라 살짝 다른 색 */
-  .unit.wide input{padding-right:66px}
-  .unit.wide .u{font-size:12px}
   .live-note{font-size:11.5px;font-weight:700;opacity:.62;margin-top:9px;text-align:center;letter-spacing:-.01em}
   .ton{display:flex;align-items:center;gap:7px;margin-top:8px;padding:7px 11px;border-radius:11px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.08)}
   .ton span{font-size:12px;font-weight:800;opacity:.78;letter-spacing:-.01em}
@@ -253,7 +250,6 @@
   .move-btn:active{background:#eceefb}
   .move-btn:disabled{opacity:.45}
   .rec .d .pic.tr{background:#eceefb;color:#4a52c9}
-  .rec .d .pic.duck{background:#fdf0dc;color:#a4711c}
 
   /* ── 버튼 ── */
   .actions{display:flex;flex-direction:column;gap:9px;margin-bottom:14px}
@@ -317,48 +313,6 @@
   .btn-ai.busy .ai-t{animation:aibl 1s ease-in-out infinite}
   @keyframes aibl{0%,100%{opacity:1}50%{opacity:.42}}
 
-  /* ── 🦆 오리털 탭 ── */
-  .dk-ph{margin-bottom:10px}
-  .dk-ph-btns{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:8px}
-  .dk-ph-btns button{border:1.5px solid var(--line);background:#fff;border-radius:11px;padding:10px 6px;font-size:12px;font-weight:800;color:var(--ink2);white-space:nowrap}
-  .dk-ph-btns button:active{background:var(--brand-soft);color:var(--brand)}
-  .dk-ph-btns #dkAi{color:var(--brand);border-color:#cfe3dc;background:#f5fbf8}
-  .dk-prev{position:relative;display:inline-block;margin-top:9px}
-  .dk-prev img{width:92px;height:92px;object-fit:cover;border-radius:12px;border:1px solid var(--line);display:block}
-  .dk-prev .x{position:absolute;top:-6px;right:-6px;width:23px;height:23px;border-radius:50%;background:#2b3532;color:#fff;font-size:11px;font-weight:800;line-height:1}
-  .btn-add{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;background:var(--brand);color:#fff;font-size:16px;font-weight:900;padding:14px}
-  .btn-add span{font-size:11px;font-weight:700;opacity:.82}
-  .btn-add:active{background:#0b4f45}
-  .btn-add:disabled{opacity:.55}
-  .dk-sum-head{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:900;color:var(--brand)}
-  .dk-sum-head b{margin-left:auto;background:var(--brand-soft);border-radius:999px;padding:3px 9px;font-size:11.5px}
-  .dk-sum-kg{margin-top:9px;font-size:13px;font-weight:800;color:var(--ink2);font-variant-numeric:tabular-nums}
-  .dk-sum-amt{font-size:31px;font-weight:900;letter-spacing:-.03em;color:var(--brand);margin:1px 0 11px;word-break:break-all;font-variant-numeric:tabular-nums}
-  .dk-sum-amt.dim{opacity:.35}
-  .btn-share-dk{width:100%;border-radius:11px;background:#fee500;color:#3c1e1e;font-size:14.5px;font-weight:900;padding:13px}
-  .btn-share-dk:active{filter:brightness(.95)}
-  .btn-share-dk.need{background:#eceff0;color:#9aa5a1}
-  .dkrow{display:grid;grid-template-columns:52px 1fr auto;gap:9px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
-  .dkrow:first-child{border-top:0}
-  .dkrow .th{width:52px;height:52px;border-radius:10px;background:var(--brand-soft);color:var(--brand);display:flex;align-items:center;justify-content:center;font-size:18px;overflow:hidden}
-  .dkrow .th img{width:100%;height:100%;object-fit:cover}
-  .dkrow .mid{min-width:0;display:flex;flex-direction:column;gap:5px}
-  .dkrow .l1{display:flex;align-items:center;gap:5px}
-  .dkrow .kg{width:82px;border:1.5px solid var(--line);background:#fbfcfb;border-radius:9px;padding:7px 8px;font-size:15px;font-weight:800;text-align:right;color:var(--ink);outline:none}
-  .dkrow .kg:focus{border-color:var(--brand2);background:#fff}
-  .dkrow .u{font-size:11.5px;font-weight:800;color:var(--ink3)}
-  .dkrow .amt{margin-left:auto;font-size:13.5px;font-weight:900;color:var(--brand);font-variant-numeric:tabular-nums;white-space:nowrap}
-  .dkrow .memo{width:100%;border:0;border-bottom:1px dashed var(--line);background:transparent;padding:3px 1px;font-size:12px;font-weight:700;color:var(--ink2);outline:none;border-radius:0}
-  .dkrow .memo:focus{border-bottom-color:var(--brand2);color:var(--ink)}
-  .dkrow .del{flex:none;width:32px;height:32px;border-radius:9px;background:#fdeeea;color:var(--red);font-size:13px;font-weight:800}
-  .dkday{width:100%;display:flex;align-items:center;gap:8px;padding:11px 2px;border-top:1px solid var(--line);text-align:left}
-  .dkday:first-child{border-top:0}
-  .dkday.on{background:var(--brand-soft);border-radius:9px}
-  .dkday .d{font-size:12.5px;font-weight:900;color:var(--ink)}
-  .dkday .n{font-size:11px;font-weight:800;color:var(--ink3)}
-  .dkday .k{margin-left:auto;font-size:11.5px;font-weight:800;color:var(--ink2);font-variant-numeric:tabular-nums}
-  .dkday .a{font-size:13px;font-weight:900;color:var(--brand);font-variant-numeric:tabular-nums}
-  .dk-empty{padding:14px 2px;font-size:12.5px;font-weight:700;color:var(--ink3);text-align:center}
 
   /* ── 저장 내역 ── */
   .list-tools{display:flex;gap:8px;align-items:center;margin-bottom:10px}
@@ -500,7 +454,6 @@
 
 <nav class="tabs" id="tabs">
   <button type="button" data-tab="calc" class="on">⚖️ 내수 계산</button>
-  <button type="button" data-tab="duck">🦆 오리털</button>
   <button type="button" data-tab="list">📋 저장 내역 <span class="badge" id="tabCount" hidden>0</span></button>
 </nav>
 <div class="offbar" id="offbar" hidden>오프라인 · 저장이 안 될 수 있어요 (인터넷 연결을 확인해 주세요)</div>
@@ -655,47 +608,6 @@
     </div>
   </section>
 
-  <!-- ════════ 🦆 오리털 (그날그날 몇 건씩 올려서 합산) ════════ -->
-  <section id="viewDuck" hidden>
-    <div class="card">
-      <div class="card-h"><b>🦆 오리털</b><span class="hint" id="dkHint"></span></div>
-      <div class="row2" style="margin-bottom:10px">
-        <div class="field opt"><label>날짜</label><input id="dkDate" type="date"></div>
-        <div class="field big unit wide"><label>오늘 단가(시세)</label><input id="dkPrice" type="number" inputmode="numeric" step="any" min="0" placeholder="3000" autocomplete="off"><span class="u">원/kg</span></div>
-      </div>
-      <div class="row2" style="margin-bottom:10px">
-        <div class="field big unit"><label>무게</label><input id="dkKg" type="number" inputmode="decimal" step="any" min="0" placeholder="0" autocomplete="off"><span class="u">kg</span></div>
-        <div class="field"><label>거래처 · 메모 <span style="color:#b6c0bd">(선택)</span></label><input id="dkMemo" type="text" placeholder="예: 아이 2포대" maxlength="60" autocomplete="off"></div>
-      </div>
-      <div class="dk-ph">
-        <div class="dk-ph-btns">
-          <button type="button" id="dkCam">📷 카메라</button>
-          <button type="button" id="dkAlbum">🖼️ 앨범</button>
-          <button type="button" id="dkAi">🤖 AI로 숫자 읽기</button>
-        </div>
-        <input id="dkFileCam" type="file" accept="image/*" capture="environment" hidden>
-        <input id="dkFileAlbum" type="file" accept="image/*" hidden>
-        <div class="dk-prev" id="dkPrev" hidden><img id="dkPrevImg" alt="저울 사진"><button type="button" class="x" id="dkPrevX" aria-label="사진 지우기">✕</button></div>
-      </div>
-      <button type="button" class="btn-add" id="dkAdd">＋ 오리털 추가<span>이 날짜에 바로 쌓여요</span></button>
-    </div>
-
-    <!-- 그날 합산 -->
-    <div class="card">
-      <div class="dk-sum-head"><span id="dkDateLbl"></span><b id="dkCount">0건</b></div>
-      <div class="dk-sum-kg"><b id="dkTotalKg">0</b> kg × <b id="dkPriceLbl">3,000</b> 원/kg</div>
-      <div class="dk-sum-amt dim" id="dkAmount">0원</div>
-      <button type="button" class="btn-share-dk need" id="dkShare">📤 오늘 오리털 카톡 공유</button>
-      <div id="dkItems"></div>
-    </div>
-
-    <!-- 날짜별 -->
-    <div class="card">
-      <div class="card-h"><b>📅 날짜별 오리털</b><span class="hint">눌러서 그날 보기</span></div>
-      <div id="dkDays"></div>
-    </div>
-  </section>
-
   <!-- ════════ 저장 내역 ════════ -->
   <section id="viewList" hidden>
     <div class="list-tools">
@@ -753,13 +665,14 @@
     appId: '1:388518468471:web:f8d5f901ca38d6f3369f72'
   };
   var SHOP = ['shops', 'dream-naesu'];
-  var DEF = { rate: 60, p1: 5000, p2: 2500, duck: 3000 };   /* duck: 🦆 오리털 kg 당 시세(원) */
+
+  var DEF = { rate: 60, p1: 5000, p2: 2500 };
   var MAX_PHOTOS = 10;
   var MAX_TRANSFERS = 3;
   var LS = {
     cfg: 'dn_cfg_v1', dev: 'dn_dev_v1', pinlen: 'dn_pinlen_v1',
     pinOk: 'dn_pin_ok_v1', pinLocal: 'dn_pin_local_v1', cache: 'dn_records_v1', lastDate: 'dn_date_v1',
-    aiKey: 'dn_openai_key', draft: 'dn_draft_v1', duck: 'dn_duck_v1'
+    aiKey: 'dn_openai_key', draft: 'dn_draft_v1'
   };
 
   function $(id) { return document.getElementById(id); }
@@ -828,7 +741,7 @@
   }
 
   /* ═══════════════════ 설정 (단가·비율) ═══════════════════ */
-  var CFG = { rate: DEF.rate, p1: DEF.p1, p2: DEF.p2, duck: DEF.duck };
+  var CFG = { rate: DEF.rate, p1: DEF.p1, p2: DEF.p2 };
   function loadCfg() {
     try {
       var o = JSON.parse(lsGet(LS.cfg, '') || '{}');
@@ -1870,9 +1783,7 @@
   function handleDeepLink() {
     var p = new URLSearchParams(location.search);
     var id = p.get('id');
-    var dd = p.get('duck');
     if (p.get('tab') === 'list') switchTab('list');
-    if (dd && /^\d{4}-\d{2}-\d{2}$/.test(dd)) { switchTab('duck'); duckOpen(dd); }
     if (id) {
       setTimeout(function () { openDetail(id); }, 260);
       setTimeout(function () { openDetail(id); }, 1400);
@@ -2666,15 +2577,13 @@
 
   /* ── 탭 ── */
   function switchTab(tab) {
-    var t = tab === 'list' ? 'list' : (tab === 'duck' ? 'duck' : 'calc');
+    var t = tab === 'list' ? 'list' : 'calc';
     $('viewCalc').hidden = t !== 'calc';
-    $('viewDuck').hidden = t !== 'duck';
     $('viewList').hidden = t !== 'list';
     Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) {
       b.classList.toggle('on', b.getAttribute('data-tab') === t);
     });
     if (t === 'list') paintList();
-    if (t === 'duck') duckOpen(DK.date || todayStr());
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   $('tabs').addEventListener('click', function (e) {
@@ -2809,7 +2718,6 @@
       var d = {
         buyer: $('buyerIn').value, date: $('dateIn').value, memo: $('memoIn').value,
         total: $('totalIn').value, naesu: $('naesuIn').value,
-        dkKg: $('dkKg') ? $('dkKg').value : '', dkMemo: $('dkMemo') ? $('dkMemo').value : '',
         conf: confirmed ? { id: confirmed.id, rec: confirmed.rec, stale: !!confirmed.stale } : null,
         ts: Date.now()
       };
@@ -2855,10 +2763,9 @@
     clearTimeout(draftT);
     idbPairs().then(function (rows) {
       rows.forEach(function (kv) {
-        if (/^(photo|trans)\|/.test(kv[0]) || kv[0] === 'duckpending') idbDel(kv[0]);
+        if (/^(photo|trans)\|/.test(kv[0])) idbDel(kv[0]);
       });
     }).catch(function () {});
-    if (DK.pending) { DK.pending = null; paintDuckPending(); }
   }
 
   /* 초안 되살리기 — 잠금이 풀린 뒤에 (남의 눈에 미리 보이지 않게) */
@@ -2870,7 +2777,6 @@
       var ph = [], tr = [], pend = null;
       rows.forEach(function (kv) {
         var k = kv[0], v = kv[1] || {};
-        if (k === 'duckpending') { if (v.data) pend = v; return; }
         var m = /^(photo|trans)\|(\d+)$/.exec(k);
         if (!m || !v.data) return;
         var obj = { dataURL: v.data, w: v.w || 0, h: v.h || 0, bytes: v.bytes || 0, name: v.name || '' };
@@ -2885,10 +2791,7 @@
         if (typeof d.memo === 'string' && !$('memoIn').value) $('memoIn').value = d.memo;
         if (typeof d.total === 'string' && !$('totalIn').value) $('totalIn').value = d.total;
         if (typeof d.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.date)) $('dateIn').value = d.date;
-        if (typeof d.dkKg === 'string' && $('dkKg') && !$('dkKg').value) $('dkKg').value = d.dkKg;
-        if (typeof d.dkMemo === 'string' && $('dkMemo') && !$('dkMemo').value) $('dkMemo').value = d.dkMemo;
       }
-      if (pend) DK.pending = { dataURL: pend.data, w: pend.w || 0, h: pend.h || 0, bytes: pend.bytes || 0, name: pend.name || '' };
       paintPhotos();
       paintTransfers();
       syncNaesu();
@@ -2897,16 +2800,15 @@
       paintDuckPending();
       paint();
       paintConfirmUI();
-      return !!(d && (d.buyer || d.total || d.naesu || d.memo || d.dkKg || d.dkMemo))
-        || photos.length || transfers.length || !!confirmed || !!DK.pending;
+      return !!(d && (d.buyer || d.total || d.naesu || d.memo))
+        || photos.length || transfers.length || !!confirmed;
     });
   }
 
   function bootRestore() {
     draftRestore().then(function (any) {
-      duckBoot();
       if (any) toast('이어서 작업할 내용을 불러왔어요 · 🔄 초기화로 비울 수 있어요');
-    }).catch(function (e) { console.warn('[restore]', e); duckBoot(); });
+    }).catch(function (e) { console.warn('[restore]', e); });
   }
 
   function hasCalcInput() {
@@ -2923,594 +2825,6 @@
     confirmed = null;
     paintConfirmUI();
     toast('초기화했어요 · 새로 정산해 주세요');
-  });
-
-  /* ═══════════════════ 🦆 오리털 (그날그날 여러 건 올려서 합산) ═══════════════════
-     · 날짜마다: kg 당 단가(시세) 1개 + 건별 무게 기록(사진·메모 선택)
-     · 기기에 먼저 저장(localStorage + IndexedDB)하고 Firestore 에도 같이 올린다
-     · 그날 합계 = 총 kg × 그날 단가 */
-  var DK = { date: '', price: DEF.duck, items: [], pending: null, busy: false, priceTouched: false };
-
-  function duckStore() {
-    var o = null;
-    try { o = JSON.parse(lsGet(LS.duck, '') || 'null'); } catch (e) {}
-    if (!o || typeof o !== 'object') o = {};
-    if (!o.prices || typeof o.prices !== 'object') o.prices = {};
-    if (!o.days || typeof o.days !== 'object') o.days = {};
-    return o;
-  }
-  function duckStoreSet(o) { lsSet(LS.duck, JSON.stringify(o)); }
-  function duckPriceSaved(date) {
-    var o = duckStore(), p = o.prices[date];
-    return (p != null && isFinite(p) && +p >= 0) ? +p : null;
-  }
-  function duckPriceRemember(date, price) {
-    var o = duckStore(); o.prices[date] = price; duckStoreSet(o);
-  }
-  function lastDuckPrice() {
-    var o = duckStore(), best = '', p = DEF.duck;
-    Object.keys(o.prices).forEach(function (d) {
-      var v = +o.prices[d];
-      if (isFinite(v) && v > 0 && d > best) { best = d; p = v; }
-    });
-    return p;
-  }
-  function duckItems(date) {
-    var o = duckStore(), arr = o.days[date];
-    return Array.isArray(arr) ? arr : [];
-  }
-  function duckItemsSave(date, arr) {
-    var o = duckStore(); o.days[date] = arr; duckStoreSet(o);
-  }
-  function duckItemSave(date, item) {
-    var arr = duckItems(date).slice(), hit = -1;
-    for (var i = 0; i < arr.length; i++) if (arr[i].id === item.id) { hit = i; break; }
-    if (hit >= 0) arr[hit] = item; else arr.push(item);
-    arr.sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); });
-    duckItemsSave(date, arr);
-    return arr;
-  }
-  function duckTotal(items) {
-    var kg = 0;
-    (items || []).forEach(function (it) { var v = +it.kg || 0; if (v > 0) kg += v; });
-    kg = Math.round(kg * 1000) / 1000;
-    return { n: (items || []).length, kg: kg, amount: Math.round(kg * (DK.price || 0)) };
-  }
-  function duckPhotoKey(date, id) { return 'duck|' + date + '|' + id; }
-  function duckFind(id) {
-    for (var i = 0; i < DK.items.length; i++) if (DK.items[i].id === id) return DK.items[i];
-    return null;
-  }
-
-  /* ── 그리기 ── */
-  function paintDuck() {
-    $('dkDate').value = DK.date;
-    if (document.activeElement !== $('dkPrice')) $('dkPrice').value = String(DK.price);
-    var t = duckTotal(DK.items);
-    $('dkDateLbl').textContent = dateLabel(DK.date) || DK.date;
-    $('dkCount').textContent = t.n + '건';
-    $('dkTotalKg').textContent = fmtKg(t.kg);
-    $('dkPriceLbl').textContent = fmtMoney(DK.price);
-    var amt = $('dkAmount');
-    amt.textContent = fmtWon(t.amount);
-    amt.classList.toggle('dim', !(t.n > 0));
-    $('dkShare').classList.toggle('need', !(t.n > 0));
-    $('dkHint').textContent = (DK.date === todayStr()) ? '오늘 · 여러 번 올려도 여기에 쌓여요' : '';
-    var host = $('dkItems');
-    if (!t.n) {
-      host.innerHTML = '<div class="dk-empty">이 날짜에 올린 오리털이 없어요 · 무게를 넣고 ＋ 오리털 추가를 눌러 주세요</div>';
-    } else {
-      host.innerHTML = DK.items.map(function (it, i) {
-        var kg = +it.kg || 0;
-        var one = Math.round(kg * (DK.price || 0));
-        return '<div class="dkrow" data-id="' + esc(it.id) + '">' +
-          '<div class="th">' + (it.data ? '<img src="' + it.data + '" alt="저울 사진 ' + (i + 1) + '">' : '⚖️') + '</div>' +
-          '<div class="mid">' +
-          '<div class="l1"><input class="kg" type="number" inputmode="decimal" step="any" min="0" value="' + esc(String(kg || '')) + '" data-kg="' + esc(it.id) + '" aria-label="무게 kg"><span class="u">kg</span>' +
-          '<span class="amt">' + fmtWon(one) + '</span></div>' +
-          '<input class="memo" type="text" maxlength="60" value="' + esc(it.memo || '') + '" data-memo="' + esc(it.id) + '" placeholder="거래처 · 메모" aria-label="거래처 메모">' +
-          '</div>' +
-          '<button type="button" class="del" data-del="' + esc(it.id) + '" aria-label="이 건 지우기">🗑</button>' +
-          '</div>';
-      }).join('');
-    }
-    paintDuckDays();
-  }
-
-  function paintDuckDays() {
-    var o = duckStore();
-    var dates = Object.keys(o.days).filter(function (d) { return (o.days[d] || []).length > 0; });
-    dates.sort(function (a, b) { return a < b ? 1 : -1; });
-    var host = $('dkDays');
-    if (!dates.length) { host.innerHTML = '<div class="dk-empty">아직 올린 오리털이 없어요</div>'; return; }
-    host.innerHTML = dates.slice(0, 30).map(function (d) {
-      var items = o.days[d] || [], kg = 0;
-      items.forEach(function (it) { var v = +it.kg || 0; if (v > 0) kg += v; });
-      kg = Math.round(kg * 1000) / 1000;
-      var p = (+o.prices[d] >= 0) ? +o.prices[d] : DEF.duck;
-      return '<button type="button" class="dkday' + (d === DK.date ? ' on' : '') + '" data-day="' + esc(d) + '">' +
-        '<span class="d">' + esc(dateLabel(d) || d) + '</span><span class="n">' + items.length + '건</span>' +
-        '<span class="k">' + fmtKg(kg) + 'kg · ' + fmtMoney(p) + '원</span>' +
-        '<span class="a">' + fmtWon(Math.round(kg * p)) + '</span></button>';
-    }).join('');
-  }
-
-  function paintDuckPending() {
-    var has = !!(DK.pending && DK.pending.dataURL);
-    $('dkPrev').hidden = !has;
-    if (has) $('dkPrevImg').src = DK.pending.dataURL;
-    else $('dkPrevImg').removeAttribute('src');
-  }
-  function saveDuckPending() {
-    if (DK.pending && DK.pending.dataURL) {
-      idbPut('duckpending', { data: DK.pending.dataURL, w: DK.pending.w || 0, h: DK.pending.h || 0, bytes: DK.pending.bytes || 0, name: DK.pending.name || '' }).catch(function () {});
-    } else {
-      idbDel('duckpending');
-    }
-  }
-
-  /* ── 파일·사진 ── */
-  function duckPhotoIn(fileList) {
-    var f = fileList && fileList[0];
-    if (!f) return;
-    compressPhoto(f, 1000, 0.78).then(function (p) {
-      p.name = (f.name || 'duck').replace(/[^\w.\-가-힣]+/g, '_');
-      DK.pending = p;
-      paintDuckPending();
-      saveDuckPending();
-      toast('사진을 넣었어요 · 숫자를 확인하고 추가를 눌러 주세요');
-    }).catch(function () { toast('사진을 열 수 없어요 (HEIC 사진은 카메라로 다시 찍어 주세요)'); });
-  }
-  $('dkCam').addEventListener('click', function () { $('dkFileCam').click(); });
-  $('dkAlbum').addEventListener('click', function () { $('dkFileAlbum').click(); });
-  $('dkFileCam').addEventListener('change', function (e) { duckPhotoIn(e.target.files); e.target.value = ''; });
-  $('dkFileAlbum').addEventListener('change', function (e) { duckPhotoIn(e.target.files); e.target.value = ''; });
-  $('dkPrevX').addEventListener('click', function () {
-    DK.pending = null;
-    paintDuckPending();
-    saveDuckPending();
-  });
-  $('dkAi').addEventListener('click', function () {
-    if (!DK.pending) { toast('먼저 저울 사진을 넣어 주세요'); return; }
-    if (!aiKey()) { toast('⚙️ 설정에서 OpenAI API 키를 먼저 넣어 주세요'); $('cfgBox').open = true; return; }
-    var btn = $('dkAi');
-    btn.disabled = true; btn.textContent = '⏳ 읽는 중…';
-    aiReadOne(DK.pending.dataURL).then(function (kg) {
-      if (kg && kg > 0) {
-        $('dkKg').value = String(Math.round(kg * 1000) / 1000);
-        flash($('dkKg'));
-        draftSave();
-        toast('AI가 읽은 무게 ' + fmtKg(kg) + 'kg · 사진과 꼭 맞춰 봐 주세요');
-      } else {
-        toast('숫자를 못 읽었어요 · 직접 넣어 주세요');
-      }
-    }).catch(function (e) { aiErrorToast(e); }).then(function () {
-      btn.disabled = false; btn.textContent = '🤖 AI로 숫자 읽기';
-    });
-  });
-
-  /* ── 저장 (기기 → 클라우드) ── */
-  function duckPushItem(date, item, pend) {
-    var fs = CL.fs, db = CL.db;
-    if (!fs || !db) return Promise.resolve(false);
-    var col = fs.collection.apply(null, [db].concat(SHOP, ['duckdays', date, 'items']));
-    var doc = {
-      kg: item.kg, memo: item.memo || '', price: item.price || 0,
-      createdAt: item.createdAt || Date.now(), updatedAt: Date.now(), by: CL.uid || ''
-    };
-    if (pend) {
-      doc.data = pend.dataURL; doc.w = pend.w || 0; doc.h = pend.h || 0;
-      doc.bytes = pend.bytes || 0; doc.name = pend.name || '';
-    }
-    return fs.setDoc(fs.doc(col, item.id), doc, { merge: true }).then(function () { return true; });
-  }
-  function duckPushDay(date) {
-    var fs = CL.fs, db = CL.db;
-    if (!fs || !db) return Promise.resolve(false);
-    var items = duckItems(date), kg = 0;
-    items.forEach(function (it) { var v = +it.kg || 0; if (v > 0) kg += v; });
-    kg = Math.round(kg * 1000) / 1000;
-    var p = duckPriceSaved(date);
-    if (p == null) p = (date === DK.date) ? DK.price : DEF.duck;
-    return fs.setDoc(fs.doc.apply(null, [db].concat(SHOP, ['duckdays', date])), {
-      date: date, price: p, count: items.length, totalKg: kg, totalAmount: Math.round(kg * p),
-      updatedAt: Date.now(), by: CL.uid || ''
-    }, { merge: true }).then(function () { return true; });
-  }
-  /* 클라우드에서 그날 기록·사진 받아 기기에 합치기 */
-  function duckPull(date) {
-    var fs = CL.fs, db = CL.db;
-    if (!fs || !db) return Promise.resolve();
-    var dayRef = fs.doc.apply(null, [db].concat(SHOP, ['duckdays', date]));
-    var col = fs.collection.apply(null, [db].concat(SHOP, ['duckdays', date, 'items']));
-    var dayP = fs.getDoc(dayRef).then(function (s) { return (s && s.exists && s.exists()) ? s.data() : null; }).catch(function () { return null; });
-    var itemsP = fs.getDocs(col).then(function (qs) {
-      var out = [];
-      qs.forEach(function (d) { var o = d.data() || {}; o.id = d.id; out.push(o); });
-      return out;
-    }).catch(function () { return null; });
-    return Promise.all([dayP, itemsP]).then(function (r) {
-      var day = r[0], srv = r[1];
-      /* 그날 단가는 클라우드가 기준 — 화면에서 방금 고친 게 아니면 따라간다 */
-      if (day && isFinite(day.price) && +day.price >= 0) {
-        if (duckPriceSaved(date) == null) duckPriceRemember(date, +day.price);
-        if (DK.date === date && !DK.priceTouched && +day.price > 0 && +day.price !== DK.price) {
-          DK.price = +day.price;
-          duckPriceRemember(date, +day.price);
-          paintDuck();
-        }
-      }
-      if (!srv) return;
-      var local = duckItems(date), map = {}, onSrv = {};
-      local.forEach(function (it) { map[it.id] = it; });
-      srv.forEach(function (s) {
-        onSrv[s.id] = true;
-        var it = map[s.id] || { id: s.id, createdAt: s.createdAt || 0 };
-        it.kg = +s.kg || 0;
-        it.memo = s.memo || '';
-        it.price = +s.price || 0;
-        it.createdAt = s.createdAt || it.createdAt;
-        it.synced = true;                     /* 클라우드에 있는 건 = 다른 기기에서 지우면 여기서도 사라진다 */
-        if (s.data && !it.data) {
-          it.data = s.data;
-          idbPut(duckPhotoKey(date, s.id), { data: s.data, w: s.w || 0, h: s.h || 0, bytes: s.bytes || 0, name: s.name || '' }).catch(function () {});
-        }
-        map[s.id] = it;
-      });
-      /* 클라우드에 있던 건이 서버 목록에 없으면 지운 것 → 이 기기에서도 지운다
-         (아직 안 올라간 오프라인 기록은 synced 가 아니라서 남는다) */
-      Object.keys(map).forEach(function (id) {
-        if (map[id].synced && !onSrv[id]) {
-          delete map[id];
-          idbDel(duckPhotoKey(date, id));
-        }
-      });
-      var merged = Object.keys(map).map(function (k) { return map[k]; });
-      merged.sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); });
-      duckItemsSave(date, merged);
-      if (DK.date === date) { DK.items = merged; paintDuck(); }
-    }).catch(function (e) { console.warn('[duck pull]', e); });
-  }
-
-  /* ── 화면 열기 · 날짜 바꾸기 ── */
-  function duckOpen(date) {
-    var d = (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) ? date : (DK.date || todayStr());
-    DK.date = d;
-    DK.priceTouched = false;
-    var saved = duckPriceSaved(d);
-    DK.price = (saved == null) ? lastDuckPrice() : saved;
-    DK.items = duckItems(d);
-    paintDuck();
-    duckPhotosLocal(d);
-    if (CL.fs && CL.db) {
-      /* 오프라인에서 올렸던 건(아직 클라우드에 없는 건)을 연결되면 올려 준다 */
-      DK.items.filter(function (it) { return !it.synced; }).forEach(function (it) {
-        duckPushItem(d, it, it.data ? { dataURL: it.data, w: it.w || 0, h: it.h || 0, bytes: it.bytes || 0, name: it.name || '' } : null)
-          .then(function () {
-            it.synced = true;
-            if (DK.date === d) DK.items = duckItemSave(d, it);
-            return duckPushDay(d);
-          }).catch(function () {});
-      });
-      duckPull(d);
-    }
-  }
-  function duckBoot() {
-    DK.date = todayStr();
-    var saved = duckPriceSaved(DK.date);
-    DK.price = (saved == null) ? lastDuckPrice() : saved;
-    DK.items = duckItems(DK.date);
-    paintDuck();
-  }
-  function duckPhotosLocal(date) {
-    return idbPairs().catch(function () { return []; }).then(function (rows) {
-      if (DK.date !== date) return;
-      var map = {};
-      rows.forEach(function (kv) {
-        var pre = 'duck|' + date + '|';
-        if (kv[0].indexOf(pre) !== 0) return;
-        if (kv[1] && kv[1].data) map[kv[0].slice(pre.length)] = kv[1].data;
-      });
-      var changed = false;
-      DK.items.forEach(function (it) {
-        if (!it.data && map[it.id]) { it.data = map[it.id]; changed = true; }
-      });
-      if (changed) paintDuck();
-    });
-  }
-
-  $('dkDate').addEventListener('change', function () {
-    var d = $('dkDate').value;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { $('dkDate').value = DK.date; return; }
-    duckOpen(d);
-  });
-  $('dkPrice').addEventListener('input', function () {
-    var p = num($('dkPrice').value);
-    if (p < 0) p = 0;
-    DK.price = p;
-    DK.priceTouched = true;
-    paintDuck();
-  });
-  $('dkPrice').addEventListener('change', function () {
-    var p = num($('dkPrice').value);
-    if (!(p > 0)) { $('dkPrice').value = String(DK.price); return; }
-    DK.price = p;
-    DK.priceTouched = true;
-    duckPriceRemember(DK.date, p);
-    paintDuck();
-    draftSave();
-    if (CL.fs && CL.db) duckPushDay(DK.date).catch(function () {});
-  });
-  ['dkKg', 'dkMemo'].forEach(function (id) {
-    $(id).addEventListener('input', draftTouch);
-  });
-  $('dkKg').addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') { e.preventDefault(); $('dkAdd').click(); }
-  });
-  $('dkAdd').addEventListener('click', duckAdd);
-  function duckAdd() {
-    if (DK.busy) return;
-    var kg = num($('dkKg').value);
-    if (!(kg > 0)) { toast('무게(kg)를 넣어 주세요'); flash($('dkKg')); $('dkKg').focus(); return; }
-    if (kg > 100000) { toast('무게가 너무 커요 · kg을 확인해 주세요'); flash($('dkKg')); return; }
-    var price = num($('dkPrice').value);
-    if (!(price > 0)) { toast('오늘 단가(원/kg)를 넣어 주세요'); flash($('dkPrice')); $('dkPrice').focus(); return; }
-    DK.price = price;
-    duckPriceRemember(DK.date, price);
-    var memo = ($('dkMemo').value || '').trim().replace(/\s+/g, ' ');
-    var id = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-    var item = { id: id, kg: Math.round(kg * 1000) / 1000, memo: memo, price: price, createdAt: Date.now(), hasPhoto: !!DK.pending };
-    var pend = DK.pending;
-    DK.busy = true;
-    $('dkAdd').disabled = true;
-    if (pend) item.data = pend.dataURL;
-    var localP = pend
-      ? idbPut(duckPhotoKey(DK.date, id), { data: pend.dataURL, w: pend.w || 0, h: pend.h || 0, bytes: pend.bytes || 0, name: pend.name || '' }).catch(function () {})
-      : Promise.resolve();
-    localP.then(function () {
-      DK.items = duckItemSave(DK.date, item);
-      DK.pending = null;
-      paintDuckPending();
-      saveDuckPending();
-      $('dkKg').value = '';
-      $('dkMemo').value = '';
-      paintDuck();
-      draftSave();
-      var done = function (cloudOk) {
-        DK.busy = false;
-        $('dkAdd').disabled = false;
-        toast('🦆 ' + fmtKg(kg) + 'kg 올렸어요 · ' + fmtWon(Math.round(kg * price)) + (cloudOk ? '' : ' (기기에 저장)') );
-      };
-      if (!(CL.fs && CL.db)) { done(false); return; }
-      duckPushItem(DK.date, item, pend).then(function () {
-        item.synced = true;
-        DK.items = duckItemSave(DK.date, item);
-        return duckPushDay(DK.date);
-      })
-        .then(function () { done(true); })
-        .catch(function (e) { console.warn('[duck push]', e); done(false); });
-    }).catch(function (e) {
-      console.warn('[duck add]', e);
-      DK.busy = false;
-      $('dkAdd').disabled = false;
-      toast('올리지 못했어요 · 다시 시도해 주세요');
-    });
-  }
-
-  /* ── 건별 수정 · 삭제 ── */
-  function duckEdit(id, patch) {
-    var it = duckFind(id);
-    if (!it) return;
-    if ('kg' in patch) {
-      var v = +patch.kg;
-      if (!(v > 0)) { toast('무게는 0보다 크게 넣어 주세요'); paintDuck(); return; }
-      it.kg = Math.round(v * 1000) / 1000;
-    }
-    if ('memo' in patch) it.memo = patch.memo;
-    it.updatedAt = Date.now();
-    DK.items = duckItemSave(DK.date, it);
-    paintDuck();
-    draftSave();
-    if (CL.fs && CL.db) {
-      duckPushItem(DK.date, it, null).then(function () {
-        it.synced = true;
-        DK.items = duckItemSave(DK.date, it);
-        return duckPushDay(DK.date);
-      }).catch(function () {});
-    }
-    toast('고쳤어요 · ' + fmtKg(+it.kg || 0) + 'kg');
-  }
-  function duckRemove(id) {
-    var it = duckFind(id);
-    if (!it) return;
-    if (!confirm(say('🦆 ' + fmtKg(+it.kg || 0) + 'kg 건을 지울까요?\n지우면 되돌릴 수 없어요.'))) return;
-    DK.items = DK.items.filter(function (x) { return x.id !== id; });
-    duckItemsSave(DK.date, duckItems(DK.date).filter(function (x) { return x.id !== id; }));
-    idbDel(duckPhotoKey(DK.date, id));
-    paintDuck();
-    draftSave();
-    if (CL.fs && CL.db) {
-      var col = CL.fs.collection.apply(null, [CL.db].concat(SHOP, ['duckdays', DK.date, 'items']));
-      CL.fs.deleteDoc(CL.fs.doc(col, id)).then(function () { return duckPushDay(DK.date); }).catch(function () {});
-    }
-    toast('지웠어요');
-  }
-  $('dkItems').addEventListener('change', function (e) {
-    var kgIn = e.target.closest('[data-kg]');
-    if (kgIn) { duckEdit(kgIn.getAttribute('data-kg'), { kg: num(kgIn.value) }); return; }
-    var memoIn = e.target.closest('[data-memo]');
-    if (memoIn) { duckEdit(memoIn.getAttribute('data-memo'), { memo: (memoIn.value || '').trim() }); }
-  });
-  $('dkItems').addEventListener('click', function (e) {
-    var del = e.target.closest('[data-del]');
-    if (del) { duckRemove(del.getAttribute('data-del')); return; }
-    var th = e.target.closest('.th');
-    if (!th) return;
-    var row = th.closest('.dkrow');
-    var it = row ? duckFind(row.getAttribute('data-id')) : null;
-    if (it && it.data) {
-      var i = DK.items.indexOf(it);
-      openLb(it.data, '오리털 저울 사진 ' + (i + 1) + ' / ' + DK.items.length);
-    }
-  });
-  $('dkDays').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-day]');
-    if (b) duckOpen(b.getAttribute('data-day'));
-  });
-
-  /* ── 오리털 카톡 공유 (카드 + 사진 + 문구) ── */
-  function duckShareText() {
-    var t = duckTotal(DK.items);
-    var L = [];
-    L.push('[🦆 오리털 정산]');
-    L.push((dateLabel(DK.date) || DK.date) + ' · ' + t.n + '건');
-    L.push('총 ' + fmtKg(t.kg) + 'kg × ' + fmtMoney(DK.price) + '원/kg = ' + fmtWon(t.amount));
-    DK.items.forEach(function (it) {
-      var mm = String(it.memo || '').trim();
-      L.push('· ' + fmtKg(+it.kg || 0) + 'kg' + (mm ? ' — ' + mm : ''));
-    });
-    L.push(APP_URL + '?duck=' + DK.date);
-    return L.join('\n');
-  }
-  function duckCard() {
-    var W = 1080, PAD = 64;
-    var t = duckTotal(DK.items);
-    var tmp = document.createElement('canvas');
-    tmp.width = W; tmp.height = 1400 + DK.items.length * 76;
-    var c = tmp.getContext('2d');
-    var FONT = '"Pretendard", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif';
-    c.fillStyle = '#f3f5f2'; c.fillRect(0, 0, W, tmp.height);
-    var grad = c.createLinearGradient(0, 0, W, 220);
-    grad.addColorStop(0, '#8a5b12'); grad.addColorStop(1, '#c08a2a');
-    c.fillStyle = grad; c.fillRect(0, 0, W, 214);
-    c.fillStyle = '#fff'; c.font = '900 48px ' + FONT;
-    c.fillText('🦆 오리털 정산', PAD, 88);
-    c.font = '700 28px ' + FONT; c.fillStyle = 'rgba(255,255,255,.88)'; c.textAlign = 'right';
-    c.fillText(dateLabel(DK.date) || DK.date, W - PAD, 88); c.textAlign = 'left';
-    c.font = '700 24px ' + FONT; c.fillStyle = 'rgba(255,255,255,.78)';
-    c.fillText('드림스튜디오 · ' + t.n + '건', PAD, 156);
-
-    var y = 214 + 40;
-    c.save();
-    c.shadowColor = 'rgba(16,42,36,.10)'; c.shadowBlur = 24; c.shadowOffsetY = 8;
-    c.fillStyle = '#fff'; rr(c, PAD, y, W - PAD * 2, 172, 26); c.fill();
-    c.restore();
-    c.fillStyle = '#8a9a95'; c.font = '800 26px ' + FONT;
-    c.fillText('정산 금액', PAD + 40, y + 50);
-    c.fillStyle = '#7a4c0c'; c.font = '900 80px ' + FONT;
-    c.fillText(fmtWon(t.amount), PAD + 40, y + 132);
-    y += 172 + 24;
-
-    c.save();
-    c.shadowColor = 'rgba(16,42,36,.08)'; c.shadowBlur = 16; c.shadowOffsetY = 5;
-    c.fillStyle = '#fff'; rr(c, PAD, y, W - PAD * 2, 104, 22); c.fill();
-    c.restore();
-    c.fillStyle = '#4a5b56'; c.font = '800 30px ' + FONT;
-    c.fillText('총 ' + fmtKg(t.kg) + 'kg', PAD + 36, y + 62);
-    c.textAlign = 'right'; c.fillStyle = '#7a4c0c';
-    c.fillText(fmtMoney(DK.price) + '원/kg', W - PAD - 36, y + 62); c.textAlign = 'left';
-    y += 104 + 24;
-
-    var rH = 76;
-    var rowsH = Math.max(1, DK.items.length) * rH + 52;
-    c.save();
-    c.shadowColor = 'rgba(16,42,36,.08)'; c.shadowBlur = 16; c.shadowOffsetY = 5;
-    c.fillStyle = '#fff'; rr(c, PAD, y, W - PAD * 2, rowsH, 22); c.fill();
-    c.restore();
-    c.fillStyle = '#8a9a95'; c.font = '800 22px ' + FONT;
-    c.fillText('건별 무게', PAD + 36, y + 40);
-    var yy = y + 52 + 34;
-    if (!DK.items.length) {
-      c.fillStyle = '#a9b5b0'; c.font = '700 26px ' + FONT;
-      c.fillText('올린 기록이 없어요', PAD + 36, yy);
-    }
-    DK.items.forEach(function (it, i) {
-      c.fillStyle = '#7a4c0c'; c.font = '900 22px ' + FONT;
-      c.fillStyle = '#fbefd6'; rr(c, PAD + 36, yy - 22, 46, 30, 7); c.fill();
-      c.fillStyle = '#7a4c0c'; c.font = '900 21px ' + FONT;
-      c.fillText(String(i + 1), PAD + 50, yy);
-      c.fillStyle = '#4a5b56'; c.font = '700 25px ' + FONT;
-      var mm = String(it.memo || '').trim();
-      c.fillText(mm ? mm.slice(0, 22) : '', PAD + 100, yy);
-      c.textAlign = 'right'; c.fillStyle = '#12211d'; c.font = '900 30px ' + FONT;
-      c.fillText(fmtKg(+it.kg || 0) + 'kg', W - PAD - 36, yy + 1);
-      c.textAlign = 'left';
-      yy += rH;
-    });
-    y += rowsH + 26;
-    c.fillStyle = '#a9b5b0'; c.font = '700 22px ' + FONT;
-    c.fillText('드림스튜디오 빈티지 · 오리털 정산', PAD + 4, y + 34);
-    y += 34 + 36;
-
-    var out = document.createElement('canvas');
-    out.width = W; out.height = Math.max(640, Math.round(y));
-    var oc = out.getContext('2d');
-    oc.fillStyle = '#f3f5f2'; oc.fillRect(0, 0, out.width, out.height);
-    oc.drawImage(tmp, 0, 0, W, out.height, 0, 0, W, out.height);
-    return out;
-  }
-  function duckCardBlob() {
-    var c = duckCard();
-    return new Promise(function (res) {
-      if (c.toBlob) c.toBlob(function (b) { res(b); }, 'image/png');
-      else res(null);
-    });
-  }
-  function duckFallback(blob, text, fileName) {
-    var url = blob ? URL.createObjectURL(blob) : '';
-    $('sBody').innerHTML =
-      '<div class="fallback-note">이 브라우저는 사진을 바로 공유하지 못해요.<br><b>오리털 카드를 저장</b>하고 <b>문구를 복사</b>해 카톡에 붙여 넣어 주세요.</div>' +
-      (url ? '<img class="sharecard" src="' + url + '" alt="오리털 카드">' : '') +
-      '<div style="display:flex;gap:8px;margin-bottom:10px">' +
-      (url ? '<button type="button" class="btn btn-primary" id="dkDl" style="font-size:15px;padding:14px">⬇️ 카드 저장</button>' : '') +
-      '<button type="button" class="btn btn-ghost" id="dkCp" style="font-size:15px;padding:14px">📋 문구 복사</button>' +
-      '</div>' +
-      '<div class="dl"><h4>보낼 문구</h4><div class="memo" id="dkShText">' + esc(text) + '</div></div>';
-    $('shareModal').hidden = false;
-    if ($('dkDl')) {
-      $('dkDl').addEventListener('click', function () {
-        var a = document.createElement('a');
-        a.href = url; a.download = fileName;
-        document.body.appendChild(a); a.click(); document.body.removeChild(a);
-        toast('오리털 카드를 저장했어요 · 다운로드 폴더');
-      });
-    }
-    $('dkCp').addEventListener('click', function () {
-      copyText(text).then(function (ok) { toast(ok ? '문구를 복사했어요 ✓ 카톡에 붙여 넣으세요' : '길게 눌러 직접 복사해 주세요'); });
-    });
-    return Promise.resolve(null);
-  }
-  $('dkShare').addEventListener('click', function () {
-    var t = duckTotal(DK.items);
-    if (!t.n) { toast('공유할 오리털 내역이 없어요'); return; }
-    var btn = $('dkShare');
-    if (btn.disabled) return;
-    btn.disabled = true; btn.textContent = '준비 중…';
-    var text = duckShareText();
-    var fileName = '오리털_' + String(DK.date).replace(/-/g, '') + '.png';
-    duckCardBlob().then(function (blob) {
-      var files = [];
-      try {
-        if (blob) files.push(new File([blob], fileName, { type: 'image/png' }));
-        DK.items.forEach(function (it, i) {
-          if (it.data) files.push(new File([dataURLToBlob(it.data)], '오리털_' + (i + 1) + '.jpg', { type: 'image/jpeg' }));
-        });
-      } catch (e) { files = []; }
-      var canFiles = !!(navigator.canShare && files.length && navigator.canShare({ files: files }));
-      if (navigator.share && canFiles) {
-        return navigator.share({ files: files, text: text, title: '오리털 정산' })
-          .then(function () { toast('공유 창을 열었어요 · 카톡을 골라 주세요'); })
-          .catch(function (e) {
-            if (e && e.name === 'AbortError') { toast('공유를 취소했어요'); return null; }
-            return duckFallback(blob, text, fileName);
-          });
-      }
-      if (navigator.share && !files.length) {
-        return navigator.share({ text: text, title: '오리털 정산' }).catch(function () { return duckFallback(blob, text, fileName); });
-      }
-      return duckFallback(blob, text, fileName);
-    }).catch(function (e) { console.warn('[duck share]', e); toast('공유하지 못했어요 · ' + String(e && e.message || e).slice(0, 40)); })
-      .then(function () { btn.disabled = false; btn.textContent = '📤 오늘 오리털 카톡 공유'; });
   });
 
   /* ── 시작 ── */
@@ -3573,47 +2887,14 @@
     '불러오는 중': ['กำลังโหลด', 'Loading'],
     '⚖️ 계산': ['⚖️ คำนวณ', '⚖️ Calculate'],
     '⚖️ 내수 계산': ['⚖️ คำนวณในประเทศ', '⚖️ Naesu calc'],
-    '🦆 오리털': ['🦆 ขนเป็ด', '🦆 Duck down'],
     '🔄 초기화': ['🔄 รีเซ็ต', '🔄 Reset'],
-    '오리털': ['ขนเป็ด', 'Duck down'],
-    '오늘 단가(시세)': ['ราคาต่อ กก. วันนี้', 'Price per kg (today)'],
     '무게': ['น้ำหนัก', 'Weight'],
-    '거래처 · 메모': ['ร้านค้า · โน้ต', 'Vendor · memo'],
-    '거래처/메모': ['ร้านค้า/โน้ต', 'Vendor/memo'],
-    '예: 아이 2포대': ['เช่น 2 กระสอบ', 'e.g. 2 sacks'],
-    '📷 카메라': ['📷 กล้อง', '📷 Camera'],
-    '🖼️ 앨범': ['🖼️ อัลบั้ม', '🖼️ Album'],
-    '🤖 AI로 숫자 읽기': ['🤖 อ่านตัวเลขด้วย AI', '🤖 Read the number (AI)'],
-    '⏳ 읽는 중…': ['⏳ กำลังอ่าน…', '⏳ Reading…'],
-    '＋ 오리털 추가': ['＋ เพิ่มขนเป็ด', '＋ Add duck down'],
-    '이 날짜에 바로 쌓여요': ['เก็บเข้าวันนี้ทันที', 'saved into this date'],
-    '오늘 · 여러 번 올려도 여기에 쌓여요': ['วันนี้ · ลงกี่ครั้งก็รวมที่นี่', 'Today · add as many as you like here'],
-    '📤 오늘 오리털 카톡 공유': ['📤 แชร์ขนเป็ดวันนี้ KakaoTalk', '📤 Share today\u2019s duck down'],
-    '📅 날짜별 오리털': ['📅 ขนเป็ดตามวัน', '📅 Duck down by date'],
-    '눌러서 그날 보기': ['กดเพื่อดูวันนั้น', 'tap to open that day'],
-    '이 날짜에 올린 오리털이 없어요 · 무게를 넣고 ＋ 오리털 추가를 눌러 주세요': ['ยังไม่มีขนเป็ดของวันนี้ · ใส่น้ำหนักแล้วกด ＋ เพิ่มขนเป็ด', 'No duck down for this date · enter a weight and press ＋ Add'],
-    '아직 올린 오리털이 없어요': ['ยังไม่มีประวัติขนเป็ด', 'No duck down records yet'],
-    '건별 무게': ['น้ำหนักแต่ละครั้ง', 'Weight per entry'],
-    '올린 기록이 없어요': ['ไม่มีรายการ', 'no entries'],
-    '보낼 문구': ['ข้อความที่จะส่ง', 'Message'],
     '비울 내용이 없어요': ['ไม่มีอะไรให้ล้าง', 'Nothing to clear'],
     '입력한 내용과 사진을 모두 지울까요?': ['ล้างข้อมูลและรูปทั้งหมดที่กรอกไว้หรือไม่?', 'Clear everything you typed and the photos?'],
     '지우면 되돌릴 수 없어요.': ['ลบแล้วกู้คืนไม่ได้', 'This cannot be undone.'],
     '이어서 작업할 내용을 불러왔어요 · 🔄 초기화로 비울 수 있어요': ['โหลดงานที่ค้างไว้แล้ว · ล้างได้ที่ 🔄 รีเซ็ต', 'Your unfinished work is back · clear it with 🔄 Reset'],
     '초기화했어요 · 새로 정산해 주세요': ['รีเซ็ตแล้ว · เริ่มสรุปใหม่', 'Cleared · start a new settlement'],
-    '무게(kg)를 넣어 주세요': ['ใส่น้ำหนัก (kg)', 'Please enter the weight (kg)'],
-    '무게가 너무 커요 · kg을 확인해 주세요': ['น้ำหนักมากเกินไป · ตรวจ kg', 'That weight is too big · check the kg'],
-    '오늘 단가(원/kg)를 넣어 주세요': ['ใส่ราคาต่อ กก. ของวันนี้', 'Please enter today\u2019s price per kg'],
-    '무게는 0보다 크게 넣어 주세요': ['น้ำหนักต้องมากกว่า 0', 'The weight must be above 0'],
-    '사진을 넣었어요 · 숫자를 확인하고 추가를 눌러 주세요': ['ใส่รูปแล้ว · ตรวจตัวเลขแล้วกดเพิ่ม', 'Photo added · check the number and press Add'],
     '사진을 열 수 없어요 (HEIC 사진은 카메라로 다시 찍어 주세요)': ['เปดรูปไม่ได้ (HEIC ให้ถ่ายด้วยกล้องใหม่)', 'Cannot open the photo (re-take HEIC with the camera)'],
-    '숫자를 못 읽었어요 · 직접 넣어 주세요': ['อ่านตัวเลขไม่ได้ · กรอกเอง', 'Could not read the number · type it in'],
-    '먼저 저울 사진을 넣어 주세요': ['ใส่รูปตาชั่งก่อน', 'Please add the scale photo first'],
-    '공유할 오리털 내역이 없어요': ['ไม่มีขนเป็ดให้แชร์', 'No duck down to share'],
-    '이 건 지우기': ['ลบรายการนี้', 'Delete this entry'],
-    '무게 kg': ['น้ำหนัก kg', 'Weight kg'],
-    '거래처 메모': ['โน้ตร้านค้า', 'Vendor memo'],
-    '저울 사진': ['รูปตาชั่ง', 'Scale photo'],
     '📋 저장 내역': ['📋 ประวัติที่บันทึก', '📋 Saved records'],
     '오프라인 · 저장이 안 될 수 있어요 (인터넷 연결을 확인해 주세요)': ['ออฟไลน์ · อาจบันทึกไม่ได้ (ตรวจสอบอินเทอร์เน็ต)', 'Offline · saving may fail (check your connection)'],
     '매장 비밀번호를 눌러 주세요': ['กดรหัสผ่านร้าน', 'Enter the store passcode'],

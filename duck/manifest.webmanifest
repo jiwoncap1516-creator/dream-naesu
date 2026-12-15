@@ -1,0 +1,21 @@
+{
+  "name": "🦆 오리털 계산기 · 드림스튜디오",
+  "short_name": "오리털 계산기",
+  "description": "오리털 계산기 — 날짜별로 여러 건 올려 누적 중량 × 그날 시세(kg당 단가)로 바로 계산, 카톡 공유, 여러 기기 실시간 공유",
+  "lang": "ko",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "theme_color": "#16181d",
+  "background_color": "#f4f2ee",
+  "categories": ["business", "productivity", "utilities"],
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

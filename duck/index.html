@@ -1,0 +1,1688 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16181d">
+<title>🦆 오리털 계산기</title>
+<meta name="description" content="오리털 계산기 — 날짜별로 여러 건 올려 누적 중량 × 그날 시세(kg당 단가)로 바로 계산, 카톡 공유, 여러 기기 실시간 공유(설치형 웹앱)">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+<link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-touch-fullscreen" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="오리털 계산기">
+<style>
+  :root{
+    /* 딥 차콜 & 샴페인 골드 */
+    --ink:#14161b; --ink2:#4a4e57; --ink3:#858b96;
+    --bg:#f4f2ee; --card:#ffffff; --line:#e5e1d9;
+    --brand:#16181d; --brand2:#2a2d35; --brand-soft:#f3efe6;
+    --gold:#a8792c; --gold2:#c9a24e; --gold-deep:#7a5310; --gold-soft:#fbf3e1; --gold-line:#e8d6ac;
+    --red:#c0392b; --red-soft:#fdeceb;
+    --r:16px; --shadow:0 1px 2px rgba(20,22,27,.06),0 10px 26px -16px rgba(20,22,27,.34);
+    --safe-b:env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans Thai",sans-serif;
+    font-size:16px; line-height:1.45; -webkit-font-smoothing:antialiased;
+    padding-bottom:calc(26px + var(--safe-b));
+  }
+  button{font-family:inherit;font-size:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  input{font-family:inherit}
+  [hidden]{display:none !important}
+
+  /* ── 상단 ── */
+  .top{
+    position:sticky;top:0;z-index:30;
+    background:linear-gradient(135deg,#101116 0%,#1b1a1f 55%,#2b2419 100%);
+    color:#fff; padding:calc(10px + env(safe-area-inset-top,0px)) 16px 12px;
+    display:flex;align-items:center;gap:10px;
+    border-bottom:2px solid var(--gold2);
+    box-shadow:0 6px 20px -10px rgba(0,0,0,.85);
+  }
+  .brand{font-size:17px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:7px;min-width:0;flex:1 1 auto;overflow:hidden;white-space:nowrap}
+  .brand small{font-weight:600;font-size:11px;color:#d8c79c;letter-spacing:0;overflow:hidden;text-overflow:ellipsis}
+  @media (max-width:470px){ .brand{font-size:15.5px} .brand small{display:none} }
+  .top-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex:0 0 auto}
+  .cloud{
+    display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;
+    background:rgba(255,255,255,.12);padding:5px 9px;border-radius:20px;white-space:nowrap;
+    border:1px solid rgba(201,162,78,.35);
+  }
+  .cloud i{width:7px;height:7px;border-radius:50%;background:#c9a24e;display:block}
+  .cloud.live i{background:#7fdcb8}
+  .cloud.save i{background:#ffe08a}
+  .cloud.err i{background:#ffb3ab}
+  .cloud.local i{background:#c8c8c8}
+  .dk-lang{display:inline-flex;gap:2px;background:rgba(255,255,255,.1);border:1px solid rgba(201,162,78,.32);border-radius:999px;padding:2px;flex:0 0 auto}
+  .dk-lang button{border:0;background:transparent;color:#d6cfc0;font-size:11px;font-weight:800;padding:4px 8px;border-radius:999px;white-space:nowrap}
+  .dk-lang button.on{background:var(--gold2);color:#1a1405}
+  .gate-top{display:flex;justify-content:flex-end;margin-bottom:6px}
+  .gate-top .dk-lang{background:rgba(255,255,255,.1)}
+
+  main{padding:12px 12px 8px;max-width:720px;margin:0 auto}
+
+  /* ── 카드 ── */
+  .card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:14px;margin-bottom:12px;border:1px solid #efeade}
+  .card-h{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+  .card-h b{font-size:14px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .card-h .hint{margin-left:auto;font-size:11.5px;color:var(--ink3);font-weight:600;text-align:right}
+  .hintline{margin:-8px 0 10px;font-size:11.5px;font-weight:700;color:var(--gold-deep);letter-spacing:-.01em}
+  .hintline:empty{display:none}
+  .btn-reset{display:inline-flex;align-items:center;gap:4px;border:1.5px solid var(--gold-line);background:#fff;color:var(--gold-deep);border-radius:999px;padding:4px 9px;font-size:11px;font-weight:900;white-space:nowrap;flex:0 0 auto}
+  .btn-reset:active{background:var(--gold-soft)}
+
+  /* ── 입력 ── */
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .field{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .field label{font-size:12px;font-weight:700;color:var(--ink2);padding-left:2px}
+  .field input{
+    width:100%;border:1.5px solid var(--line);background:#fbfaf7;border-radius:12px;
+    padding:12px;font-size:17px;font-weight:700;color:var(--ink);outline:none;min-width:0;
+  }
+  .field input::placeholder{font-weight:600;color:#b8bcc4}
+  .field input:focus{border-color:var(--gold2);background:#fff;box-shadow:0 0 0 4px rgba(201,162,78,.16)}
+  .field.big input{font-size:24px;font-weight:800;letter-spacing:-.02em;text-align:right;font-variant-numeric:tabular-nums}
+  .field .u{position:relative}
+  .field .u input{padding-right:56px}
+  .field .u i{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;font-size:12px;font-weight:800;color:var(--ink3)}
+  .flash{animation:flk .55s}
+  @keyframes flk{0%,100%{box-shadow:none}25%,65%{box-shadow:0 0 0 4px rgba(192,57,43,.26);border-color:#d96a5e}}
+
+  /* ── 사진 ── */
+  .ph-btns{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:8px;margin-bottom:10px}
+  .ph-btns button{border:1.5px solid var(--line);background:#fff;border-radius:11px;padding:10px 6px;font-size:12px;font-weight:800;color:var(--ink2);white-space:nowrap}
+  .ph-btns button:active{background:var(--gold-soft);color:var(--gold-deep)}
+  .ph-btns #dkAi{color:var(--gold-deep);border-color:var(--gold-line);background:#fdf8ee}
+  .dk-prev{position:relative;display:inline-block;margin-bottom:10px}
+  .dk-prev img{width:92px;height:92px;object-fit:cover;border-radius:12px;border:1px solid var(--line);display:block}
+  .dk-prev .x{position:absolute;top:-6px;right:-6px;width:23px;height:23px;border-radius:50%;background:#2b2d33;color:#fff;font-size:11px;font-weight:800;line-height:1;display:grid;place-items:center}
+  .btn-add{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;background:linear-gradient(135deg,#22252c,#16181d);color:#f7e9c8;font-size:16px;font-weight:900;padding:14px;border:1px solid #3a3d46}
+  .btn-add span{font-size:11px;font-weight:700;opacity:.8}
+  .btn-add:active{background:#0f1115}
+  .btn-add:disabled{opacity:.55}
+
+  /* ── 그날 합산 ── */
+  .sum{background:linear-gradient(160deg,#23262d 0%,#16181d 55%,#241e13 100%);color:#fff;border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:0 14px 30px -18px rgba(10,10,12,.9);position:relative;overflow:hidden;border:1px solid #35383f}
+  .sum::after{content:"";position:absolute;right:-50px;top:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(201,162,78,.22),transparent 65%)}
+  .sum-head{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:900;color:#e9d9ae;letter-spacing:.02em;position:relative}
+  .sum-head b{margin-left:auto;background:rgba(201,162,78,.18);border:1px solid rgba(201,162,78,.4);border-radius:999px;padding:2px 10px;font-size:11.5px;color:#f2e3bd}
+  .sum-kg{margin-top:10px;font-size:13.5px;font-weight:800;color:#cfd2d8;font-variant-numeric:tabular-nums;position:relative}
+  .sum-kg b{color:#fff;font-size:17px}
+  .sum-amt{font-size:38px;font-weight:900;letter-spacing:-.035em;color:#f4dda6;margin:2px 0 12px;word-break:break-all;font-variant-numeric:tabular-nums;position:relative}
+  .sum-amt.dim{opacity:.32}
+  .btn-share-dk{width:100%;border-radius:11px;background:#fee500;color:#3c1e1e;font-size:14.5px;font-weight:900;padding:13px;position:relative}
+  .btn-share-dk:active{filter:brightness(.95)}
+  .btn-share-dk.need{background:rgba(255,255,255,.1);color:#9aa0aa;border:1px solid rgba(255,255,255,.14)}
+  .dkrow{display:grid;grid-template-columns:52px 1fr auto;gap:9px;align-items:center;padding:10px 0;border-top:1px solid rgba(255,255,255,.1);position:relative}
+  .dkrow:first-child{border-top:0}
+  .dkrow .th{width:52px;height:52px;border-radius:10px;background:rgba(201,162,78,.16);color:#f4dda6;display:flex;align-items:center;justify-content:center;font-size:18px;overflow:hidden}
+  .dkrow .th img{width:100%;height:100%;object-fit:cover}
+  .dkrow .mid{min-width:0;display:flex;flex-direction:column;gap:5px}
+  .dkrow .l1{display:flex;align-items:center;gap:5px}
+  .dkrow .kg{width:84px;border:1.5px solid #3a3d46;background:#1d2026;border-radius:9px;padding:7px 8px;font-size:15px;font-weight:800;text-align:right;color:#fff;outline:none;font-variant-numeric:tabular-nums}
+  .dkrow .kg:focus{border-color:var(--gold2);background:#111318}
+  .dkrow .u{font-size:11.5px;font-weight:800;color:#9aa0aa}
+  .dkrow .amt{margin-left:auto;font-size:13.5px;font-weight:900;color:#f4dda6;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .dkrow .memo{width:100%;border:0;border-bottom:1px dashed rgba(255,255,255,.16);background:transparent;padding:3px 1px;font-size:12px;font-weight:700;color:#cfd2d8;outline:none;border-radius:0}
+  .dkrow .memo:focus{border-bottom-color:var(--gold2);color:#fff}
+  .dkrow .del{flex:none;width:32px;height:32px;border-radius:9px;background:rgba(232,120,106,.16);color:#ffb3ab;font-size:13px;font-weight:800}
+  .dk-empty{padding:16px 2px;font-size:12.5px;font-weight:700;color:rgba(255,255,255,.5);text-align:center}
+
+  /* ── 날짜별 ── */
+  .dkday{width:100%;display:flex;align-items:center;gap:8px;padding:11px 4px;border-top:1px solid var(--line);text-align:left;border-radius:0}
+  .dkday:first-child{border-top:0}
+  .dkday.on{background:var(--gold-soft);border-radius:10px}
+  .dkday .d{font-size:12.5px;font-weight:900;color:var(--ink)}
+  .dkday .n{font-size:11px;font-weight:800;color:var(--ink3)}
+  .dkday .k{margin-left:auto;font-size:11.5px;font-weight:800;color:var(--ink2);font-variant-numeric:tabular-nums}
+  .dkday .a{font-size:13px;font-weight:900;color:var(--gold-deep);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+  /* ── 설정 ── */
+  .cfg{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:0 14px;margin-bottom:12px;border:1px solid #efeade}
+  .cfg summary{list-style:none;cursor:pointer;padding:13px 0;font-size:13px;font-weight:800;color:var(--ink2);display:flex;align-items:center;gap:8px}
+  .cfg summary::-webkit-details-marker{display:none}
+  .cfg summary:after{content:"⌄";margin-left:auto;font-size:15px;color:var(--ink3);font-weight:800}
+  .cfg[open] summary:after{content:"⌃"}
+  .cfg-body{padding:0 0 14px}
+  .keybox{display:flex;gap:7px;margin-top:7px}
+  .keybox input{flex:1 1 auto;min-width:0;border:1.5px solid var(--line);background:#fbfaf7;border-radius:10px;padding:9px 10px;font-size:12px;font-weight:700;letter-spacing:.02em;outline:none}
+  .keybox input:focus{border-color:var(--gold2);background:#fff}
+  .keybox button{border-radius:10px;background:var(--brand);color:#f7e9c8;font-size:12.5px;font-weight:800;padding:0 12px;white-space:nowrap}
+  .keybox button.ghost{background:#fff;color:var(--ink2);border:1.5px solid var(--line)}
+  .keybox button:disabled{opacity:.42}
+  .keystat{font-size:11.5px;font-weight:700;color:var(--ink3);margin-top:8px;line-height:1.45}
+  .keystat.on{color:#0b7a63}
+  .cfg-note{font-size:11px;font-weight:600;color:var(--ink3);margin-top:8px;line-height:1.5}
+
+  /* ── 라이트박스 ── */
+  .lb{position:fixed;inset:0;z-index:120;background:rgba(8,9,12,.95);display:flex;align-items:center;justify-content:center;padding:14px}
+  .lb img{max-width:100%;max-height:86vh;border-radius:10px;object-fit:contain}
+  .lb .lbx{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:16px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:20px;font-weight:800;line-height:40px;text-align:center}
+  .lb .lbn{position:absolute;bottom:calc(20px + var(--safe-b));left:0;right:0;text-align:center;color:#fff;font-size:12.5px;font-weight:700;opacity:.85}
+
+  /* ── 시트 ── */
+  .modal{position:fixed;inset:0;z-index:110;background:rgba(9,11,15,.6);display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(2px)}
+  .sheet{background:var(--bg);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:8px 14px calc(20px + var(--safe-b));animation:up .22s ease-out}
+  @keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+  .sheet-h{position:sticky;top:0;background:var(--bg);display:flex;align-items:center;gap:8px;padding:10px 0;z-index:2}
+  .sheet-h b{font-size:15px;font-weight:900}
+  .sheet-h .x{margin-left:auto;font-size:13px;font-weight:800;color:var(--ink2);background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:7px 12px}
+  .grab{width:38px;height:4px;border-radius:3px;background:#d3cec4;margin:0 auto 8px}
+  .dl{background:#fff;border-radius:14px;padding:14px;box-shadow:var(--shadow);margin-bottom:11px;border:1px solid #efeade}
+  .dl .memo{font-size:13.5px;font-weight:600;color:var(--ink);white-space:pre-wrap;word-break:break-word;font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+  .fallback-note{font-size:12px;color:var(--ink2);font-weight:600;line-height:1.6;background:var(--gold-soft);border-radius:11px;padding:10px 12px;margin-bottom:10px}
+  .fallback-note b{color:var(--gold-deep)}
+  .sharecard{width:100%;border-radius:12px;box-shadow:var(--shadow);display:block;margin-bottom:10px;background:#fff}
+  .btn2{display:flex;gap:8px;margin-bottom:10px}
+  .btn2 button{flex:1;border-radius:12px;padding:14px;font-size:14.5px;font-weight:900;background:var(--brand);color:#f7e9c8}
+  .btn2 button.ghost{background:#fff;color:var(--ink2);border:1.5px solid var(--line)}
+
+  /* ── 토스트 ── */
+  .toast{position:fixed;left:50%;bottom:calc(22px + var(--safe-b));transform:translate(-50%,20px);background:#16181d;color:#f7f2e6;font-size:13px;font-weight:700;padding:11px 16px;border-radius:12px;max-width:90vw;text-align:center;opacity:0;pointer-events:none;transition:.22s;z-index:200;line-height:1.4;border:1px solid rgba(201,162,78,.35)}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+
+  /* ── 잠금 ── */
+  .gate{position:fixed;inset:0;z-index:300;background:linear-gradient(160deg,#0d0e12,#1e1a13 70%,#2a2116);display:flex;align-items:center;justify-content:center;padding:20px}
+  .gate-card{width:100%;max-width:330px;text-align:center;color:#fff}
+  .gate-brand{font-size:19px;font-weight:900;margin-bottom:6px;letter-spacing:-.02em}
+  .gate-sub{font-size:12.5px;font-weight:700;opacity:.78;margin-bottom:20px;color:#e3d8bd}
+  .gate-dots{display:flex;justify-content:center;gap:11px;margin-bottom:22px;min-height:14px}
+  .gate-dots i{width:13px;height:13px;border-radius:50%;background:rgba(255,255,255,.22);display:block;transition:.12s}
+  .gate-dots i.on{background:var(--gold2);transform:scale(1.08)}
+  .gate-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .gate-pad button{height:60px;border-radius:15px;background:rgba(255,255,255,.08);color:#fff;font-size:22px;font-weight:800;border:1px solid rgba(201,162,78,.22)}
+  .gate-pad button:active{background:rgba(201,162,78,.3)}
+  .gate-msg{min-height:18px;font-size:12.5px;font-weight:700;color:#ffd0c8;margin-top:14px}
+  .gate-off{font-size:11.5px;font-weight:700;color:#ffe6a8;margin-top:8px;line-height:1.5}
+  .gate-foot{font-size:11px;font-weight:600;opacity:.5;margin-top:16px;line-height:1.6}
+  .shake{animation:shk .32s}
+  @keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
+  .offbar{background:#fff6e0;color:#8a5a10;font-size:12px;font-weight:800;text-align:center;padding:8px 12px;border-bottom:1px solid #f0e0b8}
+
+  /* 📲 홈 화면 추가 안내 (아이폰) */
+  #a2hs{position:fixed;left:10px;right:10px;bottom:calc(12px + var(--safe-b));z-index:60;display:none;align-items:flex-start;gap:9px;max-width:600px;margin:0 auto;padding:10px 11px;border-radius:14px;background:#fff;color:var(--ink);border:1px solid var(--gold-line);box-shadow:0 10px 26px -12px rgba(0,0,0,.5);font-size:12.5px;line-height:1.5;text-align:left;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif}
+  #a2hs.on{display:flex}
+  #a2hs .a2hs-i{flex:none;font-size:19px;line-height:1.15}
+  #a2hs .a2hs-t{flex:1 1 auto;min-width:0}
+  #a2hs .a2hs-h{display:block;font-size:12.5px;font-weight:800;color:var(--gold-deep);margin-bottom:1px}
+  #a2hs .a2hs-b{display:block;font-weight:600;color:var(--ink2);word-break:keep-all;overflow-wrap:anywhere}
+  #a2hs .a2hs-x{flex:none;width:26px;height:26px;margin:-2px -2px 0 0;border:0;border-radius:50%;background:var(--gold-soft);color:var(--ink2);font-size:12px;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center}
+</style>
+</head>
+<body>
+
+<!-- 🔒 매장 비밀번호 -->
+<div class="gate" id="gate" hidden>
+  <div class="gate-card">
+    <div class="gate-top"><div class="dk-lang" role="group" aria-label="Language">
+      <button type="button" data-dlang="ko">한국어</button>
+      <button type="button" data-dlang="th">ไทย</button>
+      <button type="button" data-dlang="en">EN</button>
+    </div></div>
+    <div class="gate-brand">🦆 <span data-i="title">오리털 계산기</span></div>
+    <div class="gate-sub" id="gateSub" data-i="gateSub">매장 비밀번호를 눌러 주세요</div>
+    <div class="gate-dots" id="gateDots"><i></i><i></i><i></i><i></i></div>
+    <div class="gate-pad" id="gatePad">
+      <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+      <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+      <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+      <button type="button" data-k="del" data-i-aria="delOne" aria-label="한 자리 지우기">⌫</button>
+      <button type="button" data-k="0">0</button>
+      <button type="button" data-k="ok" data-i-aria="okAria" aria-label="확인">✓</button>
+    </div>
+    <div class="gate-msg" id="gateMsg"></div>
+    <div class="gate-off" id="gateOff" hidden data-i="gateOff">인터넷이 없어요 · 이 기기에 저장된 내용만 보여요</div>
+    <div class="gate-foot" data-i="gateFoot">기기마다 한 번만 입력하면 기억해요</div>
+  </div>
+</div>
+
+<header class="top">
+  <div class="brand">🦆 <span data-i="title">오리털 계산기</span> <small data-i="tagline">날짜별 누적 · kg당 시세 합산 · 카톡 공유</small></div>
+  <div class="top-right">
+    <div class="dk-lang" role="group" aria-label="Language">
+      <button type="button" data-dlang="ko">한국어</button>
+      <button type="button" data-dlang="th">ไทย</button>
+      <button type="button" data-dlang="en">EN</button>
+    </div>
+    <div class="cloud boot" id="cloud"><i></i><span id="cloudText">연결 중</span></div>
+  </div>
+</header>
+<div class="offbar" id="offbar" hidden data-i="offbar">오프라인 · 저장이 안 될 수 있어요 (인터넷 연결을 확인해 주세요)</div>
+
+<main>
+  <!-- ════════ 입력 ════════ -->
+  <section class="card">
+    <div class="card-h">
+      <b>🦆 <span data-i="addTitle">오리털 올리기</span></b>
+      <button type="button" class="btn-reset" id="btnResetAll" style="margin-left:auto">🔄 <span data-i="reset">초기화</span></button>
+    </div>
+    <div class="hintline" id="dkHint"></div>
+    <div class="row2" style="margin-bottom:10px">
+      <div class="field"><label data-i="date">날짜</label><input id="dkDate" type="date"></div>
+      <div class="field big"><label data-i="priceToday">오늘 단가(시세)</label><div class="u"><input id="dkPrice" type="number" inputmode="numeric" step="any" min="0" placeholder="3000" autocomplete="off"><i data-i="wonPerKg">원/kg</i></div></div>
+    </div>
+    <div class="row2" style="margin-bottom:10px">
+      <div class="field big"><label data-i="weight">무게</label><div class="u"><input id="dkKg" type="number" inputmode="decimal" step="any" min="0" placeholder="0" autocomplete="off"><i>kg</i></div></div>
+      <div class="field"><label data-i="vendor">거래처 · 메모</label><input id="dkMemo" type="text" data-i-ph="memoPh" placeholder="예: 아이 2포대" maxlength="60" autocomplete="off"></div>
+    </div>
+    <div class="ph-btns">
+      <button type="button" id="dkCam" data-i="camera">📷 카메라</button>
+      <button type="button" id="dkAlbum" data-i="album">🖼️ 앨범</button>
+      <button type="button" id="dkAi" data-i="aiRead">🤖 AI로 숫자 읽기</button>
+    </div>
+    <input id="dkFileCam" type="file" accept="image/*" capture="environment" hidden>
+    <input id="dkFileAlbum" type="file" accept="image/*" hidden>
+    <div class="dk-prev" id="dkPrev" hidden><img id="dkPrevImg" alt="저울 사진"><button type="button" class="x" id="dkPrevX" aria-label="사진 지우기">✕</button></div>
+    <button type="button" class="btn-add" id="dkAdd">＋ <span data-i="add">오리털 추가</span><span data-i="addSub">이 날짜에 바로 쌓여요</span></button>
+  </section>
+
+  <!-- ════════ 그날 합산 ════════ -->
+  <section class="sum">
+    <div class="sum-head"><span id="dkDateLbl"></span><b id="dkCount">0건</b></div>
+    <div class="sum-kg"><b id="dkTotalKg">0</b> kg × <b id="dkPriceLbl">3,000</b> <span data-i="wonPerKg">원/kg</span></div>
+    <div class="sum-amt dim" id="dkAmount">0원</div>
+    <button type="button" class="btn-share-dk need" id="dkShare">📤 <span data-i="shareToday">오늘 오리털 카톡 공유</span></button>
+    <div id="dkItems"></div>
+  </section>
+
+  <!-- ════════ 날짜별 ════════ -->
+  <section class="card">
+    <div class="card-h"><b>📅 <span data-i="byDate">날짜별 오리털</span></b><span class="hint" data-i="tapDay">눌러서 그날 보기</span></div>
+    <div id="dkDays"></div>
+  </section>
+
+  <!-- ════════ 설정 ════════ -->
+  <details class="cfg" id="cfgBox">
+    <summary>⚙️ <span data-i="settings">설정</span></summary>
+    <div class="cfg-body">
+      <div class="card-h" style="margin-bottom:6px"><b data-i="aiKeyTitle" style="font-size:12.5px">🤖 OpenAI API 키 (보조 기능 · 선택)</b></div>
+      <div class="keybox">
+        <input id="aiKeyIn" type="password" placeholder="sk-..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="OpenAI API 키">
+        <button type="button" id="aiKeySave" data-i="save">저장</button>
+        <button type="button" class="ghost" id="aiKeyDel" data-i="delete">삭제</button>
+      </div>
+      <div class="keystat" id="aiKeyStat">키를 넣지 않았어요 · AI 판독 없이도 계산은 그대로 돌아요</div>
+      <div class="cfg-note" data-i="aiKeyNote">키는 이 기기 브라우저에만 저장돼요. AI 판독을 쓸 때만 사진이 OpenAI로 가고, 쓴 만큼 OpenAI 요금이 나가요.</div>
+      <div style="border-top:1px solid var(--line);margin:12px 0 10px"></div>
+      <div class="cfg-note" style="margin:0" data-i="verNote">🦆 오리털 계산기 · 드림스튜디오 빈티지 · 헌옷 내수 계산기와 같은 기록을 씁니다.</div>
+    </div>
+  </details>
+</main>
+
+<!-- 라이트박스 -->
+<div class="lb" id="lb" hidden>
+  <img id="lbImg" alt="저울 사진 크게 보기">
+  <button type="button" class="lbx" id="lbX" aria-label="닫기">✕</button>
+  <div class="lbn" id="lbN"></div>
+</div>
+
+<!-- 공유 폴백 -->
+<div class="modal" id="shareModal" hidden>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="sheet-h"><b data-i="sendKakao">카톡으로 보내기</b><button type="button" class="x" id="sClose" data-i="close">닫기</button></div>
+    <div id="sBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- 📲 홈 화면 추가 안내 -->
+<div id="a2hs" role="note" hidden>
+  <span class="a2hs-i" aria-hidden="true">📲</span>
+  <span class="a2hs-t"><strong class="a2hs-h" id="a2hsH"></strong><span class="a2hs-b" id="a2hsB"></span></span>
+  <button type="button" class="a2hs-x" id="a2hsX">&#10005;</button>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ═══════════════════ 기본 설정 ═══════════════════ */
+  var APP_URL = 'https://jiwoncap1516-creator.github.io/dream-naesu/duck/';
+  var FB_CONF = {
+    apiKey: 'AIzaSyBCHp7YWGhFD3lV7tHjDM5MMXDvDSv_nP4',
+    authDomain: 'dream-karrot-shop.firebaseapp.com',
+    projectId: 'dream-karrot-shop',
+    storageBucket: 'dream-karrot-shop.firebasestorage.app',
+    messagingSenderId: '388518468471',
+    appId: '1:388518468471:web:f8d5f901ca38d6f3369f72'
+  };
+  /* 기존 오리털 기록이 그대로 보이도록 내수 계산기와 같은 자리(경로)를 쓴다 */
+  var SHOP = ['shops', 'dream-naesu'];
+  var DEF_PRICE = 3000;
+
+  /* 이 오리진은 다른 드림 앱과 localStorage 를 같이 쓴다 → 접두어 dk_ */
+  var LS = {
+    lang: 'dk_lang_v1', pinOk: 'dk_pin_ok_v1', pinlen: 'dk_pinlen_v1', pinLocal: 'dk_pin_local_v1',
+    dev: 'dk_dev_v1', store: 'dk_store_v1', draft: 'dk_draft_v1', aiKey: 'dk_ai_key'
+  };
+  var IDB_NAME = 'dk_store_v1', IDB_STORE = 'media';
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function lsGet(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  function num(v) {
+    var f = parseFloat(String(v == null ? '' : v).replace(/[^0-9.\-]/g, ''));
+    return isFinite(f) ? f : 0;
+  }
+  function r3(n) { return Math.round(num(n) * 1000) / 1000; }
+  function fmtKg(n) {
+    if (!isFinite(n)) return '0';
+    var v = Math.round(n * 1000) / 1000;
+    var s = v.toFixed(3).replace(/\.?0+$/, '');
+    var p = s.split('.');
+    p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return p.join('.');
+  }
+  function fmtMoney(n) { return String(Math.round(num(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function todayStr(d) {
+    var x = d || new Date();
+    return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2);
+  }
+
+  /* ═══════════════════ 3개국어 ═══════════════════ */
+  var I18N = {
+    ko: {
+      title: '오리털 계산기', tagline: '날짜별 누적 · kg당 시세 합산 · 카톡 공유',
+      connecting: '연결 중', live: '실시간', error: '오류', offline: '오프라인', loading: '불러오는 중',
+      addTitle: '오리털 올리기', reset: '초기화', date: '날짜', priceToday: '오늘 단가(시세)',
+      wonPerKg: '원/kg', weight: '무게', vendor: '거래처 · 메모', memoPh: '예: 아이 2포대',
+      camera: '📷 카메라', album: '🖼️ 앨범', aiRead: '🤖 AI로 숫자 읽기', reading: '⏳ 읽는 중…',
+      add: '오리털 추가', addSub: '이 날짜에 바로 쌓여요',
+      shareToday: '오늘 오리털 카톡 공유', byDate: '날짜별 오리털', tapDay: '눌러서 그날 보기',
+      settings: '설정', save: '저장', delete: '삭제', close: '닫기', sendKakao: '카톡으로 보내기',
+      aiKeyTitle: '🤖 OpenAI API 키 (보조 기능 · 선택)',
+      gateSub: '매장 비밀번호를 눌러 주세요', gateOff: '인터넷이 없어요 · 이 기기에 저장된 내용만 보여요',
+      gateFoot: '기기마다 한 번만 입력하면 기억해요',
+      offbar: '오프라인 · 저장이 안 될 수 있어요 (인터넷 연결을 확인해 주세요)',
+      delOne: '한 자리 지우기', okAria: '확인',
+      aiKeyNote: '키는 이 기기 브라우저에만 저장돼요. AI 판독을 쓸 때만 사진이 OpenAI로 가고, 쓴 만큼 OpenAI 요금이 나가요.',
+      verNote: '🦆 오리털 계산기 · 드림스튜디오 빈티지 · 헌옷 내수 계산기와 같은 기록을 씁니다.',
+      today: '오늘', items: '건', emptyDay: '이 날짜에 올린 오리털이 없어요 · 무게를 넣고 ＋ 오리털 추가를 눌러 주세요',
+      emptyAll: '아직 올린 오리털이 없어요', todayHint: '오늘 · 여러 번 올려도 여기에 쌓여요',
+      noKg: '무게(kg)를 넣어 주세요', tooBig: '무게가 너무 커요 · kg을 확인해 주세요',
+      noPrice: '오늘 단가(원/kg)를 넣어 주세요', cannotOpen: '사진을 열 수 없어요 (HEIC 사진은 카메라로 다시 찍어 주세요)',
+      photoIn: '사진을 넣었어요 · 숫자를 확인하고 추가를 눌러 주세요',
+      photoFirst: '먼저 저울 사진을 넣어 주세요', noAiKey: '⚙️ 설정에서 OpenAI API 키를 먼저 넣어 주세요',
+      aiNone: '숫자를 못 읽었어요 · 직접 넣어 주세요', aiDone: 'AI가 읽은 무게 ',
+      aiCheck: 'kg · 사진과 꼭 맞춰 봐 주세요',
+      nothing: '비울 내용이 없어요', cleared: '초기화했어요 · 새로 올려 주세요',
+      nothingShare: '공유할 오리털 내역이 없어요', delTitle: '건을 지울까요?', cannotUndo: '지우면 되돌릴 수 없어요.',
+      deleted: '지웠어요', fixed: '고쳤어요', shareCancel: '공유를 취소했어요',
+      shareOpen: '공유 창을 열었어요 · 카톡을 골라 주세요', saving: '올리는 중…',
+      savedLocal: ' (기기에 저장)', kgAbove: '무게는 0보다 크게 넣어 주세요', wrongPin: '비밀번호가 맞지 않아요',
+      restored: '이어서 올리던 내용을 불러왔어요 · 🔄 초기화로 비울 수 있어요',
+      fallbackNote: '이 브라우저는 사진을 바로 공유하지 못해요.<br><b>오리털 카드를 저장</b>하고 <b>문구를 복사</b>해 카톡에 붙여 넣어 주세요.',
+      cardSave: '⬇️ 카드 저장', copyText: '📋 문구 복사', copied: '문구를 복사했어요 ✓ 카톡에 붙여 넣으세요',
+      copyManual: '길게 눌러 직접 복사해 주세요', msgText: '보낼 문구', cardSaved: '오리털 카드를 저장했어요 · 다운로드 폴더',
+      days: '일', countUnit: '건', perKg: '원/kg', noKeySaved: '저장된 키가 없어요',
+      keySaved: 'AI 키를 이 기기에만 저장했어요', keyShort: '키가 너무 짧아요 · 붙여넣기를 확인해 주세요',
+      keyNeed: 'OpenAI API 키를 넣어 주세요', keyDelAsk: '이 기기에 저장한 OpenAI API 키를 지울까요?',
+      keyDeleted: 'AI 키를 지웠어요', keyLocal: '✅ 이 기기 키 저장됨 · 🤖 AI 판독을 쓸 수 있어요',
+      keyShared: '✅ 매장 공용 AI 키 연결됨 · 모든 기기에서 바로 쓸 수 있어요',
+      keyNone: '키를 넣지 않았어요 · AI 판독 없이도 계산은 그대로 돌아요',
+      gateWrong: '비밀번호가 맞지 않아요', a2hsH: '홈 화면에 추가', a2hsX: '닫기',
+      a2hsB: "① 아래 공유(□↑) 누르기 → ② '홈 화면에 추가' 선택",
+      a2hsInApp: "먼저 'Safari로 열기'를 눌러 주세요"
+    },
+    th: {
+      title: 'เครื่องคิดเลขขนเป็ด', tagline: 'รวมตามวัน · ราคาต่อ กก. · แชร์ KakaoTalk',
+      connecting: 'กำลังเชื่อมต่อ', live: 'เรียลไทม์', error: 'ผิดพลาด', offline: 'ออฟไลน์', loading: 'กำลังโหลด',
+      addTitle: 'ลงขนเป็ด', reset: 'รีเซ็ต', date: 'วันที่', priceToday: 'ราคาต่อ กก. วันนี้',
+      wonPerKg: 'วอน/กก.', weight: 'น้ำหนัก', vendor: 'ร้านค้า · โน้ต', memoPh: 'เช่น 2 กระสอบ',
+      camera: '📷 กล้อง', album: '🖼️ อัลบั้ม', aiRead: '🤖 อ่านตัวเลขด้วย AI', reading: '⏳ กำลังอ่าน…',
+      add: 'เพิ่มขนเป็ด', addSub: 'เก็บเข้าวันนี้ทันที',
+      shareToday: 'แชร์ขนเป็ดวันนี้ KakaoTalk', byDate: 'ขนเป็ดตามวัน', tapDay: 'กดเพื่อดูวันนั้น',
+      settings: 'ตั้งค่า', save: 'บันทึก', delete: 'ลบ', close: 'ปิด', sendKakao: 'ส่งทาง KakaoTalk',
+      aiKeyTitle: '🤖 คีย์ OpenAI API (ฟังก์ชันเสริม · ไม่บังคับ)',
+      gateSub: 'กดรหัสผ่านร้าน', gateOff: 'ไม่มีอินเทอร์เน็ต · แสดงเฉพาะข้อมูลในเครื่องนี้',
+      gateFoot: 'ใส่ครั้งเดียวต่อเครื่อง',
+      offbar: 'ออฟไลน์ · อาจบันทึกไม่ได้ (ตรวจสอบอินเทอร์เน็ต)',
+      delOne: 'ลบหนึ่งหลัก', okAria: 'ยืนยัน',
+      aiKeyNote: 'คีย์เก็บในเบราว์เซอร์ของเครื่องนี้เท่านั้น รูปจะส่งไป OpenAI เฉพาะเมื่อใช้ AI และมีค่าใช้จ่ายตามที่ใช้',
+      verNote: '🦆 เครื่องคิดเลขขนเป็ด · Dream Studio Vintage · ใช้ข้อมูลร่วมกับเครื่องคิดเลขผ้าเก่า',
+      today: 'วันนี้', items: 'รายการ', emptyDay: 'ยังไม่มีขนเป็ดของวันนี้ · ใส่น้ำหนักแล้วกด ＋ เพิ่มขนเป็ด',
+      emptyAll: 'ยังไม่มีประวัติขนเป็ด', todayHint: 'วันนี้ · ลงกี่ครั้งก็รวมที่นี่',
+      noKg: 'ใส่น้ำหนัก (kg)', tooBig: 'น้ำหนักมากเกินไป · ตรวจ kg',
+      noPrice: 'ใส่ราคาต่อ กก. ของวันนี้', cannotOpen: 'เปิดรูปไม่ได้ (HEIC ให้ถ่ายด้วยกล้องใหม่)',
+      photoIn: 'ใส่รูปแล้ว · ตรวจตัวเลขแล้วกดเพิ่ม',
+      photoFirst: 'ใส่รูปตาชั่งก่อน', noAiKey: '⚙️ ใส่คีย์ OpenAI ในตั้งค่าก่อน',
+      aiNone: 'อ่านตัวเลขไม่ได้ · กรอกเอง', aiDone: 'AI อ่านน้ำหนัก ',
+      aiCheck: ' กก. · ตรวจกับรูปด้วย',
+      nothing: 'ไม่มีอะไรให้ล้าง', cleared: 'รีเซ็ตแล้ว · เริ่มลงใหม่',
+      nothingShare: 'ไม่มีขนเป็ดให้แชร์', delTitle: 'ลบรายการนี้หรือไม่?', cannotUndo: 'ลบแล้วกู้คืนไม่ได้',
+      deleted: 'ลบแล้ว', fixed: 'แก้แล้ว', shareCancel: 'ยกเลิกการแชร์',
+      shareOpen: 'เปิดหน้าต่างแชร์แล้ว · เลือก KakaoTalk', saving: 'กำลังลง…',
+      savedLocal: ' (บันทึกในเครื่อง)', kgAbove: 'น้ำหนักต้องมากกว่า 0', wrongPin: 'รหัสผ่านไม่ถูกต้อง',
+      restored: 'โหลดงานที่ค้างไว้แล้ว · ล้างได้ที่ 🔄 รีเซ็ต',
+      fallbackNote: 'เบราว์เซอร์นี้แชร์รูปโดยตรงไม่ได้<br><b>บันทึกการ์ด</b>และ<b>คัดลอกข้อความ</b>ไปวางใน KakaoTalk',
+      cardSave: '⬇️ บันทึกการ์ด', copyText: '📋 คัดลอกข้อความ', copied: 'คัดลอกข้อความแล้ว ✓ วางใน KakaoTalk',
+      copyManual: 'กดค้างเพื่อคัดลอกเอง', msgText: 'ข้อความที่จะส่ง', cardSaved: 'บันทึกการ์ดแล้ว · โฟลเดอร์ดาวน์โหลด',
+      days: 'วัน', countUnit: 'รายการ', perKg: 'วอน/กก.', noKeySaved: 'ยังไม่มีคีย์ที่บันทึกไว้',
+      keySaved: 'เก็บคีย์ AI ไว้ในเครื่องนี้เท่านั้น', keyShort: 'คีย์สั้นเกินไป · ตรวจการวาง',
+      keyNeed: 'ใส่คีย์ OpenAI API', keyDelAsk: 'ลบคีย์ OpenAI ที่เก็บในเครื่องนี้หรือไม่?',
+      keyDeleted: 'ลบคีย์ AI แล้ว', keyLocal: '✅ เก็บคีย์ในเครื่องนี้แล้ว · ใช้ AI อ่านได้',
+      keyShared: '✅ เชื่อมต่อคีย์กลางของร้านแล้ว · ทุกเครื่องใช้ได้ทันที',
+      keyNone: 'ยังไม่ได้ใส่คีย์ · ไม่ใช้ AI ก็คำนวณได้เหมือนเดิม',
+      gateWrong: 'รหัสผ่านไม่ถูกต้อง', a2hsH: 'เพิ่มไปยังหน้าจอโฮม', a2hsX: 'ปิด',
+      a2hsB: "กดปุ่มแชร์ (□↑) ด้านล่าง → เลือก 'เพิ่มไปยังหน้าจอโฮม'",
+      a2hsInApp: "กรุณากด 'เปิดใน Safari' ก่อน"
+    },
+    en: {
+      title: 'Duck down calculator', tagline: 'Daily totals · price per kg · KakaoTalk share',
+      connecting: 'Connecting', live: 'Live', error: 'Error', offline: 'Offline', loading: 'Loading',
+      addTitle: 'Add duck down', reset: 'Reset', date: 'Date', priceToday: 'Price per kg (today)',
+      wonPerKg: 'KRW/kg', weight: 'Weight', vendor: 'Vendor · memo', memoPh: 'e.g. 2 sacks',
+      camera: '📷 Camera', album: '🖼️ Album', aiRead: '🤖 Read the number (AI)', reading: '⏳ Reading…',
+      add: 'Add duck down', addSub: 'saved into this date',
+      shareToday: 'Share today’s duck down', byDate: 'Duck down by date', tapDay: 'tap to open that day',
+      settings: 'Settings', save: 'Save', delete: 'Delete', close: 'Close', sendKakao: 'Send via KakaoTalk',
+      aiKeyTitle: '🤖 OpenAI API key (optional helper)',
+      gateSub: 'Enter the store passcode', gateOff: 'No internet · showing only what is saved on this device',
+      gateFoot: 'Enter once per device',
+      offbar: 'Offline · saving may fail (check your connection)',
+      delOne: 'Delete one digit', okAria: 'Confirm',
+      aiKeyNote: 'The key is stored in this browser only. Photos go to OpenAI only when AI reading is used, and you are billed for what is used.',
+      verNote: '🦆 Duck down calculator · Dream Studio Vintage · shares records with the used-clothes calculator.',
+      today: 'Today', items: 'items', emptyDay: 'No duck down for this date · enter a weight and press ＋ Add',
+      emptyAll: 'No duck down records yet', todayHint: 'Today · add as many as you like here',
+      noKg: 'Please enter the weight (kg)', tooBig: 'That weight is too big · check the kg',
+      noPrice: 'Please enter today’s price per kg', cannotOpen: 'Cannot open the photo (re-take HEIC with the camera)',
+      photoIn: 'Photo added · check the number and press Add',
+      photoFirst: 'Please add the scale photo first', noAiKey: '⚙️ Add the OpenAI key in Settings first',
+      aiNone: 'Could not read the number · type it in', aiDone: 'AI read ',
+      aiCheck: ' kg · please check it against the photo',
+      nothing: 'Nothing to clear', cleared: 'Cleared · start a new entry',
+      nothingShare: 'No duck down to share', delTitle: 'Delete this entry?', cannotUndo: 'This cannot be undone.',
+      deleted: 'Deleted', fixed: 'Updated', shareCancel: 'Share cancelled',
+      shareOpen: 'Share sheet opened · choose KakaoTalk', saving: 'Adding…',
+      savedLocal: ' (saved on device)', kgAbove: 'The weight must be above 0', wrongPin: 'Wrong passcode',
+      restored: 'Your unfinished entry is back · clear it with 🔄 Reset',
+      fallbackNote: 'This browser cannot share the photo directly.<br><b>Save the card</b> and <b>copy the text</b>, then paste it into KakaoTalk.',
+      cardSave: '⬇️ Save card', copyText: '📋 Copy text', copied: 'Text copied ✓ paste it into KakaoTalk',
+      copyManual: 'Press and hold to copy', msgText: 'Message to send', cardSaved: 'Card saved · Downloads folder',
+      days: 'days', countUnit: 'items', perKg: 'KRW/kg', noKeySaved: 'No saved key',
+      keySaved: 'The AI key is saved on this device only', keyShort: 'That key is too short · check the paste',
+      keyNeed: 'Please enter the OpenAI API key', keyDelAsk: 'Delete the OpenAI key saved on this device?',
+      keyDeleted: 'AI key deleted', keyLocal: '✅ Key saved on this device · AI reading is available',
+      keyShared: '✅ Store shared AI key connected · works on every device',
+      keyNone: 'No key added · the calculator works the same without AI',
+      gateWrong: 'Wrong passcode', a2hsH: 'Add to Home Screen', a2hsX: 'Close',
+      a2hsB: "① Tap Share (□↑) at the bottom → ② Choose 'Add to Home Screen'",
+      a2hsInApp: "Please tap 'Open in Safari' first"
+    }
+  };
+  var L = 'ko';
+  try { var lv = localStorage.getItem(LS.lang); if (lv === 'th' || lv === 'en' || lv === 'ko') L = lv; } catch (e) {}
+  function T(k) { var d = I18N[L] || I18N.ko; return (d[k] != null) ? d[k] : (I18N.ko[k] != null ? I18N.ko[k] : k); }
+
+  var WD = {
+    ko: ['일', '월', '화', '수', '목', '금', '토'],
+    th: ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'],
+    en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+  };
+  function dateLabel(s) {
+    if (!s) return '';
+    var p = String(s).split('-');
+    if (p.length !== 3) return s;
+    var d = new Date(+p[0], +p[1] - 1, +p[2]);
+    var w = (WD[L] || WD.ko)[d.getDay()];
+    return p[1] + '.' + p[2] + ' (' + w + ')';
+  }
+  function countLbl(n) { return L === 'ko' ? (n + '건') : (n + ' ' + T('countUnit')); }
+
+  function applyLang() {
+    document.documentElement.setAttribute('lang', L === 'ko' ? 'ko' : (L === 'th' ? 'th' : 'en'));
+    document.documentElement.setAttribute('data-lang', L);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-i]'), function (el) {
+      var k = el.getAttribute('data-i');
+      var v = T(k);
+      if (el.textContent !== v) el.textContent = v;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-i-ph]'), function (el) {
+      var v = T(el.getAttribute('data-i-ph'));
+      if (el.getAttribute('placeholder') !== v) el.setAttribute('placeholder', v);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-i-aria]'), function (el) {
+      el.setAttribute('aria-label', T(el.getAttribute('data-i-aria')));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-dlang]'), function (b) {
+      var on = b.getAttribute('data-dlang') === L;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var pi = $('aiKeyStat');
+    if (pi) pi.textContent = aiKeyStatText();
+    paintAiHint();
+    paint();
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-dlang]') : null;
+    if (!b) return;
+    L = b.getAttribute('data-dlang');
+    if (L !== 'th' && L !== 'en') L = 'ko';
+    lsSet(LS.lang, L);
+    applyLang();
+  });
+
+  /* ═══════════════════ 도우미 ═══════════════════ */
+  var toastT = 0;
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(toastT);
+    toastT = setTimeout(function () { t.classList.remove('on'); }, 2600);
+  }
+  function flash(el) {
+    if (!el) return;
+    el.classList.remove('flash');
+    void el.offsetWidth;
+    el.classList.add('flash');
+    setTimeout(function () { el.classList.remove('flash'); }, 760);
+  }
+  function sha256Hex(s) {
+    if (window.crypto && crypto.subtle) {
+      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (b) {
+        return Array.prototype.map.call(new Uint8Array(b), function (x) {
+          return ('0' + x.toString(16)).slice(-2);
+        }).join('');
+      });
+    }
+    return Promise.reject(new Error('no-crypto'));
+  }
+  function deviceId() {
+    var d = lsGet(LS.dev, '');
+    if (!d) { d = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); lsSet(LS.dev, d); }
+    return d;
+  }
+  function dataURLToBlob(dataURL) {
+    var parts = String(dataURL).split(',');
+    var mime = (parts[0].match(/:(.*?);/) || [, 'image/jpeg'])[1];
+    var bin = atob(parts[1] || '');
+    var u8 = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return new Blob([u8], { type: mime });
+  }
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return legacyCopy(text); });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  /* ── IndexedDB (건별 저울 사진을 기기에 남겨 둔다) ── */
+  var idbP = null;
+  function idbOpen() {
+    if (!window.indexedDB) return Promise.reject(new Error('no-idb'));
+    if (idbP) return idbP;
+    idbP = new Promise(function (res, rej) {
+      var rq = indexedDB.open(IDB_NAME, 1);
+      rq.onupgradeneeded = function () {
+        var d = rq.result;
+        if (!d.objectStoreNames.contains(IDB_STORE)) d.createObjectStore(IDB_STORE);
+      };
+      rq.onsuccess = function () { res(rq.result); };
+      rq.onerror = function () { rej(rq.error || new Error('idb')); };
+    });
+    return idbP;
+  }
+  function idbPut(key, val) {
+    return idbOpen().then(function (db) {
+      return new Promise(function (res, rej) {
+        var tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(val, key);
+        tx.oncomplete = function () { res(true); };
+        tx.onerror = function () { rej(tx.error); };
+      });
+    }).catch(function () {});
+  }
+  function idbDel(key) {
+    return idbOpen().then(function (db) {
+      return new Promise(function (res) {
+        var tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).delete(key);
+        tx.oncomplete = function () { res(true); };
+        tx.onerror = function () { res(false); };
+      });
+    }).catch(function () {});
+  }
+  function idbPairs() {
+    return idbOpen().then(function (db) {
+      return new Promise(function (res, rej) {
+        var tx = db.transaction(IDB_STORE, 'readonly'), st = tx.objectStore(IDB_STORE);
+        var ks = st.getAllKeys(), vs = st.getAll();
+        tx.oncomplete = function () {
+          var out = [], kk = ks.result || [], vv = vs.result || [];
+          for (var i = 0; i < kk.length; i++) out.push([String(kk[i]), vv[i]]);
+          res(out);
+        };
+        tx.onerror = function () { rej(tx.error); };
+      });
+    });
+  }
+
+  /* ═══════════════════ 기기 저장소 (단가·그날 기록) ═══════════════════ */
+  var DK = { date: '', price: DEF_PRICE, items: [], pending: null, busy: false, priceTouched: false, unsub: [] };
+
+  function store() {
+    var o = null;
+    try { o = JSON.parse(lsGet(LS.store, '') || 'null'); } catch (e) {}
+    if (!o || typeof o !== 'object') o = {};
+    if (!o.prices || typeof o.prices !== 'object') o.prices = {};
+    if (!o.days || typeof o.days !== 'object') o.days = {};
+    return o;
+  }
+  function storeSet(o) { lsSet(LS.store, JSON.stringify(o)); }
+  function priceSaved(date) {
+    var o = store(), p = o.prices[date];
+    return (p != null && isFinite(p) && +p >= 0) ? +p : null;
+  }
+  function priceRemember(date, price) { var o = store(); o.prices[date] = price; storeSet(o); }
+  function lastPrice() {
+    var o = store(), best = '', p = DEF_PRICE;
+    Object.keys(o.prices).forEach(function (d) {
+      var v = +o.prices[d];
+      if (isFinite(v) && v > 0 && d > best) { best = d; p = v; }
+    });
+    return p;
+  }
+  function itemsOf(date) { var o = store(), a = o.days[date]; return Array.isArray(a) ? a : []; }
+  function itemsSave(date, arr) { var o = store(); o.days[date] = arr; storeSet(o); }
+  function itemSave(date, item) {
+    var arr = itemsOf(date).slice(), hit = -1;
+    for (var i = 0; i < arr.length; i++) if (arr[i].id === item.id) { hit = i; break; }
+    if (hit >= 0) arr[hit] = item; else arr.push(item);
+    arr.sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); });
+    itemsSave(date, arr);
+    return arr;
+  }
+  function findItem(id) {
+    for (var i = 0; i < DK.items.length; i++) if (DK.items[i].id === id) return DK.items[i];
+    return null;
+  }
+  function total(items) {
+    var kg = 0;
+    (items || []).forEach(function (it) { var v = +it.kg || 0; if (v > 0) kg += v; });
+    kg = r3(kg);
+    return { n: (items || []).length, kg: kg, amount: Math.round(kg * (DK.price || 0)) };
+  }
+  function photoKey(date, id) { return 'duck|' + date + '|' + id; }
+
+  /* ═══════════════════ 그리기 ═══════════════════ */
+  function paint() {
+    if (!$('dkDate')) return;
+    if (DK.date) $('dkDate').value = DK.date;
+    if (document.activeElement !== $('dkPrice') && DK.price >= 0) $('dkPrice').value = String(DK.price);
+    var t = total(DK.items);
+    $('dkDateLbl').textContent = (DK.date === todayStr() ? T('today') + ' · ' : '') + (dateLabel(DK.date) || DK.date);
+    $('dkCount').textContent = countLbl(t.n);
+    $('dkTotalKg').textContent = fmtKg(t.kg);
+    $('dkPriceLbl').textContent = fmtMoney(DK.price);
+    var amt = $('dkAmount');
+    amt.textContent = fmtMoney(t.amount) + (L === 'ko' ? '원' : (L === 'th' ? ' วอน' : ' KRW'));
+    amt.classList.toggle('dim', !(t.n > 0));
+    $('dkShare').classList.toggle('need', !(t.n > 0));
+    $('dkHint').textContent = (DK.date === todayStr()) ? T('todayHint') : '';
+    var host = $('dkItems');
+    if (!host.dataset.busy) {
+      if (!t.n) {
+        host.innerHTML = '<div class="dk-empty">' + esc(T('emptyDay')) + '</div>';
+      } else {
+        host.innerHTML = DK.items.map(function (it, i) {
+          var kg = +it.kg || 0;
+          return '<div class="dkrow" data-id="' + esc(it.id) + '">' +
+            '<div class="th">' + (it.data ? '<img src="' + it.data + '" alt="' + esc(T('weight')) + ' ' + (i + 1) + '">' : '⚖️') + '</div>' +
+            '<div class="mid">' +
+            '<div class="l1"><input class="kg" type="number" inputmode="decimal" step="any" min="0" value="' + esc(String(kg || '')) + '" data-kg="' + esc(it.id) + '" aria-label="' + esc(T('weight')) + ' kg"><span class="u">kg</span>' +
+            '<span class="amt">' + fmtMoney(Math.round(kg * (DK.price || 0))) + (L === 'ko' ? '원' : '') + '</span></div>' +
+            '<input class="memo" type="text" maxlength="60" value="' + esc(it.memo || '') + '" data-memo="' + esc(it.id) + '" placeholder="' + esc(T('vendor')) + '" aria-label="' + esc(T('vendor')) + '">' +
+            '</div>' +
+            '<button type="button" class="del" data-del="' + esc(it.id) + '" aria-label="' + esc(T('delete')) + '">🗑</button>' +
+            '</div>';
+        }).join('');
+      }
+    }
+    paintDays();
+  }
+
+  function paintDays() {
+    var o = store();
+    var dates = Object.keys(o.days).filter(function (d) { return (o.days[d] || []).length > 0; });
+    dates.sort(function (a, b) { return a < b ? 1 : -1; });
+    var host = $('dkDays');
+    if (!dates.length) { host.innerHTML = '<div class="dk-empty" style="color:#858b96">' + esc(T('emptyAll')) + '</div>'; return; }
+    host.innerHTML = dates.slice(0, 30).map(function (d) {
+      var items = o.days[d] || [], kg = 0;
+      items.forEach(function (it) { var v = +it.kg || 0; if (v > 0) kg += v; });
+      kg = r3(kg);
+      var p = (+o.prices[d] >= 0) ? +o.prices[d] : DEF_PRICE;
+      return '<button type="button" class="dkday' + (d === DK.date ? ' on' : '') + '" data-day="' + esc(d) + '">' +
+        '<span class="d">' + esc(dateLabel(d) || d) + '</span><span class="n">' + countLbl(items.length) + '</span>' +
+        '<span class="k">' + fmtKg(kg) + 'kg · ' + fmtMoney(p) + '</span>' +
+        '<span class="a">' + fmtMoney(Math.round(kg * p)) + (L === 'ko' ? '원' : '') + '</span></button>';
+    }).join('');
+  }
+
+  function paintPending() {
+    var has = !!(DK.pending && DK.pending.dataURL);
+    $('dkPrev').hidden = !has;
+    if (has) $('dkPrevImg').src = DK.pending.dataURL;
+    else $('dkPrevImg').removeAttribute('src');
+  }
+
+  /* ── 사진 넣기 ── */
+  function loadImageFromFile(file) {
+    return new Promise(function (res, rej) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () { URL.revokeObjectURL(url); res(img); };
+      img.onerror = function () { URL.revokeObjectURL(url); rej(new Error('decode')); };
+      img.src = url;
+    });
+  }
+  function compressPhoto(file, maxEdge, quality) {
+    return loadImageFromFile(file).then(function (img) {
+      var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+      if (!w || !h) throw new Error('decode');
+      var edge = maxEdge, q = quality, out = null;
+      for (var attempt = 0; attempt < 6; attempt++) {
+        var sw = w, sh = h, m = Math.max(w, h);
+        if (m > edge) { var k = edge / m; sw = Math.round(w * k); sh = Math.round(h * k); }
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, sw); c.height = Math.max(1, sh);
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        out = { dataURL: c.toDataURL('image/jpeg', q), w: c.width, h: c.height };
+        if (out.dataURL.length <= 760000) break;
+        if (q > 0.5) q = Math.max(0.5, q - 0.08);
+        else edge = Math.max(480, Math.round(edge * 0.8));
+      }
+      out.bytes = Math.round((out.dataURL.length - 23) * 0.75);
+      return out;
+    });
+  }
+  function photoIn(fileList) {
+    var f = fileList && fileList[0];
+    if (!f) return;
+    compressPhoto(f, 1000, 0.78).then(function (p) {
+      p.name = (f.name || 'duck').replace(/[^\w.\-가-힣]+/g, '_');
+      DK.pending = p;
+      paintPending();
+      draftSave();
+      toast(T('photoIn'));
+    }).catch(function () { toast(T('cannotOpen')); });
+  }
+  $('dkCam').addEventListener('click', function () { $('dkFileCam').click(); });
+  $('dkAlbum').addEventListener('click', function () { $('dkFileAlbum').click(); });
+  $('dkFileCam').addEventListener('change', function (e) { photoIn(e.target.files); e.target.value = ''; });
+  $('dkFileAlbum').addEventListener('change', function (e) { photoIn(e.target.files); e.target.value = ''; });
+  $('dkPrevX').addEventListener('click', function () { DK.pending = null; paintPending(); draftSave(); });
+
+  /* ═══════════════════ AI 판독 (선택) ═══════════════════ */
+  var AI = {
+    url: 'https://api.openai.com/v1/chat/completions',
+    model: 'gpt-4o-mini', maxTokens: 100,
+    sys: 'You read the kilogram number on a digital weighing scale (7-segment LED display) in the photo. ' +
+      'The photo may be rotated 90, 180 or 270 degrees, so look at it in every orientation. ' +
+      'Return ONLY compact JSON: {"kg": <number>} with the kg value including decimals as displayed. ' +
+      'If no scale number is readable, return {"kg": null}. Never guess. No other text.'
+  };
+  function aiKey() {
+    return String(lsGet(LS.aiKey, '') || lsGet('dn_openai_key', '') || (CL && CL.sharedAiKey) || '').trim();
+  }
+  function aiKeyStatText() {
+    if (String(lsGet(LS.aiKey, '') || '').trim() || String(lsGet('dn_openai_key', '') || '').trim()) return T('keyLocal');
+    if (String((CL && CL.sharedAiKey) || '').trim()) return T('keyShared');
+    return T('keyNone');
+  }
+  function paintAiHint() {
+    var st = $('aiKeyStat');
+    if (!st) return;
+    var has = !!aiKey();
+    st.className = 'keystat' + (has ? ' on' : '');
+    st.textContent = aiKeyStatText();
+    $('aiKeyDel').disabled = !String(lsGet(LS.aiKey, '') || '').trim();
+    $('aiKeyIn').value = '';
+  }
+  $('aiKeySave').addEventListener('click', function () {
+    var v = ($('aiKeyIn').value || '').replace(/\s+/g, '').replace(/^Bearer/i, '');
+    if (!v) { toast(T('keyNeed')); $('aiKeyIn').focus(); return; }
+    if (v.length < 20) { toast(T('keyShort')); $('aiKeyIn').focus(); return; }
+    lsSet(LS.aiKey, v);
+    paintAiHint();
+    $('cfgBox').open = false;
+    toast(T('keySaved'));
+  });
+  $('aiKeyIn').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); $('aiKeySave').click(); }
+  });
+  $('aiKeyDel').addEventListener('click', function () {
+    if (!aiKey()) { toast(T('noKeySaved')); return; }
+    if (!confirm(T('keyDelAsk'))) return;
+    lsDel(LS.aiKey);
+    paintAiHint();
+    toast(T('keyDeleted'));
+  });
+  function aiParseKg(text) {
+    var s = String(text == null ? '' : text).replace(/```json/gi, '').replace(/```/g, '').trim();
+    if (!s) return null;
+    try {
+      var o = JSON.parse(s);
+      if (o && typeof o === 'object') { var v = parseFloat(o.kg); return isFinite(v) ? v : null; }
+    } catch (e) {}
+    var m = s.match(/-?\d+(?:\.\d+)?/);
+    if (!m) return null;
+    var f = parseFloat(m[0]);
+    return isFinite(f) ? f : null;
+  }
+  function aiReadOne(dataURL) {
+    return fetch(AI.url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + aiKey() },
+      body: JSON.stringify({
+        model: AI.model, max_tokens: AI.maxTokens, temperature: 0,
+        messages: [
+          { role: 'system', content: AI.sys },
+          { role: 'user', content: [
+            { type: 'text', text: '이 전자저울 사진의 kg 숫자만 읽어서 JSON으로만 답해 주세요.' },
+            { type: 'image_url', image_url: { url: dataURL, detail: 'high' } }
+          ] }
+        ]
+      })
+    }).then(function (res) {
+      return res.text().then(function (t) {
+        var data = null;
+        try { data = JSON.parse(t); } catch (e) {}
+        if (!res.ok) {
+          var em = (data && data.error && data.error.message) || ('HTTP ' + res.status);
+          var err = new Error(em); err.status = res.status; throw err;
+        }
+        var c = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+        return aiParseKg(c);
+      });
+    });
+  }
+  $('dkAi').addEventListener('click', function () {
+    if (!DK.pending) { toast(T('photoFirst')); return; }
+    if (!aiKey()) {
+      toast(T('noAiKey'));
+      $('cfgBox').open = true;
+      try { $('cfgBox').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+      return;
+    }
+    var btn = $('dkAi');
+    btn.disabled = true; btn.textContent = T('reading');
+    aiReadOne(DK.pending.dataURL).then(function (kg) {
+      if (kg && kg > 0 && kg < 100000) {
+        $('dkKg').value = String(r3(kg));
+        flash($('dkKg'));
+        draftSave();
+        toast(T('aiDone') + fmtKg(kg) + T('aiCheck'));
+      } else {
+        toast(T('aiNone'));
+      }
+    }).catch(function (e) {
+      var s = String((e && e.message) || '').slice(0, 70);
+      if (e && e.status === 401) toast('OpenAI 키가 맞지 않아요 · ⚙️ 설정에서 다시 넣어 주세요');
+      else if (e && e.status === 429) toast('OpenAI 사용 한도·잔액을 확인해 주세요');
+      else toast('AI 판독에 실패했어요 · 인터넷 연결을 확인해 주세요');
+      if (s) console.warn('[ai]', s);
+    }).then(function () {
+      btn.disabled = false; btn.textContent = T('aiRead');
+    });
+  });
+
+  /* ═══════════════════ 클라우드 (Firestore — 내수 계산기와 같은 자리) ═══════════════════ */
+  var CL = { fs: null, db: null, on: false, pinHash: '', cfgRef: null, uid: '', offline: false, sharedAiKey: '' };
+
+  function setCloud(st, text) {
+    var c = $('cloud');
+    c.className = 'cloud ' + st;
+    $('cloudText').textContent = text;
+  }
+  function bootCloud() {
+    setCloud('boot', T('connecting'));
+    return Promise.all([
+      import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+      import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+      import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+    ]).then(function (m) {
+      var appMod = m[0], authMod = m[1], fsMod = m[2];
+      var app = (appMod.getApps && appMod.getApps().length) ? appMod.getApp() : appMod.initializeApp(FB_CONF);
+      CL.fs = fsMod;
+      CL.db = fsMod.getFirestore(app);
+      var auth = authMod.getAuth(app);
+      var signed = auth.currentUser ? Promise.resolve(auth.currentUser)
+        : authMod.signInAnonymously(auth).then(function (c) { return c.user; });
+      return signed.then(function (u) {
+        CL.uid = (u && u.uid) || '';
+        CL.cfgRef = fsMod.doc.apply(null, [CL.db].concat(SHOP, ['config', 'main']));
+        /* 비밀번호 해시는 읽기만 한다 (읽기가 막히면 이 기기에 기억해 둔 해시로 잠금을 연다).
+           읽기가 실패했는데 기본 비밀번호를 새로 쓰면 매장 비밀번호를 되돌려 버리므로,
+           '문서가 정말 없을 때'에만 기본값(1515)을 만든다. */
+        return fsMod.getDoc(CL.cfgRef).then(function (snap) {
+          var exists = !!(snap && snap.exists && snap.exists());
+          var cfg = exists ? snap.data() : null;
+          if (exists && cfg && cfg.pinHash) {
+            CL.pinHash = cfg.pinHash;
+            lsSet(LS.pinLocal, CL.pinHash);
+            return null;
+          }
+          if (exists) return null;                    /* 문서는 있는데 해시가 비어 있다 — 건드리지 않는다 */
+          return sha256Hex('dn:1515').then(function (h) {
+            return fsMod.setDoc(CL.cfgRef, { pinHash: h, createdAt: Date.now(), note: '드림 매장 비밀번호 (내수·오리털 공용)' }, { merge: true })
+              .catch(function () {}).then(function () {
+                CL.pinHash = h; lsSet(LS.pinLocal, h); lsSet(LS.pinlen, '4');
+              });
+          });
+        }).catch(function (e) { console.warn('[pin]', e && e.message); });
+      });
+    });
+  }
+  function loadSharedAiKey() {
+    var fs = CL.fs;
+    if (!fs || !CL.db) return Promise.resolve();
+    return fs.getDoc(fs.doc(CL.db, 'shops', 'common', 'config', 'openai')).then(function (s) {
+      if (s && s.exists && s.exists()) {
+        CL.sharedAiKey = (s.data() || {}).apiKey || '';
+        paintAiHint();
+      }
+    }).catch(function () {});
+  }
+
+  /* ── 그날 기록 올리기 ── */
+  function pushItem(date, item, pend) {
+    var fs = CL.fs, db = CL.db;
+    if (!fs || !db || !CL.uid) return Promise.resolve(false);
+    var col = fs.collection.apply(null, [db].concat(SHOP, ['duckdays', date, 'items']));
+    var doc = {
+      kg: item.kg, memo: item.memo || '', price: item.price || 0,
+      createdAt: item.createdAt || Date.now(), updatedAt: Date.now(), by: CL.uid || ''
+    };
+    if (pend) {
+      doc.data = pend.dataURL; doc.w = pend.w || 0; doc.h = pend.h || 0;
+      doc.bytes = pend.bytes || 0; doc.name = pend.name || '';
+    }
+    return fs.setDoc(fs.doc(col, item.id), doc, { merge: true }).then(function () { return true; });
+  }
+  function pushDay(date) {
+    var fs = CL.fs, db = CL.db;
+    if (!fs || !db || !CL.uid) return Promise.resolve(false);
+    var items = itemsOf(date), kg = 0;
+    items.forEach(function (it) { var v = +it.kg || 0; if (v > 0) kg += v; });
+    kg = r3(kg);
+    var p = priceSaved(date);
+    if (p == null) p = (date === DK.date) ? DK.price : DEF_PRICE;
+    return fs.setDoc(fs.doc.apply(null, [db].concat(SHOP, ['duckdays', date])), {
+      date: date, price: p, count: items.length, totalKg: kg, totalAmount: Math.round(kg * p),
+      updatedAt: Date.now(), by: CL.uid || ''
+    }, { merge: true }).then(function () { return true; });
+  }
+  function deleteItemDoc(date, id) {
+    var fs = CL.fs, db = CL.db;
+    if (!fs || !db || !CL.uid) return Promise.resolve(false);
+    var col = fs.collection.apply(null, [db].concat(SHOP, ['duckdays', date, 'items']));
+    return fs.deleteDoc(fs.doc(col, id)).then(function () { return true; });
+  }
+
+  /* ── 그날 기록 받기 (실시간) ── */
+  function unlisten() {
+    (DK.unsub || []).forEach(function (u) { try { u(); } catch (e) {} });
+    DK.unsub = [];
+  }
+  function mergeServer(date, srv) {
+    /* 클라우드 목록과 이 기기 기록을 합친다.
+       · 클라우드에 있는 건(synced)이 서버 목록에 없으면 다른 기기에서 지운 것 → 여기서도 지운다
+       · 아직 안 올라간 건(synced 아님)은 남긴다 */
+    var local = itemsOf(date), map = {}, onSrv = {}, jobs = [];
+    local.forEach(function (it) { map[it.id] = it; });
+    srv.forEach(function (s) {
+      onSrv[s.id] = true;
+      var it = map[s.id] || { id: s.id, createdAt: s.createdAt || 0 };
+      it.kg = +s.kg || 0;
+      it.memo = s.memo || '';
+      it.price = +s.price || 0;
+      it.createdAt = s.createdAt || it.createdAt;
+      it.synced = true;
+      if (s.data && !it.data) {
+        it.data = s.data;
+        jobs.push(idbPut(photoKey(date, s.id), { data: s.data, w: s.w || 0, h: s.h || 0, bytes: s.bytes || 0, name: s.name || '' }));
+      }
+      map[s.id] = it;
+    });
+    Object.keys(map).forEach(function (id) {
+      if (map[id].synced && !onSrv[id]) {
+        delete map[id];
+        jobs.push(idbDel(photoKey(date, id)));
+      }
+    });
+    var merged = Object.keys(map).map(function (k) { return map[k]; });
+    merged.sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); });
+    itemsSave(date, merged);
+    if (DK.date === date) {
+      var editing = document.activeElement && document.activeElement.closest && document.activeElement.closest('#dkItems');
+      if (!editing) { DK.items = merged; paint(); }
+      else { DK.items = merged; }
+    }
+    return Promise.all(jobs || []);
+  }
+  function openDay(date) {
+    var d = (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) ? date : (DK.date || todayStr());
+    DK.date = d;
+    DK.priceTouched = false;
+    var saved = priceSaved(d);
+    DK.price = (saved == null) ? lastPrice() : saved;
+    DK.items = itemsOf(d);
+    paint();
+    photosLocal(d);
+    unlisten();
+    if (!(CL.fs && CL.db && CL.uid)) return;
+    /* 오프라인에서 올렸던 건을 연결되면 올려 준다 */
+    DK.items.filter(function (it) { return !it.synced; }).forEach(function (it) {
+      pushItem(d, it, it.data ? { dataURL: it.data, w: it.w || 0, h: it.h || 0, bytes: it.bytes || 0, name: it.name || '' } : null)
+        .then(function () {
+          it.synced = true;
+          if (DK.date === d) DK.items = itemSave(d, it);
+          return pushDay(d);
+        }).catch(function () {});
+    });
+    var fs = CL.fs, db = CL.db;
+    var dayRef = fs.doc.apply(null, [db].concat(SHOP, ['duckdays', d]));
+    var col = fs.collection.apply(null, [db].concat(SHOP, ['duckdays', d, 'items']));
+    /* 그날 단가 — 클라우드에 값이 있으면 따라간다 (화면에서 방금 고친 게 아니면) */
+    DK.unsub.push(fs.onSnapshot(dayRef, function (snap) {
+      if (!snap || !snap.exists || !snap.exists()) return;
+      var day = snap.data() || {};
+      if (day.price != null && isFinite(day.price) && +day.price >= 0) {
+        if (priceSaved(d) == null) priceRemember(d, +day.price);
+        if (DK.date === d && !DK.priceTouched && +day.price > 0 && +day.price !== DK.price) {
+          DK.price = +day.price;
+          priceRemember(d, +day.price);
+          paint();
+        }
+      }
+    }, function (e) { console.warn('[day]', e && e.message); setCloud('err', T('error')); }));
+    DK.unsub.push(fs.onSnapshot(col, function (qs) {
+      var srv = [];
+      qs.forEach(function (doc) { var o = doc.data() || {}; o.id = doc.id; srv.push(o); });
+      mergeServer(d, srv);
+      setCloud('live', T('live'));
+      $('offbar').hidden = true;
+    }, function (e) {
+      console.warn('[items]', e && e.message);
+      setCloud('err', T('error'));
+      $('offbar').hidden = false;
+    }));
+  }
+  function photosLocal(date) {
+    return idbPairs().then(function (rows) {
+      if (DK.date !== date) return;
+      var pre = 'duck|' + date + '|', map = {}, changed = false;
+      rows.forEach(function (kv) {
+        if (kv[0].indexOf(pre) !== 0) return;
+        if (kv[1] && kv[1].data) map[kv[0].slice(pre.length)] = kv[1].data;
+      });
+      DK.items.forEach(function (it) { if (!it.data && map[it.id]) { it.data = map[it.id]; changed = true; } });
+      if (changed) paint();
+    }).catch(function () {});
+  }
+
+  /* ── 날짜·단가·추가 ── */
+  $('dkDate').addEventListener('change', function () {
+    var d = $('dkDate').value;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { $('dkDate').value = DK.date; return; }
+    openDay(d);
+  });
+  $('dkPrice').addEventListener('input', function () {
+    var p = num($('dkPrice').value);
+    if (p < 0) p = 0;
+    DK.price = p;
+    DK.priceTouched = true;
+    paint();
+    draftSave();
+  });
+  $('dkPrice').addEventListener('change', function () {
+    var p = num($('dkPrice').value);
+    if (!(p > 0)) { $('dkPrice').value = String(DK.price); return; }
+    DK.price = p;
+    DK.priceTouched = true;
+    priceRemember(DK.date, p);
+    paint();
+    draftSave();
+    if (CL.fs && CL.db && CL.uid) pushDay(DK.date).catch(function () {});
+  });
+  ['dkKg', 'dkMemo'].forEach(function (id) {
+    $(id).addEventListener('input', draftSave);
+  });
+  $('dkKg').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); $('dkAdd').click(); }
+  });
+  $('dkAdd').addEventListener('click', addItem);
+
+  function addItem() {
+    if (DK.busy) return;
+    var kg = num($('dkKg').value);
+    if (!(kg > 0)) { toast(T('noKg')); flash($('dkKg')); $('dkKg').focus(); return; }
+    if (kg > 100000) { toast(T('tooBig')); flash($('dkKg')); return; }
+    var price = num($('dkPrice').value);
+    if (!(price > 0)) { toast(T('noPrice')); flash($('dkPrice')); $('dkPrice').focus(); return; }
+    DK.price = price;
+    priceRemember(DK.date, price);
+    var memo = ($('dkMemo').value || '').trim().replace(/\s+/g, ' ');
+    var id = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    var item = { id: id, kg: r3(kg), memo: memo, price: price, createdAt: Date.now(), hasPhoto: !!DK.pending };
+    var pend = DK.pending;
+    DK.busy = true;
+    $('dkAdd').disabled = true;
+    var date = DK.date;
+    if (pend) item.data = pend.dataURL;
+    var localP = pend
+      ? idbPut(photoKey(date, id), { data: pend.dataURL, w: pend.w || 0, h: pend.h || 0, bytes: pend.bytes || 0, name: pend.name || '' })
+      : Promise.resolve();
+    localP.then(function () {
+      DK.items = itemSave(date, item);
+      DK.pending = null;
+      paintPending();
+      $('dkKg').value = '';
+      $('dkMemo').value = '';
+      paint();
+      draftSave();
+      var done = function (cloudOk) {
+        DK.busy = false;
+        $('dkAdd').disabled = false;
+        toast('🦆 ' + fmtKg(kg) + 'kg · ' + fmtMoney(Math.round(kg * price)) + (L === 'ko' ? '원' : '') + (cloudOk ? '' : T('savedLocal')));
+      };
+      if (!(CL.fs && CL.db && CL.uid)) { done(false); return; }
+      pushItem(date, item, pend).then(function () {
+        item.synced = true;
+        if (DK.date === date) DK.items = itemSave(date, item);
+        return pushDay(date);
+      }).then(function () { done(true); })
+        .catch(function (e) { console.warn('[push]', e); done(false); });
+    }).catch(function (e) {
+      console.warn('[add]', e);
+      DK.busy = false;
+      $('dkAdd').disabled = false;
+      toast('올리지 못했어요 · 다시 시도해 주세요');
+    });
+  }
+
+  /* ── 건 수정 · 삭제 ── */
+  function editItem(id, patch) {
+    var it = findItem(id);
+    if (!it) return;
+    if ('kg' in patch) {
+      var v = +patch.kg;
+      if (!(v > 0)) { toast(T('kgAbove')); paint(); return; }
+      it.kg = r3(v);
+    }
+    if ('memo' in patch) it.memo = patch.memo;
+    it.updatedAt = Date.now();
+    DK.items = itemSave(DK.date, it);
+    paint();
+    if (CL.fs && CL.db && CL.uid) {
+      pushItem(DK.date, it, null).then(function () {
+        it.synced = true;
+        if (DK.date) DK.items = itemSave(DK.date, it);
+        return pushDay(DK.date);
+      }).catch(function () {});
+    }
+    toast(T('fixed') + ' · ' + fmtKg(+it.kg || 0) + 'kg');
+  }
+  function removeItem(id) {
+    var it = findItem(id);
+    if (!it) return;
+    if (!confirm('🦆 ' + fmtKg(+it.kg || 0) + 'kg — ' + T('delTitle') + '\n' + T('cannotUndo'))) return;
+    var date = DK.date;
+    DK.items = DK.items.filter(function (x) { return x.id !== id; });
+    itemsSave(date, itemsOf(date).filter(function (x) { return x.id !== id; }));
+    idbDel(photoKey(date, id));
+    paint();
+    if (CL.fs && CL.db && CL.uid) {
+      deleteItemDoc(date, id).then(function () { return pushDay(date); }).catch(function () {});
+    }
+    toast(T('deleted'));
+  }
+  $('dkItems').addEventListener('change', function (e) {
+    var kgIn = e.target.closest('[data-kg]');
+    if (kgIn) { editItem(kgIn.getAttribute('data-kg'), { kg: num(kgIn.value) }); return; }
+    var memoIn = e.target.closest('[data-memo]');
+    if (memoIn) { editItem(memoIn.getAttribute('data-memo'), { memo: (memoIn.value || '').trim() }); }
+  });
+  $('dkItems').addEventListener('click', function (e) {
+    var del = e.target.closest('[data-del]');
+    if (del) { removeItem(del.getAttribute('data-del')); return; }
+    var th = e.target.closest('.th');
+    if (!th) return;
+    var row = th.closest('.dkrow');
+    var it = row ? findItem(row.getAttribute('data-id')) : null;
+    if (it && it.data) {
+      var i = DK.items.indexOf(it);
+      openLb(it.data, (i + 1) + ' / ' + DK.items.length);
+    }
+  });
+  $('dkDays').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-day]');
+    if (b) openDay(b.getAttribute('data-day'));
+  });
+  function openLb(src, label) {
+    $('lbImg').src = src;
+    $('lbN').textContent = label || '';
+    $('lb').hidden = false;
+  }
+  $('lbX').addEventListener('click', function () { $('lb').hidden = true; $('lbImg').src = ''; });
+  $('lb').addEventListener('click', function (e) {
+    if (e.target === $('lb')) { $('lb').hidden = true; $('lbImg').src = ''; }
+  });
+
+  /* ── 초기화 (입력 중인 것만 비운다 · 저장된 기록은 그대로) ── */
+  $('btnResetAll').addEventListener('click', function () {
+    if (DK.busy) return;
+    var any = !!($('dkKg').value || '').trim() || !!($('dkMemo').value || '').trim() || !!DK.pending;
+    if (!any) { toast(T('nothing')); return; }
+    if (!confirm(T('nothing') === '' ? '' : '입력한 무게·메모·사진을 지울까요?\n' + T('cannotUndo'))) return;
+    $('dkKg').value = '';
+    $('dkMemo').value = '';
+    DK.pending = null;
+    paintPending();
+    draftSave();
+    toast(T('cleared'));
+  });
+
+  /* ═══════════════════ 카톡 공유 ═══════════════════ */
+  function shareText() {
+    var t = total(DK.items);
+    var won = function (n) { return fmtMoney(n) + (L === 'ko' ? '원' : (L === 'th' ? ' วอน' : ' KRW')); };
+    var Ls = [];
+    Ls.push('[🦆 ' + (L === 'ko' ? '오리털 정산' : (L === 'th' ? 'สรุปขนเป็ด' : 'Duck down')) + ']');
+    Ls.push((dateLabel(DK.date) || DK.date) + ' · ' + countLbl(t.n));
+    Ls.push((L === 'ko' ? '총 ' : (L === 'th' ? 'รวม ' : 'Total ')) + fmtKg(t.kg) + 'kg × ' + fmtMoney(DK.price) + T('wonPerKg') + ' = ' + won(t.amount));
+    DK.items.forEach(function (it) {
+      var mm = String(it.memo || '').trim();
+      Ls.push('· ' + fmtKg(+it.kg || 0) + 'kg' + (mm ? ' — ' + mm : ''));
+    });
+    Ls.push(APP_URL + '?duck=' + DK.date);
+    return Ls.join('\n');
+  }
+  function rr(c, X, Y, W, H, R) {
+    c.beginPath(); c.moveTo(X + R, Y);
+    c.arcTo(X + W, Y, X + W, Y + H, R); c.arcTo(X + W, Y + H, X, Y + H, R);
+    c.arcTo(X, Y + H, X, Y, R); c.arcTo(X, Y, X + W, Y, R); c.closePath();
+  }
+  function card() {
+    var W = 1080, PAD = 64;
+    var t = total(DK.items);
+    var tmp = document.createElement('canvas');
+    tmp.width = W; tmp.height = 1400 + DK.items.length * 76;
+    var c = tmp.getContext('2d');
+    var FONT = '"Pretendard", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif';
+    c.fillStyle = '#f4f2ee'; c.fillRect(0, 0, W, tmp.height);
+    var grad = c.createLinearGradient(0, 0, W, 220);
+    grad.addColorStop(0, '#17181d'); grad.addColorStop(1, '#3a2f16');
+    c.fillStyle = grad; c.fillRect(0, 0, W, 214);
+    c.fillStyle = '#f6e3b6'; c.font = '900 48px ' + FONT;
+    c.fillText('🦆 ' + (L === 'ko' ? '오리털 정산' : (L === 'th' ? 'สรุปขนเป็ด' : 'Duck down')), PAD, 88);
+    c.font = '700 28px ' + FONT; c.fillStyle = 'rgba(255,255,255,.82)'; c.textAlign = 'right';
+    c.fillText(dateLabel(DK.date) || DK.date, W - PAD, 88); c.textAlign = 'left';
+    c.font = '700 24px ' + FONT; c.fillStyle = 'rgba(246,227,182,.72)';
+    c.fillText('드림스튜디오 · ' + countLbl(t.n), PAD, 156);
+
+    var y = 214 + 40;
+    c.save();
+    c.shadowColor = 'rgba(16,16,20,.10)'; c.shadowBlur = 24; c.shadowOffsetY = 8;
+    c.fillStyle = '#fff'; rr(c, PAD, y, W - PAD * 2, 172, 26); c.fill();
+    c.restore();
+    c.fillStyle = '#8d8f96'; c.font = '800 26px ' + FONT;
+    c.fillText(L === 'ko' ? '정산 금액' : (L === 'th' ? 'ยอดรวม' : 'Amount'), PAD + 40, y + 50);
+    c.fillStyle = '#7a5310'; c.font = '900 80px ' + FONT;
+    c.fillText(fmtMoney(t.amount) + (L === 'ko' ? '원' : ''), PAD + 40, y + 132);
+    y += 172 + 24;
+
+    c.save();
+    c.shadowColor = 'rgba(16,16,20,.08)'; c.shadowBlur = 16; c.shadowOffsetY = 5;
+    c.fillStyle = '#fff'; rr(c, PAD, y, W - PAD * 2, 104, 22); c.fill();
+    c.restore();
+    c.fillStyle = '#4a4e57'; c.font = '800 30px ' + FONT;
+    c.fillText(fmtKg(t.kg) + 'kg', PAD + 36, y + 62);
+    c.textAlign = 'right'; c.fillStyle = '#7a5310';
+    c.fillText(fmtMoney(DK.price) + T('wonPerKg'), W - PAD - 36, y + 62); c.textAlign = 'left';
+    y += 104 + 24;
+
+    var rH = 76, rowsH = Math.max(1, DK.items.length) * rH + 52;
+    c.save();
+    c.shadowColor = 'rgba(16,16,20,.08)'; c.shadowBlur = 16; c.shadowOffsetY = 5;
+    c.fillStyle = '#fff'; rr(c, PAD, y, W - PAD * 2, rowsH, 22); c.fill();
+    c.restore();
+    c.fillStyle = '#8d8f96'; c.font = '800 22px ' + FONT;
+    c.fillText(L === 'ko' ? '건별 무게' : (L === 'th' ? 'น้ำหนักแต่ละครั้ง' : 'Weight per entry'), PAD + 36, y + 40);
+    var yy = y + 52 + 34;
+    if (!DK.items.length) {
+      c.fillStyle = '#a9a9ad'; c.font = '700 26px ' + FONT;
+      c.fillText('-', PAD + 36, yy);
+    }
+    DK.items.forEach(function (it, i) {
+      c.fillStyle = '#fbf3e1'; rr(c, PAD + 36, yy - 22, 46, 30, 7); c.fill();
+      c.fillStyle = '#7a5310'; c.font = '900 21px ' + FONT;
+      c.fillText(String(i + 1), PAD + 50, yy);
+      c.fillStyle = '#4a4e57'; c.font = '700 25px ' + FONT;
+      var mm = String(it.memo || '').trim();
+      c.fillText(mm ? mm.slice(0, 22) : '', PAD + 100, yy);
+      c.textAlign = 'right'; c.fillStyle = '#14161b'; c.font = '900 30px ' + FONT;
+      c.fillText(fmtKg(+it.kg || 0) + 'kg', W - PAD - 36, yy + 1);
+      c.textAlign = 'left';
+      yy += rH;
+    });
+    y += rowsH + 26;
+    c.fillStyle = '#a9a9ad'; c.font = '700 22px ' + FONT;
+    c.fillText('드림스튜디오 빈티지 · 오리털 계산기', PAD + 4, y + 34);
+    y += 34 + 36;
+
+    var out = document.createElement('canvas');
+    out.width = W; out.height = Math.max(640, Math.round(y));
+    var oc = out.getContext('2d');
+    oc.fillStyle = '#f4f2ee'; oc.fillRect(0, 0, out.width, out.height);
+    oc.drawImage(tmp, 0, 0, W, out.height, 0, 0, W, out.height);
+    return out;
+  }
+  function cardBlob() {
+    var c = card();
+    return new Promise(function (res) {
+      if (c.toBlob) c.toBlob(function (b) { res(b); }, 'image/png');
+      else res(null);
+    });
+  }
+  function shareFallback(blob, text, fileName) {
+    var url = blob ? URL.createObjectURL(blob) : '';
+    $('sBody').innerHTML =
+      '<div class="fallback-note">' + T('fallbackNote') + '</div>' +
+      (url ? '<img class="sharecard" src="' + url + '" alt="오리털 카드">' : '') +
+      '<div class="btn2">' +
+      (url ? '<button type="button" id="dkDl">' + esc(T('cardSave')) + '</button>' : '') +
+      '<button type="button" id="dkCp" class="ghost">' + esc(T('copyText')) + '</button>' +
+      '</div>' +
+      '<div class="dl"><h4 style="margin:0 0 6px;font-size:12px;color:#858b96;font-weight:800">' + esc(T('msgText')) + '</h4><div class="memo" id="dkShText">' + esc(text) + '</div></div>';
+    $('shareModal').hidden = false;
+    if ($('dkDl')) {
+      $('dkDl').addEventListener('click', function () {
+        var a = document.createElement('a');
+        a.href = url; a.download = fileName;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        toast(T('cardSaved'));
+      });
+    }
+    $('dkCp').addEventListener('click', function () {
+      copyText(text).then(function (ok) { toast(ok ? T('copied') : T('copyManual')); });
+    });
+    return Promise.resolve(null);
+  }
+  $('sClose').addEventListener('click', function () { $('shareModal').hidden = true; });
+  $('shareModal').addEventListener('click', function (e) { if (e.target === $('shareModal')) $('shareModal').hidden = true; });
+
+  $('dkShare').addEventListener('click', function () {
+    var t = total(DK.items);
+    if (!t.n) { toast(T('nothingShare')); return; }
+    var btn = $('dkShare');
+    if (btn.disabled) return;
+    var label = btn.innerHTML;
+    btn.disabled = true;
+    btn.textContent = '···';
+    var text = shareText();
+    var fileName = '오리털_' + String(DK.date).replace(/-/g, '') + '.png';
+    cardBlob().then(function (blob) {
+      var files = [];
+      try {
+        if (blob) files.push(new File([blob], fileName, { type: 'image/png' }));
+        DK.items.forEach(function (it, i) {
+          if (it.data) files.push(new File([dataURLToBlob(it.data)], '오리털_' + (i + 1) + '.jpg', { type: 'image/jpeg' }));
+        });
+      } catch (e) { files = []; }
+      var canFiles = !!(navigator.canShare && files.length && navigator.canShare({ files: files }));
+      if (navigator.share && canFiles) {
+        return navigator.share({ files: files, text: text, title: '오리털' })
+          .then(function () { toast(T('shareOpen')); })
+          .catch(function (e) {
+            if (e && e.name === 'AbortError') { toast(T('shareCancel')); return null; }
+            return shareFallback(blob, text, fileName);
+          });
+      }
+      if (navigator.share && !files.length) {
+        return navigator.share({ text: text, title: '오리털' }).catch(function () { return shareFallback(blob, text, fileName); });
+      }
+      return shareFallback(blob, text, fileName);
+    }).catch(function (e) {
+      console.warn('[share]', e);
+      toast('공유하지 못했어요 · ' + String(e && e.message || e).slice(0, 40));
+    }).then(function () {
+      btn.disabled = false;
+      btn.innerHTML = label;
+    });
+  });
+
+  /* ═══════════════════ 입력 초안 (이 기기에 남겨 두기) ═══════════════════ */
+  var draftT = 0;
+  function draftSave() {
+    clearTimeout(draftT);
+    draftT = setTimeout(function () {
+      try {
+        lsSet(LS.draft, JSON.stringify({
+          date: DK.date, price: DK.price, kg: $('dkKg').value, memo: $('dkMemo').value, ts: Date.now()
+        }));
+      } catch (e) {}
+    }, 160);
+  }
+  function draftRestore() {
+    var d = null;
+    try { d = JSON.parse(lsGet(LS.draft, '') || 'null'); } catch (e) {}
+    if (d) {
+      if (typeof d.kg === 'string' && !$('dkKg').value) $('dkKg').value = d.kg;
+      if (typeof d.memo === 'string' && !$('dkMemo').value) $('dkMemo').value = d.memo;
+    }
+    return d;
+  }
+
+  /* ═══════════════════ 잠금 ═══════════════════ */
+  var pinBuf = '', pinBusy = false, unlocked = false;
+  function pinTarget() { return CL.pinHash || lsGet(LS.pinLocal, ''); }
+  function showGate(offline) {
+    $('gate').hidden = false;
+    pinBuf = ''; pinBusy = false;
+    $('gateMsg').textContent = '';
+    $('gateOff').hidden = !offline;
+    paintPin();
+  }
+  function paintPin() {
+    var dots = document.querySelectorAll('#gateDots i');
+    var n = Math.max(4, pinBuf.length);
+    while (document.querySelectorAll('#gateDots i').length < n) $('gateDots').appendChild(document.createElement('i'));
+    var all = document.querySelectorAll('#gateDots i');
+    for (var k = 0; k < all.length; k++) all[k].classList.toggle('on', k < pinBuf.length);
+  }
+  function pinKey(k) {
+    if (pinBusy) return;
+    if (k === 'del') { pinBuf = pinBuf.slice(0, -1); paintPin(); return; }
+    if (k === 'ok') { if (pinBuf.length >= 4) checkPin(pinBuf); return; }
+    if (!/^\d$/.test(k) || pinBuf.length >= 6) return;
+    pinBuf += k;
+    paintPin();
+    var len = +(lsGet(LS.pinlen, '4')) || 4;
+    if (pinBuf.length >= len && len <= 4) checkPin(pinBuf);
+  }
+  $('gatePad').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-k]');
+    if (b) pinKey(b.getAttribute('data-k'));
+  });
+  function checkPin(pin) {
+    pinBusy = true;
+    sha256Hex('dn:' + pin).then(function (h) {
+      var target = pinTarget();
+      if (!target) {
+        return sha256Hex('dn:1515').then(function (dh) {
+          if (h === dh) { lsSet(LS.pinOk, h); unlock(); } else wrongPin();
+        });
+      }
+      if (h === target) { lsSet(LS.pinOk, h); lsSet(LS.pinlen, String(pin.length)); unlock(); }
+      else wrongPin();
+    }).catch(function () { wrongPin('이 브라우저에서는 잠금을 쓸 수 없어요'); })
+      .then(function () { pinBusy = false; });
+  }
+  function wrongPin(msg) {
+    pinBuf = '';
+    paintPin();
+    $('gateMsg').textContent = msg || T('gateWrong');
+    var cardEl = document.querySelector('.gate-card');
+    cardEl.classList.remove('shake');
+    void cardEl.offsetWidth;
+    cardEl.classList.add('shake');
+  }
+  function unlock() {
+    if (unlocked) return;
+    unlocked = true;
+    $('gate').hidden = true;
+    pinBuf = '';
+    var d = draftRestore();
+    var q = new URLSearchParams(location.search);
+    var want = q.get('duck') || q.get('date');
+    openDay((want && /^\d{4}-\d{2}-\d{2}$/.test(want)) ? want : todayStr());
+    if (CL.offline) {
+      $('offbar').hidden = false;
+      setCloud('local', T('offline'));
+      return;
+    }
+    if (d && (d.kg || d.memo)) toast(T('restored'));
+  }
+
+  /* ═══════════════════ 시작 ═══════════════════ */
+  function start() {
+    applyLang();
+    deviceId();
+    pinTarget();
+    bootCloud().then(function () {
+      var ok = lsGet(LS.pinOk, '');
+      if (ok && CL.pinHash && ok === CL.pinHash) unlock();
+      else if (ok && !CL.pinHash && ok === lsGet(LS.pinLocal, '')) unlock();
+      else showGate(false);
+      return loadSharedAiKey();
+    }).catch(function (e) {
+      console.warn('[boot]', e);
+      CL.offline = true;
+      CL.fs = null; CL.db = null;    /* 익명 로그인이 안 되면 Firestore 를 아예 쓰지 않는다 */
+      setCloud('local', T('offline'));
+      var ok = lsGet(LS.pinOk, ''), target = lsGet(LS.pinLocal, '');
+      if (ok && target && ok === target) unlock();
+      else showGate(true);
+    });
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+  }
+  window.addEventListener('online', function () { $('offbar').hidden = true; });
+  window.addEventListener('offline', function () { $('offbar').hidden = false; });
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && unlocked && CL.fs && CL.db && DK.date) {
+      /* 다른 기기에서 올린 게 있으면 앱으로 돌아왔을 때 바로 맞춘다 */
+      try { openDay(DK.date); } catch (e) {}
+    }
+  });
+
+  window.__dkState = function () {
+    return {
+      date: DK.date, price: DK.price, items: DK.items.length,
+      synced: DK.items.filter(function (it) { return !!it.synced; }).length,
+      kg: total(DK.items).kg, amount: total(DK.items).amount,
+      pinned: !!pinTarget(), cloud: !!(CL.fs && CL.db), offline: !!CL.offline,
+      cloudText: ($('cloudText') || {}).textContent || ''
+    };
+  };
+
+  start();
+})();
+</script>
+<script>
+/* 📲 아이폰·아이패드 '홈 화면에 추가' 안내 — 일반 브라우저에서만 */
+(function () {
+  var KEY = 'dk_a2hs_hide_v1';
+  var ua = navigator.userAgent || '';
+  var isIOS = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1);
+  if (!isIOS) return;
+  function standalone() {
+    if (navigator.standalone === true) return true;
+    try {
+      if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
+      if (window.matchMedia && window.matchMedia('(display-mode: fullscreen)').matches) return true;
+    } catch (e) {}
+    return false;
+  }
+  if (standalone()) return;
+  try { if (localStorage.getItem(KEY) === '1') return; } catch (e) {}
+  var inApp = new RegExp('KAKAOTALK|FBAN|FBAV|FB_IAB|Instagram|Line/|NAVER\\(|DaumApps|Snapchat|musical_ly|TikTok|Twitter|inapp', 'i').test(ua);
+  var TXT = {
+    ko: { h: '홈 화면에 추가', b: inApp ? "먼저 'Safari로 열기'를 눌러 주세요" : "① 아래 공유(□↑) 누르기 → ② '홈 화면에 추가' 선택", x: '닫기' },
+    th: { h: 'เพิ่มไปยังหน้าจอโฮม', b: inApp ? "กรุณากด 'เปิดใน Safari' ก่อนนะครับ" : "กดปุ่มแชร์ (□↑) ด้านล่าง → เลือก 'เพิ่มไปยังหน้าจอโฮม'", x: 'ปิด' },
+    en: { h: 'Add to Home Screen', b: inApp ? "Please tap 'Open in Safari' first" : "① Tap Share (□↑) at the bottom → ② Choose 'Add to Home Screen'", x: 'Close' }
+  };
+  function curLang() {
+    var h = document.documentElement;
+    var a = ((h.getAttribute('data-lang') || h.getAttribute('lang') || '') + '').toLowerCase();
+    return (a === 'th' || a === 'en') ? a : 'ko';
+  }
+  var el, H, B, X;
+  function paint() {
+    if (!el) return;
+    var t = TXT[curLang()] || TXT.ko;
+    if (H.textContent !== t.h) H.textContent = t.h;
+    if (B.textContent !== t.b) B.textContent = t.b;
+    X.setAttribute('aria-label', t.x);
+  }
+  function start() {
+    el = document.getElementById('a2hs');
+    if (!el) return;
+    H = document.getElementById('a2hsH');
+    B = document.getElementById('a2hsB');
+    X = document.getElementById('a2hsX');
+    X.addEventListener('click', function () {
+      el.classList.remove('on'); el.hidden = true;
+      try { localStorage.setItem(KEY, '1'); } catch (e) {}
+    });
+    paint();
+    el.hidden = false;
+    el.classList.add('on');
+    try {
+      new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'data-lang'] });
+    } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+</script>
+</body>
+</html>
