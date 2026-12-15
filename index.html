@@ -2617,6 +2617,8 @@
       cacheRecords();
       paintList();
       $('detail').hidden = true;
+      /* 지운 건이 지금 '확인 완료' 상태였으면 그 표시도 거둔다 (지운 내역으로 공유하지 않게) */
+      if (confirmed && confirmed.id === r.id) { confirmed = null; paintConfirmUI(); draftSave(); }
       toast('지웠어요');
     }).catch(function (e) {
       console.warn('[delete]', e);
