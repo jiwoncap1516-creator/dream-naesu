@@ -4,7 +4,7 @@
    · 그 밖의 정적 파일: 캐시 우선 → 없으면 네트워크
    정산 내역·저울 사진은 Firebase Firestore(다른 오리진)라 이 워커가 건드리지 않는다.
    Firebase SDK(www.gstatic.com)만 따로 캐시한다. */
-const CACHE = 'dream-naesu-v16';   /* v15: 저장 내역에서 ✏️ 불러와서 고치기 · v14 오프라인/복원 수정 포함 */
+const CACHE = 'dream-naesu-v17';   /* v17: 다시 연결되면 '실시간'으로 복귀 · v15 불러와서 고치기 · v14 오프라인/복원 수정 */
 const ASSETS = [
   './',
   './index.html',

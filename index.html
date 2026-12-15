@@ -1647,6 +1647,14 @@
     });
   }
 
+  /* 연결이 끊겼다 돌아오면 목록을 새로 받는다 (onSnapshot 은 끊긴 동안 다시 오지 않는다) */
+  function restartRealtime() {
+    if (!CL.fs) return;
+    if (CL.unsub) { try { CL.unsub(); } catch (e) {} CL.unsub = null; }
+    CL.on = false;
+    startRealtime();
+  }
+
   function startRealtime() {
     if (!CL.fs || CL.on) return;
     CL.on = true;
@@ -2917,6 +2925,7 @@
       CL.offline = false;
       $('offbar').hidden = true;
       setCloud('boot', '연결 중');
+      restartRealtime();   /* 다시 연결되면 목록을 새로 받아 '실시간'으로 돌아오게 */
     });
     if (navigator.onLine === false) { CL.offline = true; setCloud('local', '오프라인'); $('offbar').hidden = false; }
 

@@ -1617,7 +1617,12 @@
       });
     }
   }
-  window.addEventListener('online', function () { $('offbar').hidden = true; });
+  window.addEventListener('online', function () {
+    $('offbar').hidden = true;
+    setCloud('boot', T('connecting'));
+    /* 다시 연결되면 그날 기록을 새로 받아 '실시간'으로 돌아오게 (onSnapshot 은 끊긴 동안 안 돌아온다) */
+    if (CL.fs && CL.db && DK.date) { try { openDay(DK.date); } catch (e) {} }
+  });
   window.addEventListener('offline', function () { $('offbar').hidden = false; setCloud('local', T('offline')); });
   /* 오프라인인 채로 앱을 열면 '연결 중'에 머무르지 않고 바로 오프라인으로 보여 준다
      (부팅이 먼저 '연결 중'을 찍으므로 잠깐 뒤에 한 번 더 알린다) */
