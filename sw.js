@@ -4,7 +4,7 @@
    · 그 밖의 정적 파일: 캐시 우선 → 없으면 네트워크
    정산 내역·저울 사진은 Firebase Firestore(다른 오리진)라 이 워커가 건드리지 않는다.
    Firebase SDK(www.gstatic.com)만 따로 캐시한다. */
-const CACHE = 'dream-naesu-v11';   /* v11: 🦆 오리털 전용 탭(날짜별 누적·그날 시세) + 🔄 입력 초안 자동 유지·초기화 */
+const CACHE = 'dream-naesu-v12';   /* v12: 💸 이체 스샷을 ⇄ 옷무게(저울) 사진으로 옮기는 버튼 */
 const ASSETS = [
   './',
   './index.html',
