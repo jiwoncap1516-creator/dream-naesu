@@ -1221,18 +1221,20 @@
       $('dkMemo').value = '';
       paint();
       draftSave();
-      var done = function (cloudOk) {
+      var done = function () {
         DK.busy = false;
         $('dkAdd').disabled = false;
-        toast('🦆 ' + fmtKg(kg) + 'kg · ' + fmtMoney(Math.round(kg * price)) + (L === 'ko' ? '원' : '') + (cloudOk ? '' : T('savedLocal')));
+        toast('🦆 ' + fmtKg(kg) + 'kg · ' + fmtMoney(Math.round(kg * price)) + (L === 'ko' ? '원' : '') +
+          (navigator.onLine === false ? T('savedLocal') : ''));
       };
-      if (!(CL.fs && CL.db && CL.uid)) { done(false); return; }
+      /* 기기에 저장된 순간 버튼을 풀어 준다 — 인터넷이 느리거나 끊겨도 다음 자루를 계속 올릴 수 있게 */
+      done();
+      if (!(CL.fs && CL.db && CL.uid)) return;
       pushItem(date, item, pend).then(function () {
         item.synced = true;
         if (DK.date === date) DK.items = itemSave(date, item);
         return pushDay(date);
-      }).then(function () { done(true); })
-        .catch(function (e) { console.warn('[push]', e); done(false); });
+      }).catch(function (e) { console.warn('[push]', e); });
     }).catch(function (e) {
       console.warn('[add]', e);
       DK.busy = false;

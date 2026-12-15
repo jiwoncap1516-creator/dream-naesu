@@ -1995,11 +1995,23 @@
   /* ✅ 확인 — 검증 후 Firestore 저장 (한 번 더 누르면 같은 내역 업데이트) */
   $('btnConfirm').addEventListener('click', function () {
     if (saving || !validate()) return;
+    /* 인터넷이 없으면 저장이 끝나지 않고 '저장 중…'에 갇히므로 미리 막는다 (입력은 그대로) */
+    if (navigator.onLine === false || CL.offline) {
+      toast('오프라인이에요 · 인터넷을 확인하고 다시 눌러 주세요'); return;
+    }
     var rec = currentRecord();
     var reuseId = confirmed ? confirmed.id : '';
     var keep = (confirmed && confirmed.rec && confirmed.rec.createdAt) || 0;
     btnBusy(true, 'confirm');
+    /* 저장이 20초 넘게 안 끝나면 버튼을 풀고 알린다 — 하염없이 '저장 중…'에 갇히지 않게 */
+    var wd = setTimeout(function () {
+      if (!saving) return;
+      btnBusy(false);
+      paintConfirmUI();
+      toast('저장이 늦어지고 있어요 · 인터넷을 확인해 주세요 (입력은 그대로 남아 있어요)');
+    }, 20000);
     saveRecord(rec, reuseId, keep).then(function (res) {
+      clearTimeout(wd);
       btnBusy(false);
       confirmed = {
         id: res.id,
@@ -2010,6 +2022,7 @@
       draftSave();
       toast((reuseId ? '수정 저장했어요 · ' : '✅ 확인 · 저장했어요 · ') + fmtWon(rec.totalAmount));
     }).catch(function (e) {
+      clearTimeout(wd);
       btnBusy(false);
       paintConfirmUI();
       console.warn('[confirm]', e);
@@ -2797,7 +2810,6 @@
       syncNaesu();
       if (d && typeof d.naesu === 'string' && !naesuAuto && !$('naesuIn').value) $('naesuIn').value = d.naesu;
       if (d && d.conf && d.conf.id) confirmed = { id: d.conf.id, rec: d.conf.rec || {}, stale: !!d.conf.stale };
-      paintDuckPending();
       paint();
       paintConfirmUI();
       return !!(d && (d.buyer || d.total || d.naesu || d.memo))
@@ -2853,6 +2865,19 @@
       if (ok && target && ok === target) unlock();
       else showGate(true);
     });
+
+    /* 인터넷이 끊기면 알려 준다 — 끊긴 줄 모르고 확인을 눌러 기다리는 일이 없게 */
+    window.addEventListener('offline', function () {
+      CL.offline = true;
+      setCloud('local', '오프라인');
+      $('offbar').hidden = false;
+    });
+    window.addEventListener('online', function () {
+      CL.offline = false;
+      $('offbar').hidden = true;
+      setCloud('boot', '연결 중');
+    });
+    if (navigator.onLine === false) { CL.offline = true; setCloud('local', '오프라인'); $('offbar').hidden = false; }
 
     /* 설치형 앱 */
     if ('serviceWorker' in navigator) {
@@ -2995,6 +3020,8 @@
     '고친 내용이 있어요 · ✅ 확인을 다시 눌러 주세요': ['มีการแก้ไข · กด ✅ ยืนยันอีกครั้ง', 'You changed something · press ✅ Confirm again'],
     '새 정산을 시작해요 · 구매자 이름을 넣어 주세요': ['เริ่มสรุปใหม่ · ใส่ชื่อผู้ซื้อ', 'Starting a new settlement · enter a buyer name'],
     '오프라인이에요 · 인터넷을 확인해 주세요': ['ออฟไลน์ · ตรวจสอบอินเทอร์เน็ต', 'Offline · check your connection'],
+    '오프라인이에요 · 인터넷을 확인하고 다시 눌러 주세요': ['ออฟไลน์ · ตรวจอินเทอร์เน็ตแล้วกดอีกครั้ง', 'Offline · check your connection and tap again'],
+    '저장이 늦어지고 있어요 · 인터넷을 확인해 주세요 (입력은 그대로 남아 있어요)': ['การบันทึกช้า · ตรวจอินเทอร์เน็ต (ข้อมูลยังอยู่)', 'Saving is slow · check your connection (your entry is kept)'],
     '새로 불러왔어요': ['โหลดใหม่แล้ว', 'Refreshed'],
     '지웠어요': ['ลบแล้ว', 'Deleted'],
     '오프라인에서는 지울 수 없어요': ['ออฟไลน์ลบไม่ได้', 'Cannot delete while offline'],
