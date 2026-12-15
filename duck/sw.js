@@ -4,7 +4,7 @@
    · 그 밖의 정적 파일: 캐시 우선 → 없으면 네트워크
    오리털 기록·저울 사진은 Firebase Firestore(다른 오리진)라 이 워커가 건드리지 않는다.
    Firebase SDK(www.gstatic.com)만 따로 캐시한다. */
-const CACHE = 'dream-duck-v2';   /* v2: 인터넷이 느려도 ＋ 추가 버튼이 바로 풀리게 */
+const CACHE = 'dream-duck-v3';   /* v3: 오프라인인 채로 열어도 상태가 '연결 중'에 머물지 않게 */
 const ASSETS = [
   './',
   './index.html',
