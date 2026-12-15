@@ -372,7 +372,8 @@
   .dl .acts{display:flex;gap:8px;margin-top:4px}
   .dl .acts button{flex:1;border-radius:12px;padding:13px;font-size:14px;font-weight:800}
   .dl .acts .share{background:#fee500;color:#3c1e1e}
-  .dl .acts .del{background:var(--red-soft);color:var(--red);flex:0 0 92px}
+  .dl .acts .edit{background:var(--gold-soft);color:var(--gold);flex:0 0 auto;padding:13px 10px;font-size:13px;line-height:1.25}
+  .dl .acts .del{background:var(--red-soft);color:var(--red);flex:0 0 84px}
   .sharecard{width:100%;border-radius:12px;box-shadow:var(--shadow);display:block;margin-bottom:10px;background:#fff}
   .fallback-note{font-size:12px;color:var(--ink2);font-weight:600;line-height:1.6;background:var(--gold-soft);border-radius:11px;padding:10px 12px;margin-bottom:10px}
   .fallback-note b{color:var(--gold)}
@@ -2500,6 +2501,7 @@
         html += '<div class="dl" id="dTrBox"><h4>💸 이체(계좌) 스샷</h4><div class="memo" style="color:var(--ink3)">이체 스샷 ' + trc + '장이 저장되어 있어요 · 불러오지 못했어요 (인터넷 확인)</div></div>';
       }
       html += '<div class="dl"><div class="acts">' +
+        '<button type="button" class="edit" id="dEdit">✏️ 불러와서 고치기</button>' +
         '<button type="button" class="share" id="dShare">📤 카톡 공유</button>' +
         '<button type="button" class="del" id="dDel">🗑 삭제</button></div></div>';
       $('dBody').innerHTML = html;
@@ -2527,6 +2529,7 @@
         var tf = tr.map(function (p) { return { dataURL: p.data }; });
         btnShareDetail(rec2, pf, tf);
       });
+      $('dEdit').addEventListener('click', function () { loadIntoForm(r, ph, tr); });
       $('dDel').addEventListener('click', function () { deleteRecord(r); });
     });
   }
@@ -2558,6 +2561,43 @@
     }).then(function () {
       el.disabled = false; el.textContent = '📤 카톡 공유';
     });
+  }
+
+  /* 저장 내역 → 계산 화면으로 불러와 고치기 (다시 ✅ 확인하면 같은 내역이 수정된다) */
+  function loadIntoForm(r, ph, tr) {
+    if (saving) return;
+    $('buyerIn').value = r.buyer || '';
+    $('dateIn').value = (r.date && /^\d{4}-\d{2}-\d{2}$/.test(r.date)) ? r.date : todayStr();
+    $('memoIn').value = r.memo || '';
+    $('totalIn').value = (+r.totalKg ? String(+r.totalKg) : '');
+    photos = (ph || []).map(function (p, i) {
+      return { dataURL: p.data, w: 0, h: 0, bytes: 0, name: '저울_' + (i + 1),
+        kg: (+p.weightKg > 0 ? String(+p.weightKg) : '') };
+    });
+    transfers = (tr || []).map(function (p, i) {
+      return { dataURL: p.data, w: 0, h: 0, bytes: 0, name: '이체_' + (i + 1) };
+    });
+    paintPhotos();
+    paintTransfers();
+    syncNaesu();
+    /* 사진 kg 합계와 저장된 내수 중량이 다르면 저장된 숫자를 그대로 살린다 */
+    var s2 = 0;
+    photos.forEach(function (p) { var v = parseFloat(p.kg); if (v > 0) s2 += v; });
+    s2 = Math.round(s2 * 1000) / 1000;
+    if (Math.abs(s2 - (+r.naesuKg || 0)) > 0.001) {
+      naesuAuto = false;
+      $('naesuIn').readOnly = false;
+      $('naesuAuto').hidden = true;
+      $('phSum').hidden = true;
+      $('naesuIn').value = (+r.naesuKg ? String(+r.naesuKg) : '');
+    }
+    confirmed = { id: r.id, rec: Object.assign({}, r), stale: false };
+    $('detail').hidden = true;
+    switchTab('calc');
+    paint();
+    paintConfirmUI();
+    draftSave();
+    toast('불러왔어요 · 고친 뒤 ✅ 확인을 누르면 이 내역이 수정돼요');
   }
 
   function deleteRecord(r) {
@@ -3024,6 +3064,8 @@
     '저장이 늦어지고 있어요 · 인터넷을 확인해 주세요 (입력은 그대로 남아 있어요)': ['การบันทึกช้า · ตรวจอินเทอร์เน็ต (ข้อมูลยังอยู่)', 'Saving is slow · check your connection (your entry is kept)'],
     '새로 불러왔어요': ['โหลดใหม่แล้ว', 'Refreshed'],
     '지웠어요': ['ลบแล้ว', 'Deleted'],
+    '✏️ 불러와서 고치기': ['✏️ โหลดมาแก้', '✏️ Load to edit'],
+    '불러왔어요 · 고친 뒤 ✅ 확인을 누르면 이 내역이 수정돼요': ['โหลดแล้ว · แก้แล้วกด ✅ ยืนยัน รายการนี้จะถูกแก้ไข', 'Loaded · after editing, press ✅ Confirm to update this record'],
     '오프라인에서는 지울 수 없어요': ['ออฟไลน์ลบไม่ได้', 'Cannot delete while offline'],
     '기본값으로 되돌렸어요': ['กลับเป็นค่าเริ่มต้นแล้ว', 'Back to defaults'],
     '기준 비율을 0보다 크게 넣어 주세요': ['อัตราเกณฑ์ต้องมากกว่า 0', 'The base ratio must be above 0'],
