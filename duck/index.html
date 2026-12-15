@@ -1619,8 +1619,12 @@
   }
   window.addEventListener('online', function () { $('offbar').hidden = true; });
   window.addEventListener('offline', function () { $('offbar').hidden = false; setCloud('local', T('offline')); });
-  /* 오프라인인 채로 앱을 열면 '연결 중'에 머무르지 않고 바로 오프라인으로 보여 준다 */
-  if (navigator.onLine === false) { $('offbar').hidden = false; setCloud('local', T('offline')); }
+  /* 오프라인인 채로 앱을 열면 '연결 중'에 머무르지 않고 바로 오프라인으로 보여 준다
+     (부팅이 먼저 '연결 중'을 찍으므로 잠깐 뒤에 한 번 더 알린다) */
+  if (navigator.onLine === false) {
+    $('offbar').hidden = false;
+    setTimeout(function () { if (navigator.onLine === false) setCloud('local', T('offline')); }, 800);
+  }
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden && unlocked && CL.fs && CL.db && DK.date) {
       /* 다른 기기에서 올린 게 있으면 앱으로 돌아왔을 때 바로 맞춘다 */
