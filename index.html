@@ -2889,7 +2889,7 @@
      · 날짜마다: kg 당 단가(시세) 1개 + 건별 무게 기록(사진·메모 선택)
      · 기기에 먼저 저장(localStorage + IndexedDB)하고 Firestore 에도 같이 올린다
      · 그날 합계 = 총 kg × 그날 단가 */
-  var DK = { date: '', price: DEF.duck, items: [], pending: null, busy: false };
+  var DK = { date: '', price: DEF.duck, items: [], pending: null, busy: false, priceTouched: false };
 
   function duckStore() {
     var o = null;
@@ -3062,7 +3062,7 @@
       doc.data = pend.dataURL; doc.w = pend.w || 0; doc.h = pend.h || 0;
       doc.bytes = pend.bytes || 0; doc.name = pend.name || '';
     }
-    return fs.setDoc(fs.doc(col, item.id), doc).then(function () { return true; });
+    return fs.setDoc(fs.doc(col, item.id), doc, { merge: true }).then(function () { return true; });
   }
   function duckPushDay(date) {
     var fs = CL.fs, db = CL.db;
@@ -3091,23 +3091,39 @@
     }).catch(function () { return null; });
     return Promise.all([dayP, itemsP]).then(function (r) {
       var day = r[0], srv = r[1];
-      if (day && isFinite(day.price) && +day.price >= 0 && duckPriceSaved(date) == null) {
-        duckPriceRemember(date, +day.price);
+      /* 그날 단가는 클라우드가 기준 — 화면에서 방금 고친 게 아니면 따라간다 */
+      if (day && isFinite(day.price) && +day.price >= 0) {
+        if (duckPriceSaved(date) == null) duckPriceRemember(date, +day.price);
+        if (DK.date === date && !DK.priceTouched && +day.price > 0 && +day.price !== DK.price) {
+          DK.price = +day.price;
+          duckPriceRemember(date, +day.price);
+          paintDuck();
+        }
       }
       if (!srv) return;
-      var local = duckItems(date), map = {};
+      var local = duckItems(date), map = {}, onSrv = {};
       local.forEach(function (it) { map[it.id] = it; });
       srv.forEach(function (s) {
+        onSrv[s.id] = true;
         var it = map[s.id] || { id: s.id, createdAt: s.createdAt || 0 };
         it.kg = +s.kg || 0;
         it.memo = s.memo || '';
         it.price = +s.price || 0;
         it.createdAt = s.createdAt || it.createdAt;
+        it.synced = true;                     /* 클라우드에 있는 건 = 다른 기기에서 지우면 여기서도 사라진다 */
         if (s.data && !it.data) {
           it.data = s.data;
           idbPut(duckPhotoKey(date, s.id), { data: s.data, w: s.w || 0, h: s.h || 0, bytes: s.bytes || 0, name: s.name || '' }).catch(function () {});
         }
         map[s.id] = it;
+      });
+      /* 클라우드에 있던 건이 서버 목록에 없으면 지운 것 → 이 기기에서도 지운다
+         (아직 안 올라간 오프라인 기록은 synced 가 아니라서 남는다) */
+      Object.keys(map).forEach(function (id) {
+        if (map[id].synced && !onSrv[id]) {
+          delete map[id];
+          idbDel(duckPhotoKey(date, id));
+        }
       });
       var merged = Object.keys(map).map(function (k) { return map[k]; });
       merged.sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); });
@@ -3120,6 +3136,7 @@
   function duckOpen(date) {
     var d = (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) ? date : (DK.date || todayStr());
     DK.date = d;
+    DK.priceTouched = false;
     var saved = duckPriceSaved(d);
     DK.price = (saved == null) ? lastDuckPrice() : saved;
     DK.items = duckItems(d);
@@ -3160,12 +3177,14 @@
     var p = num($('dkPrice').value);
     if (p < 0) p = 0;
     DK.price = p;
+    DK.priceTouched = true;
     paintDuck();
   });
   $('dkPrice').addEventListener('change', function () {
     var p = num($('dkPrice').value);
     if (!(p > 0)) { $('dkPrice').value = String(DK.price); return; }
     DK.price = p;
+    DK.priceTouched = true;
     duckPriceRemember(DK.date, p);
     paintDuck();
     draftSave();
@@ -3212,7 +3231,11 @@
         toast('🦆 ' + fmtKg(kg) + 'kg 올렸어요 · ' + fmtWon(Math.round(kg * price)) + (cloudOk ? '' : ' (기기에 저장)') );
       };
       if (!(CL.fs && CL.db)) { done(false); return; }
-      duckPushItem(DK.date, item, pend).then(function () { return duckPushDay(DK.date); })
+      duckPushItem(DK.date, item, pend).then(function () {
+        item.synced = true;
+        DK.items = duckItemSave(DK.date, item);
+        return duckPushDay(DK.date);
+      })
         .then(function () { done(true); })
         .catch(function (e) { console.warn('[duck push]', e); done(false); });
     }).catch(function (e) {
@@ -3238,7 +3261,11 @@
     paintDuck();
     draftSave();
     if (CL.fs && CL.db) {
-      duckPushItem(DK.date, it, null).then(function () { return duckPushDay(DK.date); }).catch(function () {});
+      duckPushItem(DK.date, it, null).then(function () {
+        it.synced = true;
+        DK.items = duckItemSave(DK.date, it);
+        return duckPushDay(DK.date);
+      }).catch(function () {});
     }
     toast('고쳤어요 · ' + fmtKg(+it.kg || 0) + 'kg');
   }
