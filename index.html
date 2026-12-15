@@ -2840,18 +2840,19 @@
       photos = ph.filter(Boolean);
       transfers = tr.filter(Boolean);
       if (d) {
-        if (typeof d.buyer === 'string') $('buyerIn').value = d.buyer;
-        if (typeof d.memo === 'string') $('memoIn').value = d.memo;
-        if (typeof d.total === 'string') $('totalIn').value = d.total;
+        /* 사용자가 그사이 직접 친 칸은 덮지 않는다 */
+        if (typeof d.buyer === 'string' && !$('buyerIn').value) $('buyerIn').value = d.buyer;
+        if (typeof d.memo === 'string' && !$('memoIn').value) $('memoIn').value = d.memo;
+        if (typeof d.total === 'string' && !$('totalIn').value) $('totalIn').value = d.total;
         if (typeof d.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.date)) $('dateIn').value = d.date;
-        if (typeof d.dkKg === 'string' && $('dkKg')) $('dkKg').value = d.dkKg;
-        if (typeof d.dkMemo === 'string' && $('dkMemo')) $('dkMemo').value = d.dkMemo;
+        if (typeof d.dkKg === 'string' && $('dkKg') && !$('dkKg').value) $('dkKg').value = d.dkKg;
+        if (typeof d.dkMemo === 'string' && $('dkMemo') && !$('dkMemo').value) $('dkMemo').value = d.dkMemo;
       }
       if (pend) DK.pending = { dataURL: pend.data, w: pend.w || 0, h: pend.h || 0, bytes: pend.bytes || 0, name: pend.name || '' };
       paintPhotos();
       paintTransfers();
       syncNaesu();
-      if (d && typeof d.naesu === 'string' && !naesuAuto) $('naesuIn').value = d.naesu;
+      if (d && typeof d.naesu === 'string' && !naesuAuto && !$('naesuIn').value) $('naesuIn').value = d.naesu;
       if (d && d.conf && d.conf.id) confirmed = { id: d.conf.id, rec: d.conf.rec || {}, stale: !!d.conf.stale };
       paintDuckPending();
       paint();
