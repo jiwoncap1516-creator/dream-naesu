@@ -1046,6 +1046,12 @@
       updatedAt: Date.now(), by: CL.uid || ''
     }, { merge: true }).then(function () { return true; });
   }
+  function deleteDayDoc(date) {
+    var fs = CL.fs, db = CL.db;
+    if (!fs || !db || !CL.uid) return Promise.resolve(false);
+    return fs.deleteDoc(fs.doc.apply(null, [db].concat(SHOP, ['duckdays', date])))
+      .then(function () { return true; }).catch(function () { return false; });
+  }
   function deleteItemDoc(date, id) {
     var fs = CL.fs, db = CL.db;
     if (!fs || !db || !CL.uid) return Promise.resolve(false);
@@ -1267,7 +1273,11 @@
     idbDel(photoKey(date, id));
     paint();
     if (CL.fs && CL.db && CL.uid) {
-      deleteItemDoc(date, id).then(function () { return pushDay(date); }).catch(function () {});
+      deleteItemDoc(date, id).then(function () {
+        /* 마지막 건을 지우면 그날 문서도 지운다 (0건짜리 빈 날이 목록에 남지 않게) */
+        if (!itemsOf(date).length) return deleteDayDoc(date);
+        return pushDay(date);
+      }).catch(function () {});
     }
     toast(T('deleted'));
   }
