@@ -5,6 +5,15 @@
 
 상단 탭 2개: **⚖️ 내수 계산** · **📋 저장 내역**
 
+## 🔒 화면·입력·사진 유지 보강 (2026-12-21 · sw v18 · 오리털 duck v7)
+
+- **입력 즉시 저장**: `draftTouch` 디바운스(180ms) 제거 → input/change 마다 `dn_draft_v1` + IndexedDB media
+- **보던 탭·탭별 스크롤**: `dn_tab_v1`(calc|list) · `dn_ui_v1.scroll` 저장·복원
+- **오리털 계산기(duck v7)**: 초안 즉시 저장 · 올리던 저울 사진(`DK.pending`)을 `IndexedDB(dk_store_v1 · kv 'pending_photo')`에 저장 → 새로고침 뒤 썸네일 그대로 · 보던 날짜 초안 복원
+- PIN 세션(`dn_pin_ok_v1`·`dk_pin_ok_v1`) 유지 · 새로 보이는 문구 없음
+
+검사: `_tests/v18/test_v18.py` **13/13** · `duck/_tests/v7/test_v7.py` **5/5** (로컬 목 Firestore · 390×844 · 사진 첨부 → `page.reload()` → PIN 안 튕김 · 같은 탭 · 입력·사진·스크롤 그대로)
+
 ## 🗂 저장 내역에서 불러와 고치기 (2026-12-16 · sw v15)
 - `📋 저장 내역` → 카드를 누르면 상세 맨 아래 **`✏️ 불러와서 고치기`**
 - 그 정산(이름·날짜·메모·전체 중량·내수 중량·저울 사진·이체 스샷)을 **계산 화면으로 그대로 불러온다** — 사진별 kg도 함께

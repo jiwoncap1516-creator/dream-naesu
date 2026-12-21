@@ -1778,6 +1778,7 @@
     unlocked = true;
     hideGate();
     bootRestore();
+    try { nUiRestoreScroll(nUiTab()); } catch (e) {}   /* v18 — 보던 스크롤 자리로 */
     if (CL.offline) {
       $('offbar').hidden = false;
       setCloud('local', '오프라인');
@@ -2637,16 +2638,63 @@
     });
   }
 
+  /* ══════════════════ v18 — 보던 탭 · 탭별 스크롤 유지 ══════════════════
+     · localStorage dn_tab_v1 = calc | list · dn_ui_v1 = { scroll: { calc, list } }
+     · 스크롤 150ms 디바운스 + pagehide/visibilitychange 즉시 저장 · 새로고침 뒤 그 자리로 */
+  var LS_NAV_TAB = 'dn_tab_v1', LS_NAV_UI = 'dn_ui_v1';
+  var nUiBoot = false, nUiScrollT = null, nUiRestore = null;
+  function nUiRead() { try { var o = JSON.parse(lsGet(LS_NAV_UI, '') || '{}'); return (o && typeof o === 'object') ? o : {}; } catch (e) { return {}; } }
+  function nUiWrite(o) { lsSet(LS_NAV_UI, JSON.stringify(o)); }
+  function nUiCurY() { return Math.max(0, Math.round(window.pageYOffset || document.documentElement.scrollTop || 0)); }
+  function nUiTab() { return $('viewList').hidden ? 'calc' : 'list'; }
+  function nUiSaveNow() {
+    if (nUiBoot) return;
+    var o = nUiRead(); o.scroll = o.scroll || {};
+    if (!nUiRestore) o.scroll[nUiTab()] = nUiCurY();
+    o.at = Date.now(); nUiWrite(o);
+  }
+  function nUiCancel() { if (!nUiRestore) return; (nUiRestore.timers || []).forEach(function (t) { clearTimeout(t); }); nUiRestore = null; }
+  function nUiRestoreScroll(tab) {
+    var y = Number(((nUiRead().scroll || {})[tab]) || 0);
+    nUiCancel();
+    if (!(y > 8)) return;
+    var r = { tab: tab, y: y, timers: [] };
+    nUiRestore = r;
+    try { window.scrollTo(0, y); } catch (e) {}
+    [80, 200, 420, 700, 1100, 1600, 2200, 3000].forEach(function (ms) {
+      r.timers.push(setTimeout(function () { if (nUiRestore !== r || nUiTab() !== tab) return; try { window.scrollTo(0, y); } catch (e) {} }, ms));
+    });
+    r.timers.push(setTimeout(function () { if (nUiRestore === r) nUiRestore = null; }, 3300));
+  }
+  window.addEventListener('scroll', function () {
+    if (nUiBoot || nUiRestore) return;
+    clearTimeout(nUiScrollT);
+    nUiScrollT = setTimeout(function () { nUiScrollT = null; if (nUiBoot || nUiRestore) return; nUiSaveNow(); }, 150);
+  }, { passive: true });
+  ['touchstart', 'wheel', 'keydown'].forEach(function (ev) { window.addEventListener(ev, function () { if (nUiRestore) nUiCancel(); }, { passive: true, capture: true }); });
+  window.addEventListener('pagehide', function () { clearTimeout(nUiScrollT); nUiScrollT = null; nUiSaveNow(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { clearTimeout(nUiScrollT); nUiScrollT = null; nUiSaveNow(); } });
+
   /* ── 탭 ── */
-  function switchTab(tab) {
+  function switchTab(tab, boot) {
     var t = tab === 'list' ? 'list' : 'calc';
+    var prev = nUiTab();
+    if (!boot && nUiRestore) nUiCancel();
+    if (!boot && prev !== t && !nUiRestore) { var o = nUiRead(); o.scroll = o.scroll || {}; o.scroll[prev] = nUiCurY(); nUiWrite(o); }
     $('viewCalc').hidden = t !== 'calc';
     $('viewList').hidden = t !== 'list';
     Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) {
       b.classList.toggle('on', b.getAttribute('data-tab') === t);
     });
+    lsSet(LS_NAV_TAB, t);
     if (t === 'list') paintList();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (boot) {
+      nUiBoot = true; window.scrollTo(0, 0); nUiBoot = false;
+    } else {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      try { nUiRestoreScroll(t); } catch (e) {}
+      nUiSaveNow();
+    }
   }
   $('tabs').addEventListener('click', function (e) {
     var b = e.target.closest('[data-tab]');
@@ -2772,8 +2820,9 @@
   /* 글자 초안 — 입력할 때마다(조금 기다렸다) 저장 */
   var draftT = 0;
   function draftTouch() {
-    clearTimeout(draftT);
-    draftT = setTimeout(draftSave, 180);
+    /* v18 — 입력 즉시 저장 (디바운스 없음) */
+    clearTimeout(draftT); draftT = 0;
+    draftSave();
   }
   function draftSave() {
     try {
@@ -2928,6 +2977,12 @@
       restartRealtime();   /* 다시 연결되면 목록을 새로 받아 '실시간'으로 돌아오게 */
     });
     if (navigator.onLine === false) { CL.offline = true; setCloud('local', '오프라인'); $('offbar').hidden = false; }
+
+    /* v18 — 마지막으로 보던 탭(calc | list) 그대로 */
+    try {
+      var savedNavTab = lsGet(LS_NAV_TAB, '');
+      if (savedNavTab === 'list' || savedNavTab === 'calc') switchTab(savedNavTab, true);
+    } catch (e) {}
 
     /* 설치형 앱 */
     if ('serviceWorker' in navigator) {

@@ -1175,6 +1175,7 @@
     paint();
     draftSave();
   });
+  $('dkPrice').addEventListener('input', draftSave);
   $('dkPrice').addEventListener('change', function () {
     var p = num($('dkPrice').value);
     if (!(p > 0)) { $('dkPrice').value = String(DK.price); return; }
@@ -1499,16 +1500,20 @@
   });
 
   /* ═══════════════════ 입력 초안 (이 기기에 남겨 두기) ═══════════════════ */
+  /* duck v7 — 입력 즉시 저장(디바운스 0) · 올리던 저울 사진은 IndexedDB(kv 'pending_photo')에 */
   var draftT = 0;
+  function draftSavePending() {
+    if (DK.pending && DK.pending.dataURL) idbPut('pending_photo', DK.pending);
+    else idbDel('pending_photo');
+  }
   function draftSave() {
-    clearTimeout(draftT);
-    draftT = setTimeout(function () {
-      try {
-        lsSet(LS.draft, JSON.stringify({
-          date: DK.date, price: DK.price, kg: $('dkKg').value, memo: $('dkMemo').value, ts: Date.now()
-        }));
-      } catch (e) {}
-    }, 160);
+    clearTimeout(draftT); draftT = 0;
+    try {
+      lsSet(LS.draft, JSON.stringify({
+        date: DK.date, price: DK.price, kg: $('dkKg').value, memo: $('dkMemo').value, ts: Date.now()
+      }));
+    } catch (e) {}
+    try { draftSavePending(); } catch (e) {}
   }
   function draftRestore() {
     var d = null;
@@ -1517,6 +1522,15 @@
       if (typeof d.kg === 'string' && !$('dkKg').value) $('dkKg').value = d.kg;
       if (typeof d.memo === 'string' && !$('dkMemo').value) $('dkMemo').value = d.memo;
     }
+    /* v7 — 쓰다 만 저울 사진(썸네일) 복원 */
+    idbPairs().then(function (rows) {
+      for (var i = 0; i < rows.length; i++) {
+        if (rows[i][0] === 'pending_photo' && rows[i][1] && rows[i][1].dataURL) {
+          if (!DK.pending) { DK.pending = rows[i][1]; paintPending(); }
+          break;
+        }
+      }
+    }).catch(function () {});
     return d;
   }
 
@@ -1582,7 +1596,8 @@
     var d = draftRestore();
     var q = new URLSearchParams(location.search);
     var want = q.get('duck') || q.get('date');
-    openDay((want && /^\d{4}-\d{2}-\d{2}$/.test(want)) ? want : todayStr());
+    var dDate = (d && /^\d{4}-\d{2}-\d{2}$/.test(d.date || '')) ? d.date : '';
+    openDay((want && /^\d{4}-\d{2}-\d{2}$/.test(want)) ? want : (dDate || todayStr()));
     if (CL.offline) {
       $('offbar').hidden = false;
       setCloud('local', T('offline'));
