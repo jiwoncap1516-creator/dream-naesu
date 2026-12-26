@@ -267,7 +267,7 @@
     <div class="hintline" id="dkHint"></div>
     <div class="row2" style="margin-bottom:10px">
       <div class="field"><label data-i="date">날짜</label><input id="dkDate" type="date"></div>
-      <div class="field big"><label data-i="priceToday">오늘 단가(시세)</label><div class="u"><input id="dkPrice" type="number" inputmode="numeric" step="any" min="0" placeholder="3000" autocomplete="off"><i data-i="wonPerKg">원/kg</i></div></div>
+      <div class="field big"><label data-i="priceToday">오늘 단가(시세)</label><div class="u"><input id="dkPrice" type="number" inputmode="numeric" step="any" min="0" placeholder="5500" autocomplete="off"><i data-i="wonPerKg">원/kg</i></div></div>
     </div>
     <div class="row2" style="margin-bottom:10px">
       <div class="field big"><label data-i="weight">무게</label><div class="u"><input id="dkKg" type="number" inputmode="decimal" step="any" min="0" placeholder="0" autocomplete="off"><i>kg</i></div></div>
@@ -358,7 +358,7 @@
   };
   /* 기존 오리털 기록이 그대로 보이도록 내수 계산기와 같은 자리(경로)를 쓴다 */
   var SHOP = ['shops', 'dream-naesu'];
-  var DEF_PRICE = 3000;
+  var DEF_PRICE = 5500;   /* 2026-12-26 지원님 "오리털은 5500이야 지금" — 기본 단가 5,500원/kg */
 
   /* 이 오리진은 다른 드림 앱과 localStorage 를 같이 쓴다 → 접두어 dk_ */
   var LS = {
